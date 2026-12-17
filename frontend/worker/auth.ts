@@ -5,7 +5,12 @@ const webauthn = () => import('@simplewebauthn/server')
 
 export type AuthEnv = { RP_ID: string; ORIGIN: string }
 
-export const SESSION_DAYS = 2
+export const SESSION_DAYS = 30
+const DAY = 86_400_000
+
+export const sessionExpiry = (now = Date.now()) => now + SESSION_DAYS * DAY
+
+export const needsRenewal = (expires: number, now = Date.now()) => expires - now < (SESSION_DAYS - 1) * DAY
 
 async function saveChallenge(db: Db, challenge: string) {
     await db.query(`DELETE FROM Challenges WHERE created_at < ${ago('5 minutes')}`)
@@ -27,7 +32,7 @@ export async function hasCredentials(db: Db) {
 
 export async function createSession(db: Db, userId: number) {
     const token = [...crypto.getRandomValues(new Uint8Array(32))].map((b) => b.toString(16).padStart(2, '0')).join('')
-    const expiresAt = Date.now() + SESSION_DAYS * 86_400_000
+    const expiresAt = sessionExpiry()
     await db.query('INSERT INTO Sessions (token, user_id, expires_at) VALUES ($1, $2, $3)', [token, userId, new Date(expiresAt).toISOString()])
     return `${token}.${expiresAt}`
 }
@@ -35,6 +40,12 @@ export async function createSession(db: Db, userId: number) {
 export async function sessionUserId(db: Db, token: string) {
     const { data } = await db.query<{ user_id: number }>(`SELECT user_id FROM Sessions WHERE token = $1 AND expires_at > ${NOW}`, [token])
     return data?.[0]?.user_id ?? null
+}
+
+export async function renewSession(db: Db, token: string) {
+    const expiresAt = sessionExpiry()
+    await db.query('UPDATE Sessions SET expires_at = $1 WHERE token = $2', [new Date(expiresAt).toISOString(), token])
+    return `${token}.${expiresAt}`
 }
 
 export async function deleteSession(db: Db, token: string) {

@@ -24,21 +24,25 @@ app.use(async (c, next) => {
     await next()
 })
 
-async function sessionToken(c: C) {
+async function readSession(c: C) {
     const value = await getSignedCookie(c, c.env.SESSION_SECRET, 'session')
     if (!value) return null
     const [token, expires] = value.split('.')
-    return Number(expires) > Date.now() ? token : null
+    return Number(expires) > Date.now() ? { token, expires: Number(expires) } : null
 }
 
+const sessionToken = async (c: C) => (await readSession(c))?.token ?? null
+
+const setSessionCookie = (c: C, value: string) => setSignedCookie(c, 'session', value, c.env.SESSION_SECRET, {
+    httpOnly: true,
+    secure: c.env.ORIGIN.startsWith('https://'),
+    sameSite: 'Lax',
+    path: '/',
+    maxAge: auth.SESSION_DAYS * 86_400,
+})
+
 async function startSession(c: C, userId: number) {
-    await setSignedCookie(c, 'session', await auth.createSession(c.get('db'), userId), c.env.SESSION_SECRET, {
-        httpOnly: true,
-        secure: c.env.ORIGIN.startsWith('https://'),
-        sameSite: 'Lax',
-        path: '/',
-        maxAge: auth.SESSION_DAYS * 86_400,
-    })
+    await setSessionCookie(c, await auth.createSession(c.get('db'), userId))
     return c.json({ success: true })
 }
 
@@ -100,8 +104,11 @@ app.get('/tmdb/*', async (c) => {
 })
 
 async function requireUser(c: C) {
-    const token = await sessionToken(c)
-    return token ? auth.sessionUserId(c.get('db'), token) : null
+    const session = await readSession(c)
+    if (!session) return null
+    const userId = await auth.sessionUserId(c.get('db'), session.token)
+    if (userId && auth.needsRenewal(session.expires)) await setSessionCookie(c, await auth.renewSession(c.get('db'), session.token))
+    return userId
 }
 
 app.post('/rpc/:name', async (c) => {
