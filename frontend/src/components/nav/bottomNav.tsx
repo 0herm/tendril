@@ -20,14 +20,18 @@ export default function BottomNav() {
             className='fixed bottom-0 left-0 right-0 sm:hidden z-50 pointer-events-none'
             style={{
                 paddingBottom: 'max(0.75rem, calc(env(safe-area-inset-bottom, 0px) - 12px))',
-                viewTransitionName: 'bottom-nav',
             }}
         >
-            <div aria-hidden className='absolute inset-x-0 bottom-0 h-28 bg-linear-to-t from-background via-background/70 to-transparent' />
             <div
+                aria-hidden
+                className='absolute inset-x-0 bottom-0 h-28 bg-linear-to-t from-background via-background/70 to-transparent'
+                style={{ viewTransitionName: 'bottom-fade' }}
+            />
+            <div
+                style={{ viewTransitionName: 'bottom-nav' }}
                 className={
                     'pointer-events-auto relative mx-4 flex items-stretch h-16 p-1.5 rounded-[26px] ' +
-                    'bg-surface-2/85 backdrop-blur-2xl backdrop-saturate-150 border border-white/10 ' +
+                    'bg-surface-2/65 backdrop-blur-2xl backdrop-saturate-150 border border-white/10 ' +
                     'shadow-[inset_0_1px_0_oklch(1_0_0/0.08),0_18px_40px_-12px_oklch(0_0_0/0.8)]'
                 }
             >

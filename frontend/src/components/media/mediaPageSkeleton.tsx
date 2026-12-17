@@ -44,13 +44,13 @@ export function MediaPageSkeleton({ isShow = false }: { isShow?: boolean }) {
         <div className='relative w-full flex flex-col'>
 
             {/* Hero */}
-            <div className='relative w-full flex flex-col justify-end overflow-hidden min-h-[60vh] sm:min-h-[min(72vh,43.75rem)]'>
+            <div data-full-bleed className='relative w-full flex flex-col justify-end overflow-hidden min-h-[60vh] sm:min-h-[min(72vh,43.75rem)]'>
                 <div className='absolute inset-0'>
                     {hero?.backdrop ? (
                         <Image
                             src={`https://image.tmdb.org/t/p/w780${hero.backdrop}`}
                             alt='' fill priority
-                            className='object-cover opacity-60 blur-sm'
+                            className='object-cover opacity-40 sm:opacity-60 sm:blur-sm'
                             style={{ objectPosition: 'center 25%' }}
                         />
                     ) : (

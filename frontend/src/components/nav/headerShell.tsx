@@ -27,19 +27,15 @@ export default function HeaderShell({ children }: { children: React.ReactNode })
             <div ref={sentinelRef} aria-hidden className='absolute top-0 left-0 w-px h-6 pointer-events-none' />
             <header
                 data-transparent={transparent ? '' : undefined}
-                className='fixed top-0 left-0 right-0 z-50 print:hidden'
+                className={
+                    'fixed top-0 left-0 right-0 z-50 print:hidden border-b transition-[background-color,border-color,backdrop-filter] duration-300 ' +
+                    (transparent ? 'border-transparent' : 'bg-background/70 backdrop-blur-2xl backdrop-saturate-150 border-white/6')
+                }
                 style={{
                     paddingTop: 'env(safe-area-inset-top, 0px)',
                     viewTransitionName: 'site-header',
                 }}
             >
-                <div
-                    aria-hidden
-                    className={
-                        'absolute inset-0 bg-background/70 backdrop-blur-2xl backdrop-saturate-150 border-b border-white/6 ' +
-                        `shadow-[inset_0_1px_0_oklch(1_0_0/0.04)] transition-opacity duration-300 ${transparent ? 'opacity-0' : 'opacity-100'}`
-                    }
-                />
                 <div
                     aria-hidden
                     className={

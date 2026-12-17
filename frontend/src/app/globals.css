@@ -272,7 +272,8 @@ dialog[open]::backdrop {
         outline: 2px solid var(--brand);
         outline-offset: 2px;
     }
-    html, body {
+    html:has([data-full-bleed]),
+    html:has([data-full-bleed]) body {
         overscroll-behavior-y: none;
     }
     @media (pointer: coarse) {
@@ -284,6 +285,9 @@ dialog[open]::backdrop {
         }
     }
     @media (pointer: fine) {
+        html, body {
+            overscroll-behavior-y: none;
+        }
         html {
             scrollbar-width: thin;
             scrollbar-color: var(--surface-3) transparent;
@@ -330,6 +334,17 @@ html.vt-back::view-transition-new(root) {
 @keyframes fade-out { to { opacity: 0 } }
 @keyframes fade-in { from { opacity: 0 } }
 
+@media (max-width: 639px) {
+    ::view-transition-old(root),
+    html.vt-back::view-transition-old(root) {
+        animation: 180ms ease-out both fade-out;
+    }
+    ::view-transition-new(root),
+    html.vt-back::view-transition-new(root) {
+        animation: 240ms ease-out both fade-in;
+    }
+}
+
 html.vt-skip::view-transition-group(*),
 html.vt-skip::view-transition-old(*),
 html.vt-skip::view-transition-new(*) {
@@ -364,6 +379,7 @@ html.vt-back::view-transition-new(media-backdrop) {
 
 ::view-transition-group(site-header),
 ::view-transition-group(bottom-nav),
+::view-transition-group(bottom-fade),
 ::view-transition-group(account-sidebar),
 ::view-transition-group(account-nav) {
     animation: none;
@@ -371,12 +387,14 @@ html.vt-back::view-transition-new(media-backdrop) {
 }
 ::view-transition-old(site-header),
 ::view-transition-old(bottom-nav),
+::view-transition-old(bottom-fade),
 ::view-transition-old(account-sidebar),
 ::view-transition-old(account-nav) {
     display: none;
 }
 ::view-transition-new(site-header),
 ::view-transition-new(bottom-nav),
+::view-transition-new(bottom-fade),
 ::view-transition-new(account-sidebar),
 ::view-transition-new(account-nav) {
     animation: none;
