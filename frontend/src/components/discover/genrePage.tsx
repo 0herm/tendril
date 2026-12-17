@@ -1,8 +1,11 @@
+'use client'
+
+import { useLoad } from '@/utils/useLoad'
 import LoadMore from '@/components/media/loadMore'
-import { getSessionUserId } from '@/utils/auth'
 import { getAllWatched, getDefaultListState } from '@/utils/queries'
-import { redirect } from 'next/navigation'
+import { discover } from '@/utils/tmdbApi'
 import Link from 'next/link'
+import Loading from '@/app/discover/movies/loading'
 import { ArrowLeft } from 'lucide-react'
 import { MediaStateProvider } from '@/components/watched/mediaStateContext'
 type Props = {
@@ -10,21 +13,18 @@ type Props = {
     name?: string
     defaultName: string
     typeLabel: string
-    discover: (genreId: number) => Promise<ApiResult<MediaListProps>>
-    fetchMore: (genreId: number, page: number) => Promise<MediaItemProps[]>
+    kind: 'movie' | 'tv'
 }
 
-export default async function GenrePage({ genreId, name, defaultName, typeLabel, discover, fetchMore: fetchMoreFn }: Props) {
-    if (!await getSessionUserId()) redirect('/passkey/login')
-
+async function renderGenrePage({ genreId, name, defaultName, typeLabel, kind }: Props) {
     const [{ data }, { data: watchedData }, listState] = await Promise.all([
-        discover(genreId),
+        discover(kind, genreId),
         getAllWatched(),
         getDefaultListState(),
     ])
     const results = data?.results ?? []
     const totalPages = data?.total_pages ?? 1
-    const fetchMore = fetchMoreFn.bind(null, genreId)
+    const fetchMore = async (page: number) => (await discover(kind, genreId, page)).data?.results ?? []
 
     return (
         <MediaStateProvider
@@ -52,4 +52,8 @@ export default async function GenrePage({ genreId, name, defaultName, typeLabel,
             </div>
         </MediaStateProvider>
     )
+}
+
+export default function GenrePage(props: Props) {
+    return useLoad(`genre:${props.typeLabel}:${props.genreId}`, () => renderGenrePage(props)) ?? <Loading />
 }

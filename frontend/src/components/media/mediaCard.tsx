@@ -1,12 +1,13 @@
 'use client'
 
 import Image from 'next/image'
-import config, { POSTER_SIZES } from '@config'
+import config from '@config'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Image as ImageIcon, Star, Bookmark, Eye, EyeOff } from 'lucide-react'
 import { useRef, useState, useLayoutEffect } from 'react'
-import { addMedia, removeMedia, addWatched, removeWatched, getShowDetails } from '@/utils/queries'
+import { addMedia, removeMedia, addWatched, removeWatched } from '@/utils/queries'
+import { getDetailsShow } from '@/utils/tmdbApi'
 import { useMediaState } from '@/components/watched/mediaStateContext'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/ui/dialog'
 import { Badge } from '@/ui/badge'
@@ -32,7 +33,7 @@ export default function MediaCard({ item, type, progress }: MediaCardProps) {
     const ms = useMediaState()
     const mediaType: MediaType = type ?? (item.media_type === 'tv' ? 'show' : 'movie')
     const listId = ms?.listId
-    const href = `/${mediaType}/${item.id}`
+    const href = `/${mediaType}?id=${item.id}`
     const prefetched = useRef(false)
 
     function prefetchOnce() {
@@ -146,7 +147,7 @@ export default function MediaCard({ item, type, progress }: MediaCardProps) {
             setShowDetails(existing as ShowDetailsProps)
             return
         }
-        getShowDetails(item.id).then((data) => { if (data) setShowDetails(data) })
+        getDetailsShow(item.id).then(({ data }) => { if (data) setShowDetails(data) })
     }
 
     const watchedBtn = (isWatched: boolean, onClick?: () => void) => (
@@ -175,7 +176,6 @@ export default function MediaCard({ item, type, progress }: MediaCardProps) {
                             fill
                             className={'object-cover transition-transform duration-300 group-hover:scale-[1.04] ' +
                                 'bg-muted flex items-center justify-center text-center text-xs text-muted-foreground'}
-                            sizes={POSTER_SIZES}
                         />
                     ) : (
                         <div className='flex h-full w-full items-center justify-center bg-muted'>

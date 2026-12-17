@@ -1,4 +1,7 @@
-import { headers } from 'next/headers'
+'use client'
+
+import { useLoad } from '@/utils/useLoad'
+import Loading from './loading'
 import { type ElementType, type ReactNode } from 'react'
 import { Bell, Film, Share, Smartphone, Tv } from 'lucide-react'
 import { getNotifications } from '@/utils/queries'
@@ -73,8 +76,8 @@ function RecentAlerts({ entries }: { entries: NotificationEntry[] }) {
     )
 }
 
-export default async function Page() {
-    const ua = (await headers()).get('user-agent') ?? ''
+async function renderPage() {
+    const ua = navigator.userAgent
     const isIOS = /iPad|iPhone|iPod/.test(ua)
     const { data } = await getNotifications()
 
@@ -89,4 +92,8 @@ export default async function Page() {
             <RecentAlerts entries={data ?? []} />
         </div>
     )
+}
+
+export default function Page() {
+    return useLoad('notifications', renderPage) ?? <Loading />
 }

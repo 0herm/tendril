@@ -1,13 +1,5 @@
-import config from '@config'
+import { request } from './api'
 import { getAppSettings } from './settings'
-
-const accessToken = process.env.TMDB_ACCESS_TOKEN || process.env.ACCESS_TOKEN
-const baseURL = config.url.API_URL
-
-const REVALIDATE_CONFIG = 60 * 60 * 24
-const REVALIDATE_LISTS = 60 * 30
-const REVALIDATE_DETAILS = 60 * 60 * 6
-const REVALIDATE_SEARCH = 60 * 5
 
 function qs(params: Record<string, string | undefined | null>): string {
     const p = new URLSearchParams()
@@ -17,25 +9,25 @@ function qs(params: Record<string, string | undefined | null>): string {
 
 export async function getCountries(): Promise<ApiResult<Country[]>> {
     const { language } = await getAppSettings()
-    return getWrapper<Country[]>(`3/configuration/countries?${qs({ language })}`, REVALIDATE_CONFIG)
+    return getWrapper<Country[]>(`3/configuration/countries?${qs({ language })}`)
 }
 
 export async function getLanguages(): Promise<ApiResult<Language[]>> {
-    return getWrapper<Language[]>('3/configuration/languages', REVALIDATE_CONFIG)
+    return getWrapper<Language[]>('3/configuration/languages')
 }
 
 export async function getTimezones(): Promise<ApiResult<Timezone[]>> {
-    return getWrapper<Timezone[]>('3/configuration/timezones', REVALIDATE_CONFIG)
+    return getWrapper<Timezone[]>('3/configuration/timezones')
 }
 
 export async function getTrending(): Promise<ApiResult<TrendingProps>> {
     const { language, region } = await getAppSettings()
-    return getWrapper<TrendingProps>(`3/trending/all/week?${qs({ language, region })}`, REVALIDATE_LISTS)
+    return getWrapper<TrendingProps>(`3/trending/all/week?${qs({ language, region })}`)
 }
 
 export async function getTrendingDaily(): Promise<ApiResult<TrendingProps>> {
     const { language, region } = await getAppSettings()
-    return getWrapper<TrendingProps>(`3/trending/all/day?${qs({ language, region })}`, REVALIDATE_LISTS)
+    return getWrapper<TrendingProps>(`3/trending/all/day?${qs({ language, region })}`)
 }
 
 export const getNewMovies = () => mediaList('movie', 'now_playing')
@@ -45,17 +37,17 @@ export const getUpcomingMovies = () => mediaList('movie', 'upcoming')
 
 export async function getDetailsMovie(id: number): Promise<ApiResult<MovieDetailsProps>> {
     const { language } = await getAppSettings()
-    return getWrapper<MovieDetailsProps>(`3/movie/${id}?${qs({ language, append_to_response: 'watch/providers,videos', include_video_language: videoLanguages(language) })}`, REVALIDATE_DETAILS)
+    return getWrapper<MovieDetailsProps>(`3/movie/${id}?${qs({ language, append_to_response: 'watch/providers,videos', include_video_language: videoLanguages(language) })}`)
 }
 
 export async function getMovieCollection(id: number): Promise<ApiResult<CollectionProps>> {
     const { language } = await getAppSettings()
-    return getWrapper<CollectionProps>(`3/collection/${id}?${qs({ language })}`, REVALIDATE_DETAILS)
+    return getWrapper<CollectionProps>(`3/collection/${id}?${qs({ language })}`)
 }
 
 export async function getSimilarMovies(id: number): Promise<ApiResult<MediaListProps>> {
     const { language } = await getAppSettings()
-    return getWrapper<MediaListProps>(`3/movie/${id}/recommendations?${qs({ language })}`, REVALIDATE_DETAILS)
+    return getWrapper<MediaListProps>(`3/movie/${id}/recommendations?${qs({ language })}`)
 }
 
 export const getNewShows = () => mediaList('tv', 'airing_today', true)
@@ -79,30 +71,30 @@ async function thisWeek(kind: 'movie' | 'tv'): Promise<ApiResult<TrendingProps>>
         sort_by: 'popularity.desc',
         'vote_count.gte': '10',
     })
-    return taggedList(await getWrapper<TrendingProps>(`3/discover/${kind}?${query}`, REVALIDATE_LISTS), kind)
+    return taggedList(await getWrapper<TrendingProps>(`3/discover/${kind}?${query}`), kind)
 }
 
 export async function getDetailsShow(id: number): Promise<ApiResult<ShowDetailsProps>> {
     const { language } = await getAppSettings()
-    return getWrapper<ShowDetailsProps>(`3/tv/${id}?${qs({ language, append_to_response: 'watch/providers,videos', include_video_language: videoLanguages(language) })}`, REVALIDATE_DETAILS)
+    return getWrapper<ShowDetailsProps>(`3/tv/${id}?${qs({ language, append_to_response: 'watch/providers,videos', include_video_language: videoLanguages(language) })}`)
 }
 
 export async function getSimilarShows(id: number): Promise<ApiResult<MediaListProps>> {
     const { language } = await getAppSettings()
-    return getWrapper<MediaListProps>(`3/tv/${id}/recommendations?${qs({ language })}`, REVALIDATE_DETAILS)
+    return getWrapper<MediaListProps>(`3/tv/${id}/recommendations?${qs({ language })}`)
 }
 
 export async function getSeasonEpisodes(showId: number, season: number): Promise<ApiResult<SeasonDetails>> {
     const { language } = await getAppSettings()
-    return getWrapper<SeasonDetails>(`3/tv/${showId}/season/${season}?${qs({ language })}`, REVALIDATE_DETAILS)
+    return getWrapper<SeasonDetails>(`3/tv/${showId}/season/${season}?${qs({ language })}`)
 }
 
 async function getGenresWithFallback(kind: 'movie' | 'tv'): Promise<ApiResult<{ genres: Genre[] }>> {
     const { language } = await getAppSettings()
-    const result = await getWrapper<{ genres: Genre[] }>(`3/genre/${kind}/list?${qs({ language })}`, REVALIDATE_CONFIG)
+    const result = await getWrapper<{ genres: Genre[] }>(`3/genre/${kind}/list?${qs({ language })}`)
     if (!result.data?.genres?.some((g) => !g.name)) return result
 
-    const fallback = await getWrapper<{ genres: Genre[] }>(`3/genre/${kind}/list`, REVALIDATE_CONFIG)
+    const fallback = await getWrapper<{ genres: Genre[] }>(`3/genre/${kind}/list`)
     const fallbackNames = new Map((fallback.data?.genres ?? []).map((g) => [g.id, g.name]))
     return {
         ...result,
@@ -120,21 +112,17 @@ export async function getTvGenres(): Promise<ApiResult<{ genres: Genre[] }>> {
     return getGenresWithFallback('tv')
 }
 
-export const discoverMovies = (genreId: number, page = 1) => discover('movie', genreId, page)
-export const discoverShows = (genreId: number, page = 1) => discover('tv', genreId, page)
-
-async function discover(kind: 'movie' | 'tv', genreId: number, page: number): Promise<ApiResult<MediaListProps>> {
+export async function discover(kind: 'movie' | 'tv', genreId: number, page = 1): Promise<ApiResult<MediaListProps>> {
     const { language, region, include_adult } = await getAppSettings()
     const adult = include_adult ? 'true' : null
     const params = qs({ language, region, include_adult: adult, sort_by: 'popularity.desc', with_genres: String(genreId), page: String(page) })
-    return getWrapper<MediaListProps>(`3/discover/${kind}?${params}`, REVALIDATE_LISTS)
+    return getWrapper<MediaListProps>(`3/discover/${kind}?${params}`)
 }
 
 export async function getWatchProviders(type: 'movie' | 'tv'): Promise<ApiResult<WatchProvider[]>> {
     const { language, region } = await getAppSettings()
     const result = await getWrapper<{ results: WatchProvider[] }>(
-        `3/watch/providers/${type}?${qs({ language, watch_region: region })}`,
-        REVALIDATE_CONFIG
+        `3/watch/providers/${type}?${qs({ language, watch_region: region })}`
     )
     return { data: result.data?.results ?? null, error: result.error }
 }
@@ -143,13 +131,13 @@ export async function getSearch(query: string, page = 1): Promise<ApiResult<Sear
     const { language, include_adult } = await getAppSettings()
     const adult = include_adult ? 'true' : null
     const url = `3/search/multi?${qs({ query, include_adult: adult, language, page: String(page) })}`
-    return getWrapper<SearchProps>(url, REVALIDATE_SEARCH)
+    return getWrapper<SearchProps>(url)
 }
 
 async function mediaList(kind: 'movie' | 'tv', endpoint: string, withTimezone = false): Promise<ApiResult<TrendingProps>> {
     const { language, region, timezone } = await getAppSettings()
     const query = qs({ language, region, timezone: withTimezone ? timezone : null })
-    return taggedList(await getWrapper<TrendingProps>(`3/${kind}/${endpoint}?${query}`, REVALIDATE_LISTS), kind)
+    return taggedList(await getWrapper<TrendingProps>(`3/${kind}/${endpoint}?${query}`), kind)
 }
 
 function taggedList(result: ApiResult<TrendingProps>, media_type: 'movie' | 'tv'): ApiResult<TrendingProps> {
@@ -162,28 +150,12 @@ function videoLanguages(language: string | undefined) {
     return langCode && langCode !== 'en' ? `${langCode},en` : 'en'
 }
 
-async function getWrapper<T>(path: string, revalidate = REVALIDATE_LISTS): Promise<ApiResult<T>> {
-    if (!accessToken) return { data: null, error: 'Missing TMDB access token.' }
-
+async function getWrapper<T>(path: string): Promise<ApiResult<T>> {
     try {
-        const response = await fetch(`${baseURL}${path}`, {
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${accessToken}`,
-            },
-            next: { revalidate },
-        })
-
-        if (!response.ok) {
-            let message = response.statusText || 'TMDB request failed.'
-            try {
-                const body = await response.json()
-                if (typeof body?.status_message === 'string') message = body.status_message
-            } catch { /* ignore */ }
-            return { data: null, error: message }
-        }
-
-        return { data: await response.json() as T, error: null }
+        const response = await request(`/api/tmdb/${path}`)
+        const body = await response.json()
+        if (!response.ok) return { data: null, error: typeof body?.status_message === 'string' ? body.status_message : 'TMDB request failed.' }
+        return { data: body as T, error: null }
     } catch (err) {
         const msg = err instanceof Error ? err.message : 'Unknown error!'
         console.error(msg)

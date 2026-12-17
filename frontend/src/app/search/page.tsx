@@ -16,7 +16,7 @@ export default function SearchPage() {
     function handleSearch(query?: string) {
         const q = (query ?? inputRef.current?.value ?? '').trim()
         if (!q) return
-        router.push(`/search/${encodeURIComponent(q)}`)
+        router.push(`/search/results?q=${encodeURIComponent(q)}`)
     }
 
     return (

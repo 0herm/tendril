@@ -1,7 +1,7 @@
 'use client'
 
 import Image from 'next/image'
-import config, { POSTER_SIZES } from '@config'
+import config from '@config'
 import { Film, Tv, Star, Bookmark, Eye, EyeOff } from 'lucide-react'
 import { useState } from 'react'
 import { formatVotes } from '@/utils/format'
@@ -45,7 +45,7 @@ export function MediaPageSkeleton({ isShow = false }: { isShow?: boolean }) {
                     {hero?.backdrop ? (
                         <Image
                             src={`https://image.tmdb.org/t/p/w780${hero.backdrop}`}
-                            alt='' fill priority sizes='100vw' quality={75}
+                            alt='' fill priority
                             className='object-cover opacity-60 blur-sm'
                             style={{ objectPosition: 'center 25%' }}
                         />
@@ -65,7 +65,7 @@ export function MediaPageSkeleton({ isShow = false }: { isShow?: boolean }) {
                             {hero?.poster ? (
                                 <Image
                                     src={`${config.url.POSTER_URL}${hero.poster}`}
-                                    alt='' fill priority sizes={POSTER_SIZES} className='object-cover'
+                                    alt='' fill priority className='object-cover'
                                 />
                             ) : (
                                 <span className='block h-full w-full animate-pulse' />
@@ -94,7 +94,10 @@ export function MediaPageSkeleton({ isShow = false }: { isShow?: boolean }) {
                                     </div>
                                     <div className='flex flex-col gap-1.5'>
                                         <h1
-                                            className='display font-black leading-[0.95] text-white [text-shadow:0_2px_24px_rgba(0,0,0,0.7)] wrap-break-word line-clamp-2 sm:line-clamp-none'
+                                            className={
+                                                'display font-black leading-[0.95] text-white [text-shadow:0_2px_24px_rgba(0,0,0,0.7)] ' +
+                                                'wrap-break-word line-clamp-2 sm:line-clamp-none'
+                                            }
                                             style={{ fontSize: 'clamp(2.25rem, 6vw, 4.25rem)' }}
                                         >
                                             {hero.title}
@@ -109,7 +112,9 @@ export function MediaPageSkeleton({ isShow = false }: { isShow?: boolean }) {
                                     {hero.tagline
                                         ? <p className='text-[13px] italic text-white/35 leading-snug font-light tracking-wide line-clamp-1'>&ldquo;{hero.tagline}&rdquo;</p>
                                         : hero.tagline === undefined
-                                            ? <p className='text-[13px] leading-snug'><span className='inline-block h-3 w-64 max-w-full bg-white/15 animate-pulse rounded align-middle' /></p>
+                                            ? <p className='text-[13px] leading-snug'>
+                                                <span className='inline-block h-3 w-64 max-w-full bg-white/15 animate-pulse rounded align-middle' />
+                                            </p>
                                             : null}
                                     <div className='flex gap-1.5 overflow-hidden'>
                                         {['w-12', 'w-16', 'w-10'].map((w) => (

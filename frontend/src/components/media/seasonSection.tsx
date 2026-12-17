@@ -6,6 +6,7 @@ import SectionHeading from '@/components/media/sectionHeading'
 import { useWatched } from '@/components/watched/watchedContext'
 import { Check, Image as ImageIcon } from 'lucide-react'
 import { useState } from 'react'
+import { getSeasonEpisodes } from '@/utils/tmdbApi'
 
 type Props = {
     showId: number
@@ -26,9 +27,8 @@ export default function SeasonSection({ showId, seasons }: Props) {
         }
         setLoading(true)
         setSelectedSeason(seasonNumber)
-        const res = await fetch(`/api/shows/${showId}/seasons/${seasonNumber}`)
-        const json: ApiResult<SeasonDetails> = await res.json()
-        setEpisodes(json.data?.episodes ?? [])
+        const { data } = await getSeasonEpisodes(showId, seasonNumber)
+        setEpisodes(data?.episodes ?? [])
         setLoading(false)
     }
 
@@ -54,7 +54,6 @@ export default function SeasonSection({ showId, seasons }: Props) {
                                 ? <Image
                                     src={`${config.url.POSTER_URL}${season.poster_path}`}
                                     alt={season.name} fill
-                                    sizes='(max-width: 640px) 28vw, 8rem'
                                     className={'object-cover transition-transform duration-300 group-hover:scale-[1.03] ' +
                                         'flex items-center justify-center text-center text-xs text-muted-foreground'}
                                 />

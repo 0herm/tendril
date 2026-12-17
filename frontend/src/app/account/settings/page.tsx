@@ -1,35 +1,29 @@
+'use client'
+
+import { useLoad } from '@/utils/useLoad'
+import Loading from './loading'
 import { getUserSettings, updateUser } from '@/utils/queries'
 import { getCountries, getLanguages, getTimezones } from '@/utils/tmdbApi'
-import { getSessionUserId } from '@/utils/auth'
-import { redirect } from 'next/navigation'
-import { revalidateTag } from 'next/cache'
-import Form from 'next/form'
 import { Button } from '@/ui/button'
 import { Select } from '@/ui/select'
 
-export default async function SettingsPage() {
-    const userId = await getSessionUserId()
-    if (!userId) redirect('/passkey/login')
+async function renderSettingsPage() {
     const [{ data: settings }, { data: countriesData }, { data: languagesData }, { data: timezonesData }] =
-        await Promise.all([getUserSettings(userId), getCountries(), getLanguages(), getTimezones()])
+        await Promise.all([getUserSettings(), getCountries(), getLanguages(), getTimezones()])
 
     const countries = (countriesData ?? []).sort((a, b) => a.native_name.localeCompare(b.native_name))
     const languages = (languagesData ?? []).sort((a, b) => a.english_name.localeCompare(b.english_name))
     const timezones = [...new Set((timezonesData ?? []).flatMap((timezone) => timezone.zones))].sort()
 
     async function updateSettings(formData: FormData) {
-        'use server'
-        const uid = await getSessionUserId()
-        if (!uid) redirect('/passkey/login')
-        await updateUser(uid, {
+        await updateUser({
             region: formData.get('region') as string,
             language: formData.get('language') as string,
             original_title: formData.get('original_title') === 'on',
             include_adult: formData.get('include_adult') === 'on',
             timezone: formData.get('timezone') as string,
         })
-        revalidateTag('app-settings', {})
-        redirect('/account/settings')
+        window.location.assign('/account/settings')
     }
 
     if (!settings) {
@@ -42,7 +36,7 @@ export default async function SettingsPage() {
                 <h1 className='display text-2xl sm:text-3xl font-bold'>Settings</h1>
                 <p className='text-xs text-muted-foreground/70'>Content preferences and display options.</p>
             </div>
-            <Form action={updateSettings} className='w-full flex flex-col gap-3'>
+            <form action={updateSettings} className='w-full flex flex-col gap-3'>
                 <div className='rounded-2xl border border-border/60 overflow-hidden bg-surface-1'>
                     <p className='text-[10px] font-bold text-muted-foreground/50 uppercase tracking-[0.1em] px-4 pt-4 pb-1'>
                         Content
@@ -106,7 +100,7 @@ export default async function SettingsPage() {
                 <Button type='submit' className='w-full'>
                     Save Changes
                 </Button>
-            </Form>
+            </form>
 
             <div className='rounded-2xl border border-border/60 overflow-hidden bg-surface-1'>
                 <p className='text-[10px] font-bold text-muted-foreground/50 uppercase tracking-[0.1em] px-4 pt-4 pb-1'>
@@ -169,4 +163,8 @@ function ToggleRow({ label, name, defaultChecked, last = false }: {
             </span>
         </label>
     )
+}
+
+export default function SettingsPage() {
+    return useLoad('settings', renderSettingsPage) ?? <Loading />
 }

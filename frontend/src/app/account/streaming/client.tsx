@@ -65,7 +65,6 @@ export default function StreamingClient({ providers, saved, saveAction }: Props)
                                         alt={p.provider_name}
                                         fill
                                         className='object-cover'
-                                        sizes='40px'
                                     />
                                 </div>
                                 <span className='text-[11px] font-medium text-foreground/70 leading-tight line-clamp-2'>

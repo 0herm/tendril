@@ -1,3 +1,8 @@
+'use client'
+
+import { useSearchParams } from 'next/navigation'
+import { useLoad } from '@/utils/useLoad'
+import Loading from './loading'
 import LoadMore from '@/components/media/loadMore'
 import PageContainer from '@/components/pageContainer'
 import { getSearch } from '@/utils/tmdbApi'
@@ -5,11 +10,8 @@ import Link from 'next/link'
 import { ArrowLeft, SearchX } from 'lucide-react'
 import { fetchMoreSearch } from './actions'
 
-export default async function Page({ params }: { params: Promise<{ search: string }> }) {
-    const param = (await params).search
-    const query = decodeURIComponent(param)
-
-    const { data: searchResult } = await getSearch(param)
+async function renderPage(query: string) {
+    const { data: searchResult } = await getSearch(query)
     const totalPages = searchResult?.total_pages ?? 1
 
     const sortedResults = searchResult
@@ -22,7 +24,7 @@ export default async function Page({ params }: { params: Promise<{ search: strin
         (item) => item.media_type === 'movie' || item.media_type === 'tv'
     )
 
-    const fetchMore = fetchMoreSearch.bind(null, param)
+    const fetchMore = fetchMoreSearch.bind(null, query)
 
     return (
         <PageContainer className='flex flex-col gap-6'>
@@ -56,6 +58,11 @@ export default async function Page({ params }: { params: Promise<{ search: strin
             )}
         </PageContainer>
     )
+}
+
+export default function Page() {
+    const query = useSearchParams().get('q') ?? ''
+    return useLoad(`search:${query}`, () => renderPage(query)) ?? <Loading />
 }
 
 function wilsonLowerBound(voteAverage: number, voteCount: number): number {

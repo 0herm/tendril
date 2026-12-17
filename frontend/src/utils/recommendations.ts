@@ -1,6 +1,6 @@
 import {
     getSimilarMovies, getSimilarShows,
-    discoverMovies, discoverShows,
+    discover,
     getMovieGenres, getTvGenres,
 } from './tmdbApi'
 
@@ -148,7 +148,7 @@ export async function getForYouData(watched: WatchedProps[], excludeIds: number[
     ].filter((g) => !!g.name)
 
     const genreRows = (await Promise.all(genreFetches.map(async ({ id, kind, name }) => {
-        const { data } = kind === 'movie' ? await discoverMovies(id) : await discoverShows(id)
+        const { data } = await discover(kind, id)
         const items = (data?.results ?? [])
             .filter((i): i is TrendingItemProps => !!(i as TrendingItemProps).poster_path && !exclude.has(i.id))
             .map((i) => ({ ...(i as TrendingItemProps), media_type: kind }))

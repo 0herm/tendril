@@ -21,8 +21,9 @@
   <img src="https://img.shields.io/badge/TypeScript-599459?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
   <img src="https://img.shields.io/badge/Tailwind_CSS-599459?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
   <img src="https://img.shields.io/badge/Bun-599459?style=flat-square&logo=bun&logoColor=white" alt="Bun" />
-  <img src="https://img.shields.io/badge/PostgreSQL-599459?style=flat-square&logo=postgresql&logoColor=white" alt="PostgreSQL" />
-  <img src="https://img.shields.io/badge/Docker-599459?style=flat-square&logo=docker&logoColor=white" alt="Docker" />
+  <img src="https://img.shields.io/badge/Hono-599459?style=flat-square&logo=hono&logoColor=white" alt="Hono" />
+  <img src="https://img.shields.io/badge/Cloudflare_Workers-599459?style=flat-square&logo=cloudflareworkers&logoColor=white" alt="Cloudflare Workers" />
+  <img src="https://img.shields.io/badge/Cloudflare_D1-599459?style=flat-square&logo=cloudflare&logoColor=white" alt="Cloudflare D1" />
   <img src="https://img.shields.io/badge/TMDB-599459?style=flat-square&logo=themoviedatabase&logoColor=white" alt="TMDB" />
 </p>
 
@@ -43,48 +44,86 @@
 - **No passwords.** Sign in with a passkey. Nothing to remember, nothing to leak.
 - **Set it up your way.** Region, language, timezone, original vs. localized titles, and whether to include adult content are all yours to configure.
 - **Install it like an app.** It's a PWA, so it lives on your home screen and works like a native app.
-- **Yours, on your box.** Fully self-hosted. One `docker compose up` and it's running on your own server.
+- **Yours, on your own account.** Runs on your own Cloudflare account and fits the free plan: a static site, one small Worker and a D1 database.
 
 ### 📸 Screenshots
 
 <table>
   <tr>
-    <td colspan="2"><img src="frontend/public/images/screenshots/home.png" alt="Home" width="100%" /></td>
+    <td colspan="2"><img src="docs/screenshots/home.png" alt="Home" width="100%" /></td>
   </tr>
   <tr>
-    <td colspan="2"><img src="frontend/public/images/screenshots/for_you.png" alt="For You, personalized recommendations" width="100%" /></td>
+    <td colspan="2"><img src="docs/screenshots/for_you.png" alt="For You, personalized recommendations" width="100%" /></td>
   </tr>
   <tr>
-    <td width="50%"><img src="frontend/public/images/screenshots/continue_watching.png" alt="Continue Watching" width="100%" /></td>
-    <td width="50%"><img src="frontend/public/images/screenshots/search.png" alt="Search" width="100%" /></td>
+    <td width="50%"><img src="docs/screenshots/continue_watching.png" alt="Continue Watching" width="100%" /></td>
+    <td width="50%"><img src="docs/screenshots/search.png" alt="Search" width="100%" /></td>
   </tr>
   <tr>
-    <td width="50%"><img src="frontend/public/images/screenshots/show_stranger_things.png" alt="Show detail" width="100%" /></td>
-    <td width="50%"><img src="frontend/public/images/screenshots/discover.png" alt="Discover" width="100%" /></td>
+    <td width="50%"><img src="docs/screenshots/show_stranger_things.png" alt="Show detail" width="100%" /></td>
+    <td width="50%"><img src="docs/screenshots/discover.png" alt="Discover" width="100%" /></td>
   </tr>
   <tr>
-    <td width="50%"><img src="frontend/public/images/screenshots/discover_action.png" alt="Browse by genre" width="100%" /></td>
-    <td width="50%"><img src="frontend/public/images/screenshots/stats.png" alt="Watching stats" width="100%" /></td>
+    <td width="50%"><img src="docs/screenshots/discover_action.png" alt="Browse by genre" width="100%" /></td>
+    <td width="50%"><img src="docs/screenshots/stats.png" alt="Watching stats" width="100%" /></td>
   </tr>
 </table>
 
-### ⚙️ Environment Variables
+### 🧱 How it runs
 
-| Name              | Notes                                                                                                                            |
-|-------------------|----------------------------------------------------------------------------------------------------------------------------------|
-| ACCESS_TOKEN      | API token for The Movie Database                                                                                                 |
-| POSTGRES_HOST     | Default to `postgres`, the host for the postgres database                                                                        |
-| POSTGRES_PORT     | Default to `5432`, the port for the postgres database                                                                            |
-| POSTGRES_USER     | Default to `admin`, the username for the postgres database                                                                       |
-| POSTGRES_PASSWORD | Password for the postgres database user                                                                                          |
-| POSTGRES_DB       | Default to `tendril`, the name for the postgres database                                                                         |
+The UI is a Next.js static export served as Cloudflare Workers static assets. A small Hono Worker in `frontend/worker` handles everything under `/api`: passkey login, a passthrough to TMDB that keeps the token server side, and the database calls. Data lives in Cloudflare D1. A Cron Trigger runs every 5 minutes and checks a slice of your titles for push notifications, so every title gets checked once every 6 hours.
 
-### 🐳 Install with Docker
-Remember to set the environment variables you wish in the .env file. ( minimum `ACCESS_TOKEN` and `POSTGRES_PASSWORD` )   
-To start the containers run:
+### ⚙️ Worker Secrets
 
-~~~ 
-docker-compose up -d 
-~~~ 
+Set each one with `bunx wrangler secret put <NAME>` from `frontend/`.
 
-Then go to: http://localhost:3002
+| Name              | Notes                                                                     |
+|-------------------|---------------------------------------------------------------------------|
+| TMDB_ACCESS_TOKEN | API read access token for The Movie Database                              |
+| SESSION_SECRET    | Any long random string, used to sign the session cookie                   |
+| VAPID_PUBLIC_KEY  | Public key for push notifications                                         |
+| VAPID_PRIVATE_KEY | Private key for push notifications                                        |
+| ORIGIN            | The full site URL, for example `https://tendril.example.com`              |
+| RP_ID             | The site's hostname, for example `tendril.example.com`, used for passkeys |
+
+Generate a VAPID key pair with `bunx web-push generate-vapid-keys`.
+
+### 🚀 Deploy to Cloudflare
+
+From `frontend/`:
+
+~~~
+bun install
+bunx wrangler d1 create tendril --jurisdiction eu
+~~~
+
+Put the printed `database_id` in `wrangler.jsonc`, then create the tables, set the secrets above and deploy:
+
+~~~
+bunx wrangler d1 execute tendril --remote --file ../db/init.sql
+bun run deploy
+~~~
+
+Add your domain under **Workers & Pages, tendril, Settings, Domains & Routes**, open it and create your passkey.
+
+### 🔁 Automatic Deploys
+
+Every push to `main` that touches `frontend/` runs `.github/workflows/deploy.yml`, which tests and deploys the Worker. It needs a `production` environment limited to `main` with two secrets:
+
+| Name                  | Notes                                                |
+|-----------------------|------------------------------------------------------|
+| CLOUDFLARE_API_TOKEN  | API token with Workers Scripts: Edit for this Worker |
+| CLOUDFLARE_ACCOUNT_ID | Your Cloudflare account ID                           |
+
+### 🧪 Local Development
+
+Create `frontend/.dev.vars` with the secrets above, using `ORIGIN=http://localhost:8787` and `RP_ID=localhost`. Then from `frontend/`:
+
+~~~
+bunx wrangler d1 execute tendril --local --file ../db/init.sql
+bun run build
+bunx wrangler dev
+~~~
+
+Then go to: http://localhost:8787
+

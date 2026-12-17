@@ -1,5 +1,7 @@
-import { getSessionUserId } from '@/utils/auth'
-import { redirect } from 'next/navigation'
+'use client'
+
+import { useLoad } from '@/utils/useLoad'
+import Loading from './loading'
 import Link from 'next/link'
 import { Sparkles, Eye } from 'lucide-react'
 import { getAllWatched, getUserSettings, getDefaultListState } from '@/utils/queries'
@@ -8,14 +10,10 @@ import { MediaStateProvider } from '@/components/watched/mediaStateContext'
 import MediaSection from '@/components/media/mediaSection'
 import PageContainer from '@/components/pageContainer'
 
-export const metadata = { title: 'For You · Tendril' }
 
-export default async function ForYouPage() {
-    const userId = await getSessionUserId()
-    if (!userId) redirect('/passkey/login')
-
+async function renderForYouPage() {
     const [settingsResult, watchedResult, listState] = await Promise.all([
-        getUserSettings(userId),
+        getUserSettings(),
         getAllWatched(),
         getDefaultListState(),
     ])
@@ -90,7 +88,7 @@ export default async function ForYouPage() {
                                     <span className='inline-flex items-baseline gap-1.5'>
                                         <span className='text-muted-foreground/60 font-normal text-sm'>Because you loved</span>
                                         <Link
-                                            href={`/${seed.type}/${seed.id}`}
+                                            href={`/${seed.type}?id=${seed.id}`}
                                             className='hover:text-ambient transition-colors underline-offset-4 hover:underline'
                                         >
                                             {seed.title}
@@ -119,5 +117,14 @@ export default async function ForYouPage() {
                 )}
             </PageContainer>
         </MediaStateProvider>
+    )
+}
+
+export default function ForYouPage() {
+    return (
+        <>
+            <title>For You · Tendril</title>
+            {useLoad('for-you', renderForYouPage) ?? <Loading />}
+        </>
     )
 }

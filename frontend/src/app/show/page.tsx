@@ -1,18 +1,19 @@
-import { Suspense } from 'react'
+'use client'
+
+import { useSearchParams } from 'next/navigation'
+import { useLoad } from '@/utils/useLoad'
+import Loading from './loading'
 import MediaPage from '@/components/media/mediaPage'
 import AmbientStyle from '@/components/media/ambientStyle'
-import MediaExtras, { MediaExtrasSkeleton } from '@/components/media/mediaExtras'
+import MediaExtras from '@/components/media/mediaExtras'
 import { getDetailsShow } from '@/utils/tmdbApi'
-import { getSessionUserId } from '@/utils/auth'
 import { getUserSettings, getAllWatched, getDefaultListState } from '@/utils/queries'
 import { MediaStateProvider } from '@/components/watched/mediaStateContext'
 
-export default async function Page({ params }: { params: Promise<{ id: number }> }) {
-    const { id } = await params
-    const userId = await getSessionUserId()
+async function renderPage(id: number) {
     const [{ data, error }, { data: settings }, { data: watchedData }, listState] = await Promise.all([
         getDetailsShow(id),
-        userId ? getUserSettings(userId) : Promise.resolve({ data: null, error: null }),
+        getUserSettings(),
         getAllWatched(),
         getDefaultListState(),
     ])
@@ -27,17 +28,18 @@ export default async function Page({ params }: { params: Promise<{ id: number }>
             watchedIds={watchedIdList}
             listedIds={listState.listedIds}
         >
-            <Suspense fallback={null}>
-                <AmbientStyle scope={data.id} path={data.poster_path} />
-            </Suspense>
+            <AmbientStyle scope={data.id} path={data.poster_path} />
             <MediaPage
                 item={data} media='show' region={settings?.region} language={settings?.language}
                 extras={
-                    <Suspense fallback={<MediaExtrasSkeleton />}>
-                        <MediaExtras id={id} media='show' watchedIds={watchedIdList} />
-                    </Suspense>
+                    <MediaExtras id={id} media='show' watchedIds={watchedIdList} />
                 }
             />
         </MediaStateProvider>
     )
+}
+
+export default function Page() {
+    const id = Number(useSearchParams().get('id'))
+    return useLoad(`show:${id}`, () => renderPage(id)) ?? <Loading />
 }

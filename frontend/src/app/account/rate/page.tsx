@@ -1,7 +1,9 @@
+'use client'
+
+import { useLoad } from '@/utils/useLoad'
+import Loading from './loading'
 import { getUnratedWatched } from '@/utils/queries'
 import { getDetailsMovie, getDetailsShow } from '@/utils/tmdbApi'
-import { getSessionUserId } from '@/utils/auth'
-import { redirect } from 'next/navigation'
 import RateClient, { type RateItem } from './client'
 
 async function toRateItem(w: WatchedProps): Promise<RateItem | null> {
@@ -15,10 +17,7 @@ async function toRateItem(w: WatchedProps): Promise<RateItem | null> {
     return { tmdbId: w.tmdb_id, type: 'show', title: data.name, poster: data.poster_path, year: data.first_air_date?.slice(0, 4) ?? '' }
 }
 
-export default async function Page() {
-    const userId = await getSessionUserId()
-    if (!userId) redirect('/passkey/login')
-
+async function renderPage() {
     const { data } = await getUnratedWatched()
     const items = (await Promise.all((data ?? []).map(toRateItem))).filter(Boolean) as RateItem[]
 
@@ -31,4 +30,8 @@ export default async function Page() {
             <RateClient items={items} />
         </div>
     )
+}
+
+export default function Page() {
+    return useLoad('rate', renderPage) ?? <Loading />
 }

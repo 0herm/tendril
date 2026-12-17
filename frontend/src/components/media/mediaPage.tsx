@@ -1,4 +1,4 @@
-import config, { POSTER_SIZES } from '@config'
+import config from '@config'
 import { formatRuntime, formatVotes } from '@/utils/format'
 import Image from 'next/image'
 import { Film, Globe, Image as ImageIcon, Star, Tv } from 'lucide-react'
@@ -66,8 +66,6 @@ export default function MediaPage({ item, media, region, language, extras }: Med
                             priority
                             className='object-cover opacity-60 blur-sm'
                             style={{ objectPosition: 'center 25%' }}
-                            sizes='100vw'
-                            quality={75}
                         />
                     )}
                     <div className='absolute inset-0 bg-linear-to-t from-background from-[2%] via-background/45 via-[45%] to-background/15' />
@@ -92,7 +90,7 @@ export default function MediaPage({ item, media, region, language, extras }: Med
                                 style={{ viewTransitionName: 'active-poster' } as React.CSSProperties}
                             >
                                 <Image
-                                    src={`${config.url.POSTER_URL}${item.poster_path}`} alt={title} fill priority sizes={POSTER_SIZES}
+                                    src={`${config.url.POSTER_URL}${item.poster_path}`} alt={title} fill priority
                                     className='object-cover bg-muted flex items-center justify-center text-center text-xs text-muted-foreground'
                                 />
                             </div>
@@ -117,7 +115,10 @@ export default function MediaPage({ item, media, region, language, extras }: Med
                             </div>
                             <div className='flex flex-col gap-1.5'>
                                 <h1
-                                    className='display font-black leading-[0.95] text-white [text-shadow:0_2px_24px_rgba(0,0,0,0.7)] wrap-break-word line-clamp-2 sm:line-clamp-none'
+                                    className={
+                                        'display font-black leading-[0.95] text-white [text-shadow:0_2px_24px_rgba(0,0,0,0.7)] ' +
+                                        'wrap-break-word line-clamp-2 sm:line-clamp-none'
+                                    }
                                     style={{ fontSize: 'clamp(2.25rem, 6vw, 4.25rem)' }}
                                 >
                                     {title}
@@ -197,7 +198,7 @@ export default function MediaPage({ item, media, region, language, extras }: Med
                                                             <Image
                                                                 src={`${config.url.IMAGE_URL}${provider.logo_path}`}
                                                                 alt={provider.provider_name} fill
-                                                                className='object-cover' sizes='52px'
+                                                                className='object-cover'
                                                             />
                                                         ) : (
                                                             <div className='flex items-center justify-center h-full w-full bg-muted'>

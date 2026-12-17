@@ -7,6 +7,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Button } from '@/ui/button'
 import { Chip } from '@/ui/chip'
 import { getAllWatched } from '@/utils/queries'
+import { getSimilarMovies, getSimilarShows } from '@/utils/tmdbApi'
 
 type Candidate = { id: number; type: 'movie' | 'show'; genre_ids?: number[]; runtime?: number }
 
@@ -55,7 +56,7 @@ export function SurpriseButton({ items }: { items: Candidate[] }) {
         })
         const pool = filtered.length > 0 ? filtered : items
         const pick = pool[Math.floor(Math.random() * pool.length)]
-        if (pick) { setOpen(false); router.push(`/${pick.type}/${pick.id}`) }
+        if (pick) { setOpen(false); router.push(`/${pick.type}?id=${pick.id}`) }
     }
 
     async function handleFromHistory() {
@@ -64,12 +65,11 @@ export function SurpriseButton({ items }: { items: Candidate[] }) {
             const { data } = await getAllWatched()
             if (!data?.length) return
             const watched = data[Math.floor(Math.random() * data.length)]
-            const recRes = await fetch(`/api/recommendations/${watched.tmdb_id}?type=${watched.type}`)
-            const { data: recData } = await recRes.json()
+            const { data: recData } = watched.type === 'show' ? await getSimilarShows(watched.tmdb_id) : await getSimilarMovies(watched.tmdb_id)
             const results: { id: number }[] = recData?.results ?? []
             const pick = results[Math.floor(Math.random() * results.length)]
             setOpen(false)
-            router.push(`/${watched.type}/${pick?.id ?? watched.tmdb_id}`)
+            router.push(`/${watched.type}?id=${pick?.id ?? watched.tmdb_id}`)
         } catch (err) {
             console.error(err)
         } finally { setLoading(false) }

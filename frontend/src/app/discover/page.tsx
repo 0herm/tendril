@@ -1,12 +1,12 @@
+'use client'
+
+import { useLoad } from '@/utils/useLoad'
+import Loading from './loading'
 import { getMovieGenres, getTvGenres } from '@/utils/tmdbApi'
-import { getSessionUserId } from '@/utils/auth'
-import { redirect } from 'next/navigation'
 import DiscoverBrowser from '@/components/discover/discoverBrowser'
 import PageContainer from '@/components/pageContainer'
 
-export default async function DiscoverPage() {
-    if (!await getSessionUserId()) redirect('/passkey/login')
-
+async function renderDiscoverPage() {
     const [movieGenresResult, tvGenresResult] = await Promise.all([
         getMovieGenres(),
         getTvGenres(),
@@ -20,4 +20,8 @@ export default async function DiscoverPage() {
             <DiscoverBrowser movieGenres={movieGenres} tvGenres={tvGenres} />
         </PageContainer>
     )
+}
+
+export default function DiscoverPage() {
+    return useLoad('discover', renderDiscoverPage) ?? <Loading />
 }

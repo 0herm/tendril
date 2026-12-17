@@ -1,42 +1,46 @@
-import { unstable_cache } from 'next/cache'
-import { decode } from 'jpeg-js'
+const colors = new Map<string, Promise<string | null>>()
 
-/**
- * Extract a saturation-weighted dominant color from a TMDB image.
- */
-export const getAmbientColor = unstable_cache(async (path: string | null | undefined): Promise<string | null> => {
-    if (!path) return null
-    try {
-        const res = await fetch(`https://image.tmdb.org/t/p/w92${path}`, { next: { revalidate: 86400 } })
-        if (!res.ok) return null
-        const buf = new Uint8Array(await res.arrayBuffer())
-        const { data } = decode(buf, { useTArray: true, maxMemoryUsageInMB: 16 })
+export function getAmbientColor(path: string | null | undefined): Promise<string | null> {
+    if (!path) return Promise.resolve(null)
+    if (!colors.has(path)) colors.set(path, extract(path).catch(() => null))
+    return colors.get(path)!
+}
 
-        let r = 0, g = 0, b = 0, weightSum = 0
-        for (let i = 0; i < data.length; i += 16) {
-            const pr = data[i], pg = data[i + 1], pb = data[i + 2]
-            const max = Math.max(pr, pg, pb)
-            const min = Math.min(pr, pg, pb)
-            const saturation = max === 0 ? 0 : (max - min) / max
-            const luminance = max / 255
-            const weight = saturation * saturation * luminance + 0.001
-            r += pr * weight
-            g += pg * weight
-            b += pb * weight
-            weightSum += weight
-        }
-        if (!weightSum) return null
+async function extract(path: string): Promise<string | null> {
+    const img = new Image()
+    img.crossOrigin = 'anonymous'
+    img.src = `https://image.tmdb.org/t/p/w92${path}`
+    await img.decode()
+    const canvas = document.createElement('canvas')
+    canvas.width = img.naturalWidth
+    canvas.height = img.naturalHeight
+    const ctx = canvas.getContext('2d', { willReadFrequently: true })
+    if (!ctx) return null
+    ctx.drawImage(img, 0, 0)
+    const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height)
 
-        const { l, c, h } = srgbToOklch(r / weightSum, g / weightSum, b / weightSum)
-        if (c < 0.015) return null
-
-        const clampedL = Math.min(Math.max(l, 0.55), 0.75)
-        const clampedC = Math.min(Math.max(c * 1.4, 0.05), 0.19)
-        return `oklch(${clampedL.toFixed(3)} ${clampedC.toFixed(3)} ${h.toFixed(1)})`
-    } catch {
-        return null
+    let r = 0, g = 0, b = 0, weightSum = 0
+    for (let i = 0; i < data.length; i += 16) {
+        const pr = data[i], pg = data[i + 1], pb = data[i + 2]
+        const max = Math.max(pr, pg, pb)
+        const min = Math.min(pr, pg, pb)
+        const saturation = max === 0 ? 0 : (max - min) / max
+        const luminance = max / 255
+        const weight = saturation * saturation * luminance + 0.001
+        r += pr * weight
+        g += pg * weight
+        b += pb * weight
+        weightSum += weight
     }
-}, ['ambient-color'], { revalidate: false })
+    if (!weightSum) return null
+
+    const { l, c, h } = srgbToOklch(r / weightSum, g / weightSum, b / weightSum)
+    if (c < 0.015) return null
+
+    const clampedL = Math.min(Math.max(l, 0.55), 0.75)
+    const clampedC = Math.min(Math.max(c * 1.4, 0.05), 0.19)
+    return `oklch(${clampedL.toFixed(3)} ${clampedC.toFixed(3)} ${h.toFixed(1)})`
+}
 
 function srgbToOklch(r: number, g: number, b: number): { l: number; c: number; h: number } {
     const toLinear = (v: number) => {

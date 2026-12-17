@@ -14,8 +14,6 @@ type MediaListProps = {
     results: MediaItemProps[]
 }
 
-type ListProps = { id: number; name: string; created_at: string }
-
 type UserProps = {
     id: number
     region: string

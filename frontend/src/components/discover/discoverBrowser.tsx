@@ -64,7 +64,7 @@ export default function DiscoverBrowser({ movieGenres, tvGenres }: { movieGenres
                     return (
                         <Link
                             key={`${tab}-${genre.id}`}
-                            href={`/discover/${tab}/${genre.id}?name=${encodeURIComponent(genre.name)}`}
+                            href={`/discover/${tab}?genre=${genre.id}&name=${encodeURIComponent(genre.name)}`}
                             className={
                                 'genre-card-animate group relative flex flex-col justify-between p-4 h-24 overflow-hidden ' +
                                 'rounded-2xl bg-surface-1 border border-border/50 ' +

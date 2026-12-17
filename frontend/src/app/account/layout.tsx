@@ -1,15 +1,15 @@
+'use client'
+
 import { logout } from '@/utils/auth'
-import { redirect } from 'next/navigation'
 import AccountSidebar from '@/components/nav/accountSidebar'
 import PageContainer from '@/components/pageContainer'
 
-export default function AccountLayout({ children }: { children: React.ReactNode }) {
-    async function handleLogout() {
-        'use server'
-        await logout()
-        redirect('/passkey/login')
-    }
+async function handleLogout() {
+    await logout()
+    window.location.assign('/passkey/login')
+}
 
+export default function AccountLayout({ children }: { children: React.ReactNode }) {
     return (
         <PageContainer className='flex flex-col sm:flex-row gap-8'>
             <AccountSidebar logoutAction={handleLogout} />

@@ -1,3 +1,6 @@
+'use client'
+
+import { useLoad } from '@/utils/useLoad'
 import { getSimilarMovies, getSimilarShows, getMovieCollection } from '@/utils/tmdbApi'
 import MediaSection from '@/components/media/mediaSection'
 
@@ -8,7 +11,7 @@ type Props = {
     watchedIds: number[]
 }
 
-export default async function MediaExtras({ id, media, collectionId, watchedIds }: Props) {
+async function renderMediaExtras({ id, media, collectionId, watchedIds }: Props) {
     const [{ data: similar }, { data: collection }] = await Promise.all([
         media === 'movie' ? getSimilarMovies(id) : getSimilarShows(id),
         media === 'movie' && collectionId
@@ -45,6 +48,10 @@ export default async function MediaExtras({ id, media, collectionId, watchedIds 
             )}
         </>
     )
+}
+
+export default function MediaExtras(props: Props) {
+    return useLoad(`extras:${props.media}:${props.id}`, () => renderMediaExtras(props)) ?? <MediaExtrasSkeleton />
 }
 
 export function MediaExtrasSkeleton() {

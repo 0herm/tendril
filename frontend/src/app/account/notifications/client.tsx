@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { subscribeUser, unsubscribeUser } from './actions'
+import { getVapidPublicKey, updateUser } from '@/utils/queries'
 import { Button } from '@/ui/button'
 import { Bell, BellOff } from 'lucide-react'
 
@@ -33,11 +33,12 @@ export function PushNotificationManager() {
         try {
             if (await Notification.requestPermission() !== 'granted') { setPermissionDenied(true); return }
             const reg = await navigator.serviceWorker.ready
-            if (!process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY) { setError('VAPID public key is not configured.'); return }
-            const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: toUint8(process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY) })
+            const vapidKey = await getVapidPublicKey()
+            if (!vapidKey) { setError('VAPID public key is not configured.'); return }
+            const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: toUint8(vapidKey) })
             setSubscription(sub)
-            const result = await subscribeUser(JSON.parse(JSON.stringify(sub)))
-            if (!result.success) { setError(`Failed to save subscription: ${result.error}`); await sub.unsubscribe(); setSubscription(null) }
+            const { data, error } = await updateUser({ subscription: JSON.stringify(sub) })
+            if (!data) { setError(`Failed to save subscription: ${error ?? 'unknown error'}`); await sub.unsubscribe(); setSubscription(null) }
         } catch (err) {
             setError(err instanceof Error ? err.message : String(err))
         } finally { setLoading(false) }
@@ -45,7 +46,7 @@ export function PushNotificationManager() {
 
     async function unsubscribeFromPush() {
         setError(null); setLoading(true)
-        try { await subscription?.unsubscribe(); setSubscription(null); await unsubscribeUser() }
+        try { await subscription?.unsubscribe(); setSubscription(null); await updateUser({ subscription: null }) }
         catch (err) { setError(err instanceof Error ? err.message : String(err)) }
         finally { setLoading(false) }
     }

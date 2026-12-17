@@ -1,0 +1,26 @@
+{
+    "$schema": "node_modules/wrangler/config-schema.json",
+    "name": "tendril",
+    "main": "worker/index.ts",
+    "compatibility_date": "2026-12-01",
+    "workers_dev": false,
+    "preview_urls": false,
+    "assets": {
+        "directory": "out",
+        "not_found_handling": "404-page",
+        "run_worker_first": ["/api/*"]
+    },
+    "d1_databases": [
+        {
+            "binding": "DB",
+            "database_name": "tendril",
+            "database_id": "6d3f5708-345f-4a76-ac95-ad4b94a8af43"
+        }
+    ],
+    "triggers": {
+        "crons": ["*/5 * * * *"]
+    },
+    "observability": {
+        "enabled": true
+    }
+}

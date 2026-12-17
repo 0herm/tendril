@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import config, { POSTER_SIZES } from '@config'
+import config from '@config'
 import { Image as ImageIcon, Film, Tv, Check } from 'lucide-react'
 import { setRating } from '@/utils/queries'
 import { StarRating } from '@/components/rating/starRating'
@@ -71,7 +71,7 @@ export default function RateClient({ items }: { items: RateItem[] }) {
                                 }`}
                             >
                                 <Link
-                                    href={`/${item.type}/${item.tmdbId}`}
+                                    href={`/${item.type}?id=${item.tmdbId}`}
                                     className='relative aspect-2/3 w-12 shrink-0 overflow-hidden rounded-lg ring-1 ring-white/8 bg-muted'
                                 >
                                     {item.poster ? (
@@ -80,7 +80,6 @@ export default function RateClient({ items }: { items: RateItem[] }) {
                                             alt={item.title}
                                             fill
                                             className='object-cover'
-                                            sizes={POSTER_SIZES}
                                         />
                                     ) : (
                                         <div className='flex h-full w-full items-center justify-center'>
@@ -90,7 +89,7 @@ export default function RateClient({ items }: { items: RateItem[] }) {
                                 </Link>
 
                                 <div className='flex flex-col gap-0.5 min-w-0 flex-1'>
-                                    <Link href={`/${item.type}/${item.tmdbId}`} className='text-sm font-medium text-foreground truncate hover:text-ambient transition-colors'>
+                                    <Link href={`/${item.type}?id=${item.tmdbId}`} className='text-sm font-medium text-foreground truncate hover:text-ambient transition-colors'>
                                         {item.title}
                                     </Link>
                                     <span className='inline-flex items-center gap-1.5 text-[11px] text-muted-foreground/60 tabular-nums'>

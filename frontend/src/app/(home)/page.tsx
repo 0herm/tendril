@@ -1,3 +1,7 @@
+'use client'
+
+import { useLoad } from '@/utils/useLoad'
+import Loading from './loading'
 import MediaSection from '@/components/media/mediaSection'
 import HeroCarousel from '@/components/media/heroCarousel'
 import {
@@ -10,10 +14,8 @@ import {
     getDetailsShow, getDetailsMovie,
 } from '@/utils/tmdbApi'
 import { getFilteredContinueWatching } from '@/utils/continueWatching'
-import { getAllWatched, getDefaultList, getMediaByListId, getUserSettings } from '@/utils/queries'
+import { getAllWatched, getDefaultListState, getUserSettings } from '@/utils/queries'
 import { getTopPicks } from '@/utils/recommendations'
-import { getSessionUserId } from '@/utils/auth'
-import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
 import { MediaStateProvider } from '@/components/watched/mediaStateContext'
@@ -39,13 +41,7 @@ async function fetchDetail(item: { tmdb_id: number; type: 'movie' | 'show' }) {
     return data ? { ...data, media_type: 'movie' as const } : null
 }
 
-export default async function Home() {
-    const userId = await getSessionUserId()
-    if (!userId) redirect('/passkey/login')
-
-    const hasToken = !!(process.env.TMDB_ACCESS_TOKEN || process.env.ACCESS_TOKEN)
-    if (!hasToken) return <SetupError reason='TMDB API key is not configured.' />
-
+async function renderHome() {
     const [
         settingsResult,
         cwItems,
@@ -64,17 +60,13 @@ export default async function Home() {
         thisWeekMoviesResult,
         thisWeekShowsResult,
     ] = await Promise.all([
-        getUserSettings(userId),
+        getUserSettings(),
         getFilteredContinueWatching(),
-        (async () => {
-            const { data: list } = await getDefaultList()
-            if (!list?.id) return { listId: undefined as number | undefined, listedIds: [] as number[], details: [] as (ShowDetailsProps | MovieDetailsProps)[] }
-            const { data: items } = await getMediaByListId(list.id)
-            const listedIds = (items ?? []).map(i => i.tmdb_id)
-            if (!listedIds.length) return { listId: list.id, listedIds, details: [] as (ShowDetailsProps | MovieDetailsProps)[] }
-            const details = (await Promise.all((items ?? []).map(fetchDetail))).filter(Boolean) as (ShowDetailsProps | MovieDetailsProps)[]
-            return { listId: list.id, listedIds, details }
-        })(),
+        getDefaultListState().then(async ({ listId, listedIds, items }) => ({
+            listId,
+            listedIds,
+            details: (await Promise.all(items.map(fetchDetail))).filter(Boolean) as (ShowDetailsProps | MovieDetailsProps)[],
+        })),
         getAllWatched(),
         getTrendingDaily(),
         getTrending(),
@@ -224,4 +216,8 @@ export default async function Home() {
             </div>
         </MediaStateProvider>
     )
+}
+
+export default function Home() {
+    return useLoad('home', renderHome) ?? <Loading />
 }

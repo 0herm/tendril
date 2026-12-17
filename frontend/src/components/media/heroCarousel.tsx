@@ -87,8 +87,6 @@ export default function HeroCarousel({ items, ambient = {} }: {
                                 priority={i === 0}
                                 loading={i === 0 ? undefined : 'eager'}
                                 fetchPriority={i === 0 ? 'high' : 'auto'}
-                                sizes='100vw'
-                                quality={75}
                             />
 
                             <div className='absolute inset-0 bg-linear-to-t from-background from-[8%] via-background/55 via-[42%] to-transparent' />
@@ -105,7 +103,7 @@ export default function HeroCarousel({ items, ambient = {} }: {
                             )}
 
                             <Link
-                                href={`/${mediaType}/${item.id}`}
+                                href={`/${mediaType}?id=${item.id}`}
                                 onClick={(e) => {
                                     armSharedElement('media-backdrop', e.currentTarget.closest<HTMLElement>('[data-hero-slide]')!)
                                     rememberOrigin('backdrop', String(item.id))

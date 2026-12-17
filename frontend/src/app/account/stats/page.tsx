@@ -1,7 +1,9 @@
+'use client'
+
+import { useLoad } from '@/utils/useLoad'
+import Loading from './loading'
 import { getAllWatched } from '@/utils/queries'
 import { getDetailsMovie, getDetailsShow } from '@/utils/tmdbApi'
-import { getSessionUserId } from '@/utils/auth'
-import { redirect } from 'next/navigation'
 import { Film, Tv, Clock, Tag, Calendar } from 'lucide-react'
 import { formatRuntime } from '@/utils/format'
 
@@ -18,10 +20,7 @@ async function fetchAllDetails(watched: WatchedProps[]) {
     )
 }
 
-export default async function Page() {
-    const userId = await getSessionUserId()
-    if (!userId) redirect('/passkey/login')
-
+async function renderPage() {
     const { data: watchedData } = await getAllWatched()
     const watched = watchedData ?? []
 
@@ -170,4 +169,8 @@ function BarList({ icon: Icon, title, items, max, labelClassName }: {
             </div>
         </div>
     )
+}
+
+export default function Page() {
+    return useLoad('stats', renderPage) ?? <Loading />
 }

@@ -4,7 +4,7 @@ import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 
 function isFullBleed(pathname: string) {
-    return pathname === '/' || pathname.startsWith('/movie/') || pathname.startsWith('/show/')
+    return pathname === '/' || pathname === '/movie' || pathname === '/show'
 }
 
 export default function HeaderShell({ children }: { children: React.ReactNode }) {

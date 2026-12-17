@@ -1,16 +1,14 @@
-import { getSessionUserId } from '@/utils/auth'
-import { redirect } from 'next/navigation'
-import { revalidateTag } from 'next/cache'
+'use client'
+
+import { useLoad } from '@/utils/useLoad'
+import Loading from './loading'
 import { getUserSettings, updateUser } from '@/utils/queries'
 import { getWatchProviders } from '@/utils/tmdbApi'
 import StreamingClient from './client'
 
-export default async function StreamingPage() {
-    const userId = await getSessionUserId()
-    if (!userId) redirect('/passkey/login')
-
+async function renderStreamingPage() {
     const [{ data: settings }, { data: movieProviders }, { data: tvProviders }] = await Promise.all([
-        getUserSettings(userId),
+        getUserSettings(),
         getWatchProviders('movie'),
         getWatchProviders('tv'),
     ])
@@ -22,11 +20,7 @@ export default async function StreamingPage() {
     const providers = Array.from(providerMap.values()).sort((a, b) => a.display_priority - b.display_priority)
 
     async function saveAction(ids: number[]) {
-        'use server'
-        const uid = await getSessionUserId()
-        if (!uid) redirect('/passkey/login')
-        await updateUser(uid, { streaming_providers: ids })
-        revalidateTag('app-settings', {})
+        await updateUser({ streaming_providers: ids })
     }
 
     return (
@@ -36,4 +30,8 @@ export default async function StreamingPage() {
             saveAction={saveAction}
         />
     )
+}
+
+export default function StreamingPage() {
+    return useLoad('streaming', renderStreamingPage) ?? <Loading />
 }

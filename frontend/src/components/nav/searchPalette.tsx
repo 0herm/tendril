@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 
 import { Dialog, DialogContent } from '@/ui/dialog'
-import { fetchMoreSearch } from '@/app/search/[search]/actions'
+import { fetchMoreSearch } from '@/app/search/results/actions'
 
 export default function SearchPalette({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
     const router = useRouter()
@@ -45,14 +45,14 @@ export default function SearchPalette({ open, onOpenChange }: { open: boolean; o
     }, [query])
 
     function goTo(item: TrendingItemProps) {
-        router.push(`/${item.media_type === 'movie' ? 'movie' : 'show'}/${item.id}`)
+        router.push(`/${item.media_type === 'movie' ? 'movie' : 'show'}?id=${item.id}`)
         onOpenChange(false)
     }
 
     function goToAll() {
         const q = query.trim()
         if (!q) return
-        router.push(`/search/${encodeURIComponent(q)}`)
+        router.push(`/search/results?q=${encodeURIComponent(q)}`)
         onOpenChange(false)
     }
 
@@ -120,7 +120,6 @@ export default function SearchPalette({ open, onOpenChange }: { open: boolean; o
                                                             alt=''
                                                             fill
                                                             className='object-cover'
-                                                            sizes='36px'
                                                         />
                                                     ) : (
                                                         <div className='flex h-full w-full items-center justify-center'>

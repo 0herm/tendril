@@ -1,91 +1,79 @@
--- User table
 CREATE TABLE IF NOT EXISTS Users (
-    id SERIAL PRIMARY KEY,
+    id INTEGER PRIMARY KEY,
     region TEXT NOT NULL DEFAULT 'GB',
     language TEXT NOT NULL DEFAULT 'en-GB',
-    original_title BOOLEAN NOT NULL DEFAULT FALSE,
-    include_adult BOOLEAN NOT NULL DEFAULT FALSE,
+    original_title INTEGER NOT NULL DEFAULT 0,
+    include_adult INTEGER NOT NULL DEFAULT 0,
     timezone TEXT NOT NULL DEFAULT 'Europe/London',
     subscription TEXT DEFAULT NULL,
-    streaming_providers INTEGER[] DEFAULT ARRAY[]::INTEGER[]
+    streaming_providers TEXT NOT NULL DEFAULT '[]'
 );
 
--- Passkey credentials table
 CREATE TABLE IF NOT EXISTS Credentials (
     id TEXT PRIMARY KEY,
     user_id INTEGER NOT NULL REFERENCES Users(id) ON DELETE CASCADE,
-    public_key BYTEA NOT NULL,
-    counter BIGINT NOT NULL DEFAULT 0,
+    public_key BLOB NOT NULL,
+    counter INTEGER NOT NULL DEFAULT 0,
     device_type TEXT NOT NULL DEFAULT 'singleDevice',
-    backed_up BOOLEAN NOT NULL DEFAULT FALSE,
-    transports TEXT[],
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+    backed_up INTEGER NOT NULL DEFAULT 0,
+    transports TEXT,
+    created_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
 
--- Challenges table (temporary, per-request)
 CREATE TABLE IF NOT EXISTS Challenges (
-    id SERIAL PRIMARY KEY,
+    id INTEGER PRIMARY KEY,
     challenge TEXT NOT NULL UNIQUE,
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+    created_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
 
--- Sessions table
 CREATE TABLE IF NOT EXISTS Sessions (
     token TEXT PRIMARY KEY,
     user_id INTEGER NOT NULL REFERENCES Users(id) ON DELETE CASCADE,
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-    expires_at TIMESTAMP WITH TIME ZONE NOT NULL
+    created_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+    expires_at TEXT NOT NULL
 );
 
--- Lists table
 CREATE TABLE IF NOT EXISTS Lists (
-    id SERIAL PRIMARY KEY,
+    id INTEGER PRIMARY KEY,
     name TEXT NOT NULL,
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+    created_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
 
--- Media table
 CREATE TABLE IF NOT EXISTS Media (
-    id SERIAL PRIMARY KEY,
+    id INTEGER PRIMARY KEY,
     tmdb_id INTEGER NOT NULL,
     type TEXT CHECK (type IN ('movie', 'show')),
-    added_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    added_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
     list_id INTEGER REFERENCES Lists(id) ON DELETE CASCADE
 );
 
--- Watched table
 CREATE TABLE IF NOT EXISTS Watched (
-    id SERIAL PRIMARY KEY,
+    id INTEGER PRIMARY KEY,
     tmdb_id INTEGER NOT NULL,
     type TEXT CHECK (type IN ('movie', 'show')),
-    added_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    added_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
     name TEXT NOT NULL,
-    watched_seasons INTEGER[] DEFAULT ARRAY[]::INTEGER[],
+    watched_seasons TEXT DEFAULT '[]',
     total_seasons INTEGER,
     show_status TEXT,
-    episode_counts INTEGER[],
-    rating SMALLINT CHECK (rating BETWEEN 1 AND 5)
+    episode_counts TEXT,
+    rating INTEGER CHECK (rating BETWEEN 1 AND 5)
 );
 
--- Default lists
-INSERT INTO Lists (name) VALUES ('Want to Watch')
-ON CONFLICT DO NOTHING;
+INSERT INTO Lists (name) SELECT 'Want to Watch' WHERE NOT EXISTS (SELECT 1 FROM Lists);
 
 CREATE INDEX IF NOT EXISTS watched_tmdb_id_idx ON Watched (tmdb_id);
 
--- Notification dedup log
 CREATE TABLE IF NOT EXISTS NotificationLog (
-    id          SERIAL PRIMARY KEY,
-    type        TEXT NOT NULL,
-    tmdb_id     INTEGER,
-    meta        TEXT,
+    id INTEGER PRIMARY KEY,
+    type TEXT NOT NULL,
+    tmdb_id INTEGER,
+    meta TEXT,
     notif_title TEXT,
-    notif_body  TEXT,
-    notif_url   TEXT,
-    sent_at     TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+    notif_body TEXT,
+    notif_url TEXT,
+    sent_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
-
--- Unique per (type, tmdb_id, meta-or-empty) for item-specific entries only
 
 CREATE UNIQUE INDEX IF NOT EXISTS notificationlog_unique
     ON NotificationLog (type, tmdb_id, COALESCE(meta, ''))

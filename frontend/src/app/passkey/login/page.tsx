@@ -1,13 +1,17 @@
+'use client'
+
+import { useEffect, useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { hasCredentials } from '@/utils/auth'
-import { redirect } from 'next/navigation'
 import LoginClient from './client'
+import Loading from './loading'
 
-export const dynamic = 'force-dynamic'
+export default function LoginPage() {
+    const router = useRouter()
+    const [registered, setRegistered] = useState<boolean | null>(null)
 
-export default async function LoginPage() {
-    const credentialsExist = await hasCredentials()
-    if (!credentialsExist) {
-        redirect('/passkey/register')
-    }
-    return <LoginClient />
+    useEffect(() => { hasCredentials().then(setRegistered) }, [])
+    useEffect(() => { if (registered !== null && !registered) router.replace('/passkey/register') }, [registered, router])
+
+    return registered === null || !registered ? <Loading /> : <LoginClient />
 }

@@ -1,5 +1,3 @@
-'use server'
-
 import { getSearch } from '@/utils/tmdbApi'
 
 export async function fetchMoreSearch(query: string, page: number): Promise<TrendingItemProps[]> {
