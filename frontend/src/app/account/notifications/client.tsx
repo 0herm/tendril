@@ -54,7 +54,7 @@ export function PushNotificationManager() {
     return (
         <div className='rounded-2xl border border-border/60 overflow-hidden bg-surface-1'>
             <div className='flex items-center gap-3 px-4 py-4 border-b border-border/60'>
-                <div className='flex h-9 w-9 items-center justify-center rounded-xl bg-muted/60 shrink-0'><Bell className='h-4 w-4 text-muted-foreground/70' /></div>
+                <div className='flex h-9 w-9 items-center justify-center rounded-xl bg-muted/60 shrink-0'><Bell className='h-4 w-4 text-muted-foreground' /></div>
                 <div className='flex-1 min-w-0'>
                     <div className='flex items-center gap-2'>
                         <p className='text-sm font-medium'>Push Notifications</p>

@@ -6,9 +6,9 @@ import Loading from './loading'
 import LoadMore from '@/components/media/loadMore'
 import PageContainer from '@/components/pageContainer'
 import { getSearch } from '@/utils/tmdbApi'
-import Link from 'next/link'
-import { ArrowLeft, SearchX } from 'lucide-react'
+import { SearchX } from 'lucide-react'
 import { fetchMoreSearch } from './actions'
+import BackButton from '@/components/nav/backButton'
 
 async function renderPage(query: string) {
     const { data: searchResult } = await getSearch(query)
@@ -29,15 +29,10 @@ async function renderPage(query: string) {
     return (
         <PageContainer className='flex flex-col gap-6'>
             <div className='flex items-center gap-3'>
-                <Link
-                    href='/search'
-                    className='flex items-center justify-center w-8 h-8 rounded-xl hover:bg-white/8 text-muted-foreground/60 hover:text-foreground transition-all shrink-0'
-                >
-                    <ArrowLeft className='h-4 w-4' />
-                </Link>
+                <BackButton className='max-sm:hidden' fallback='/search' />
                 <div className='flex flex-col gap-0.5 min-w-0'>
-                    <h1 className='display text-xl sm:text-2xl font-bold truncate'>&ldquo;{query}&rdquo;</h1>
-                    {results.length > 0 && <p className='text-[11px] text-muted-foreground/50 tabular-nums'>{results.length} results</p>}
+                    <h1 className='display text-2xl sm:text-3xl leading-tight truncate'>&ldquo;{query}&rdquo;</h1>
+                    {results.length > 0 && <p className='text-[11px] text-muted-foreground tabular-nums'>{results.length} results</p>}
                 </div>
             </div>
 
@@ -50,7 +45,7 @@ async function renderPage(query: string) {
                     </div>
                     <div className='flex flex-col gap-1.5'>
                         <p className='text-sm font-semibold'>No results found</p>
-                        <p className='text-xs text-muted-foreground/60 max-w-xs leading-relaxed'>
+                        <p className='text-xs text-muted-foreground max-w-xs leading-relaxed'>
                             Try a different spelling or a more general term.
                         </p>
                     </div>

@@ -19,12 +19,12 @@ function Segmented<T extends string>({ options, value, onChange, className = '' 
     return (
         <div
             role='tablist'
-            className={`relative inline-grid auto-cols-fr grid-flow-col p-1 rounded-xl border border-border bg-white/4 ${className}`}
+            className={`relative inline-grid auto-cols-fr grid-flow-col p-0.5 rounded-full bg-white/8 ${className}`}
         >
             <div
                 aria-hidden
-                className='absolute top-1 bottom-1 rounded-lg bg-surface-3 border border-white/10 shadow-sm transition-transform duration-300 ease-spring'
-                style={{ width: `calc((100% - 0.5rem) / ${options.length})`, transform: `translateX(${index * 100}%)`, left: '0.25rem' }}
+                className='absolute top-0.5 bottom-0.5 rounded-full bg-white/16 shadow-sm transition-transform duration-500 ease-spring'
+                style={{ width: `calc((100% - 0.25rem) / ${options.length})`, transform: `translateX(${index * 100}%)`, left: '0.125rem' }}
             />
             {options.map((option) => (
                 <button
@@ -33,7 +33,7 @@ function Segmented<T extends string>({ options, value, onChange, className = '' 
                     aria-selected={option.value === value}
                     onClick={() => onChange(option.value)}
                     className={
-                        'relative z-10 px-4 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ' +
+                        'relative z-10 h-8 px-3.5 rounded-full text-[13px] font-semibold whitespace-nowrap transition-colors cursor-pointer ' +
                         (option.value === value ? 'text-foreground' : 'text-muted-foreground hover:text-foreground')
                     }
                 >

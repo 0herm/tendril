@@ -29,7 +29,7 @@ export default function RatingTool({ tmdbID, mediaType, title }: RatingToolProps
 
     return (
         <div className='flex items-center gap-2.5 pt-1'>
-            <span className='text-[10px] font-bold tracking-widest text-white/40 uppercase shrink-0'>Your Rating</span>
+            <span className='text-[10px] font-bold tracking-widest text-white/60 uppercase shrink-0'>Your Rating</span>
             <StarRating value={rating} onChange={handleChange} />
         </div>
     )

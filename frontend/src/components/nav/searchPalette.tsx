@@ -30,18 +30,21 @@ export default function SearchPalette({ open, onOpenChange }: { open: boolean; o
         if (q.length < 2) {
             setResults([])
             setActiveIndex(-1)
+            setIsPending(false)
             return
         }
+        let stale = false
         const t = setTimeout(() => {
             setIsPending(true)
             fetchMoreSearch(encodeURIComponent(q), 1)
                 .then((items) => {
+                    if (stale) return
                     setResults(items.slice(0, 8))
                     setActiveIndex(items.length ? 0 : -1)
                 })
-                .finally(() => setIsPending(false))
+                .finally(() => { if (!stale) setIsPending(false) })
         }, 250)
-        return () => clearTimeout(t)
+        return () => { stale = true; clearTimeout(t) }
     }, [query])
 
     function goTo(item: TrendingItemProps) {
@@ -73,10 +76,10 @@ export default function SearchPalette({ open, onOpenChange }: { open: boolean; o
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent showCloseButton={false} className='sm:max-w-xl h-[min(32rem,calc(100dvh-2rem))]'>
+            <DialogContent showCloseButton={false} sheet={false} className='sm:max-w-xl h-[min(32rem,calc(100dvh-2rem))]'>
                 <div className='flex flex-col h-full'>
                     <div className='flex items-center gap-3 px-4 border-b border-border shrink-0'>
-                        <Search className='h-4 w-4 text-muted-foreground/60 shrink-0' />
+                        <Search className='h-4 w-4 text-muted-foreground shrink-0' />
                         <input
                             ref={inputRef}
                             value={query}
@@ -86,11 +89,11 @@ export default function SearchPalette({ open, onOpenChange }: { open: boolean; o
                             placeholder='Search movies and shows…'
                             aria-label='Search movies and shows'
                         />
-                        {isPending && <Loader2 className='h-4 w-4 text-muted-foreground/50 animate-spin shrink-0' />}
+                        {isPending && <Loader2 className='h-4 w-4 text-muted-foreground animate-spin shrink-0' />}
                         <kbd
                             className={
                                 'hidden sm:inline-flex items-center px-1.5 py-0.5 bg-white/5 border border-white/10 ' +
-                                'rounded-md text-[10px] text-muted-foreground/50 font-mono shrink-0'
+                                'rounded-md text-[10px] text-muted-foreground font-mono shrink-0'
                             }
                         >
                             esc
@@ -123,13 +126,13 @@ export default function SearchPalette({ open, onOpenChange }: { open: boolean; o
                                                         />
                                                     ) : (
                                                         <div className='flex h-full w-full items-center justify-center'>
-                                                            <ImageIcon className='h-3.5 w-3.5 text-muted-foreground/50' />
+                                                            <ImageIcon className='h-3.5 w-3.5 text-muted-foreground' />
                                                         </div>
                                                     )}
                                                 </div>
                                                 <div className='flex flex-col gap-0.5 min-w-0'>
                                                     <span className='text-sm font-medium text-foreground truncate'>{title}</span>
-                                                    <span className='flex items-center gap-1.5 text-[11px] text-muted-foreground/70'>
+                                                    <span className='flex items-center gap-1.5 text-[11px] text-muted-foreground'>
                                                         {item.media_type === 'movie'
                                                             ? <Film className='h-3 w-3' />
                                                             : <Tv className='h-3 w-3' />}
@@ -145,7 +148,7 @@ export default function SearchPalette({ open, onOpenChange }: { open: boolean; o
                         ) : (
                             <div className='flex flex-col items-center justify-center h-full gap-2 text-center px-6'>
                                 <Search className='h-5 w-5 text-muted-foreground/30' />
-                                <p className='text-xs text-muted-foreground/60'>
+                                <p className='text-xs text-muted-foreground'>
                                     {query.trim().length >= 2 && !isPending
                                         ? 'No results — try a different spelling.'
                                         : 'Start typing to search movies and shows.'}

@@ -58,18 +58,19 @@ function DialogTrigger({ children, asChild }: { children: React.ReactNode; asChi
     return <button onClick={() => setOpen(true)}>{children}</button>
 }
 
-function DialogContent({ className = '', children, showCloseButton = true }: {
+function DialogContent({ className = '', children, showCloseButton = true, sheet = true }: {
     className?: string
     children: React.ReactNode
     showCloseButton?: boolean
+    sheet?: boolean
 }) {
     const { setOpen, ref } = React.useContext(Ctx)
     return (
         <dialog
             ref={ref}
             className={
-                'relative m-auto w-full max-w-[calc(100%-2rem)] sm:max-w-lg ' +
-                'bg-surface-1/90 backdrop-blur-2xl border border-border-strong rounded-2xl shadow-modal overflow-hidden p-0 ' +
+                `${sheet ? 'sheet ' : ''}relative m-auto w-full max-w-[calc(100%-2rem)] sm:max-w-lg ` +
+                'bg-surface-1/95 backdrop-blur-2xl border border-border-strong rounded-3xl shadow-modal overflow-hidden p-0 ' +
                 className
             }
             onClick={(e) => { if (e.target === e.currentTarget) setOpen(false) }}
@@ -79,8 +80,8 @@ function DialogContent({ className = '', children, showCloseButton = true }: {
                 <button
                     onClick={() => setOpen(false)}
                     className={
-                        'absolute top-4 right-4 flex items-center justify-center w-7 h-7' +
-                        ' rounded-xl text-muted-foreground/60 hover:text-foreground hover:bg-white/8 transition-colors'
+                        'absolute top-3 right-3 flex items-center justify-center size-9' +
+                        ' rounded-xl text-muted-foreground hover:text-foreground hover:bg-white/8 transition-colors'
                     }
                     aria-label='Close'
                 >

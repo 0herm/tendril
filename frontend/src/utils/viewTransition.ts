@@ -1,5 +1,10 @@
 const armed = new Map<string, HTMLElement>()
 
+export function flagTransition(cls: 'vt-back' | 'vt-skip') {
+    document.documentElement.classList.add(cls)
+    setTimeout(() => document.documentElement.classList.remove(cls), 600)
+}
+
 export function rememberOrigin(kind: 'poster' | 'backdrop', id: string) {
     sessionStorage.setItem('vt-origin', window.location.pathname + window.location.search)
     sessionStorage.setItem('vt-scroll', String(Math.round(window.scrollY)))

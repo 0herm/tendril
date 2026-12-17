@@ -8,7 +8,6 @@ import { getAllWatched, getUserSettings, getDefaultListState } from '@/utils/que
 import { getForYouData } from '@/utils/recommendations'
 import { MediaStateProvider } from '@/components/watched/mediaStateContext'
 import MediaSection from '@/components/media/mediaSection'
-import PageContainer from '@/components/pageContainer'
 
 
 async function renderForYouPage() {
@@ -30,14 +29,14 @@ async function renderForYouPage() {
                 <div className='flex h-8 w-8 items-center justify-center rounded-xl bg-ambient/12 text-ambient'>
                     <Sparkles className='h-4 w-4' />
                 </div>
-                <h1 className='display text-2xl sm:text-3xl font-bold'>For You</h1>
+                <h1 className='page-title'>For You</h1>
             </div>
         </div>
     )
 
     if (data.seedCount === 0) {
         return (
-            <PageContainer className='flex flex-col gap-8'>
+            <div className='flex flex-col gap-8'>
                 {Header}
                 <div className='flex flex-col items-center justify-center gap-5 py-20 text-center'>
                     <div className='flex h-16 w-16 items-center justify-center rounded-2xl bg-muted/60'>
@@ -45,7 +44,7 @@ async function renderForYouPage() {
                     </div>
                     <div className='flex flex-col gap-2'>
                         <p className='text-sm font-semibold'>Nothing to learn from yet</p>
-                        <p className='text-xs text-muted-foreground/60 max-w-xs leading-relaxed'>
+                        <p className='text-xs text-muted-foreground max-w-xs leading-relaxed'>
                             Mark a few titles as watched and rate the ones you loved. The more you do, the sharper these picks get.
                         </p>
                     </div>
@@ -53,13 +52,13 @@ async function renderForYouPage() {
                         href='/'
                         className={
                             'inline-flex items-center gap-2 h-9 px-5 rounded-xl bg-brand hover:bg-brand-dim ' +
-                            'active:bg-brand-dimmer text-white text-sm font-medium transition-colors'
+                            'active:bg-brand-dimmer text-primary-foreground text-sm font-medium transition-colors'
                         }
                     >
                         Browse titles
                     </Link>
                 </div>
-            </PageContainer>
+            </div>
         )
     }
 
@@ -71,7 +70,7 @@ async function renderForYouPage() {
             streamingProviders={settingsResult.data?.streaming_providers ?? []}
             region={settingsResult.data?.region ?? 'GB'}
         >
-            <PageContainer className='flex flex-col gap-10'>
+            <div className='flex flex-col gap-10'>
                 {Header}
 
                 {data.topPicks.length > 0 && (
@@ -86,7 +85,7 @@ async function renderForYouPage() {
                                 key={seed.id}
                                 title={
                                     <span className='inline-flex items-baseline gap-1.5'>
-                                        <span className='text-muted-foreground/60 font-normal text-sm'>Because you loved</span>
+                                        <span className='text-muted-foreground font-normal text-sm'>Because you loved</span>
                                         <Link
                                             href={`/${seed.type}?id=${seed.id}`}
                                             className='hover:text-ambient transition-colors underline-offset-4 hover:underline'
@@ -115,7 +114,7 @@ async function renderForYouPage() {
                         ))}
                     </div>
                 )}
-            </PageContainer>
+            </div>
         </MediaStateProvider>
     )
 }

@@ -2,12 +2,17 @@
 
 import Image from 'next/image'
 import config from '@config'
-import { Film, Tv, Star, Bookmark, Eye, EyeOff } from 'lucide-react'
+import { Star, Bookmark, Check, Eye } from 'lucide-react'
 import { useState } from 'react'
-import { formatVotes } from '@/utils/format'
 import { SkeletonHeading } from '@/components/media/sectionHeading'
 import ExpandableText from '@/components/media/expandableText'
 import { Button } from '@/ui/button'
+
+export const HERO_ROW =
+    'max-w-6xl mx-auto flex flex-col items-center text-center sm:flex-row sm:items-end sm:text-left gap-6 sm:gap-8 ' +
+    'pb-8 sm:pb-12 pt-[calc(3.5rem_+_env(safe-area-inset-top,0px)_+_1.5rem)] sm:pt-0'
+export const HERO_TITLE = 'display leading-[1.05] text-white [text-shadow:0_2px_24px_rgba(0,0,0,0.7)] wrap-break-word line-clamp-2 sm:line-clamp-none'
+export const HERO_TITLE_SIZE = { fontSize: 'clamp(2rem, 6vw, 3.75rem)' }
 
 type Hero = {
     poster: string
@@ -16,12 +21,11 @@ type Hero = {
     originalTitle?: string
     type: 'movie' | 'show'
     rating: string | null
-    votes: number
     year: string
     tagline?: string
     overview: string
-    inList: boolean
-    watched: boolean
+    inList?: boolean
+    watched?: boolean
 }
 
 function readHero(): Hero | null {
@@ -57,9 +61,11 @@ export function MediaPageSkeleton({ isShow = false }: { isShow?: boolean }) {
                 </div>
 
                 <div className='relative z-10 w-full px-5 sm:px-6'>
-                    <div className='max-w-6xl mx-auto flex items-end gap-8 pb-8 sm:pb-12 pt-[calc(3.5rem_+_env(safe-area-inset-top,0px)_+_3.5rem)] sm:pt-0'>
+                    <div
+                        className={HERO_ROW}
+                    >
                         <div
-                            className='hidden sm:block relative w-36 md:w-44 aspect-[2/3] rounded-2xl overflow-hidden bg-muted shrink-0'
+                            className='relative w-44 sm:w-36 md:w-44 aspect-[2/3] rounded-2xl overflow-hidden bg-muted shrink-0 shadow-float ring-1 ring-white/15'
                             style={{ viewTransitionName: 'active-poster' } as React.CSSProperties}
                         >
                             {hero?.poster ? (
@@ -72,89 +78,56 @@ export function MediaPageSkeleton({ isShow = false }: { isShow?: boolean }) {
                             )}
                         </div>
 
-                        <div className='flex flex-col gap-3.5 flex-1 min-w-0'>
+                        <div className='flex flex-col items-center sm:items-start gap-3.5 flex-1 min-w-0 w-full'>
                             {hero ? (
                                 <>
-                                    <div className='flex items-center gap-2.5 flex-wrap'>
-                                        <span className='inline-flex items-center gap-1.5 text-[10px] font-bold tracking-widest text-ambient uppercase'>
-                                            {hero.type === 'movie' ? <><Film className='h-3 w-3' />Movie</> : <><Tv className='h-3 w-3' />TV Series</>}
-                                        </span>
-                                        {hero.rating && (
-                                            <span
-                                                className={
-                                                    'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-yellow-400/10 ' +
-                                                    'border border-yellow-400/20 text-[10px] font-bold text-yellow-400 tabular-nums'
-                                                }
-                                            >
-                                                <Star className='h-2.5 w-2.5 fill-current stroke-none' />
-                                                {hero.rating}
-                                                {hero.votes > 0 && <span className='font-normal text-yellow-400/50 ml-0.5'>· {formatVotes(hero.votes)}</span>}
-                                            </span>
-                                        )}
-                                    </div>
                                     <div className='flex flex-col gap-1.5'>
                                         <h1
-                                            className={
-                                                'display font-black leading-[0.95] text-white [text-shadow:0_2px_24px_rgba(0,0,0,0.7)] ' +
-                                                'wrap-break-word line-clamp-2 sm:line-clamp-none'
-                                            }
-                                            style={{ fontSize: 'clamp(2.25rem, 6vw, 4.25rem)' }}
+                                            className={HERO_TITLE}
+                                            style={HERO_TITLE_SIZE}
                                         >
                                             {hero.title}
                                         </h1>
-                                        {hero.originalTitle && <p className='text-sm text-white/35 font-light'>{hero.originalTitle}</p>}
+                                        {hero.originalTitle && <p className='text-sm text-white/55'>{hero.originalTitle}</p>}
                                     </div>
-                                    <div className='flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-white/45 tabular-nums'>
+                                    <p className='flex items-center justify-center sm:justify-start gap-1.5 text-[13px] text-white/65 tabular-nums'>
                                         {hero.year && <span>{hero.year}</span>}
-                                        <span className='text-white/20'>·</span>
-                                        <span className='inline-block h-3 w-16 bg-white/20 animate-pulse rounded align-middle' />
-                                    </div>
-                                    {hero.tagline
-                                        ? <p className='text-[13px] italic text-white/35 leading-snug font-light tracking-wide line-clamp-1'>&ldquo;{hero.tagline}&rdquo;</p>
-                                        : hero.tagline === undefined
-                                            ? <p className='text-[13px] leading-snug'>
-                                                <span className='inline-block h-3 w-64 max-w-full bg-white/15 animate-pulse rounded align-middle' />
-                                            </p>
-                                            : null}
-                                    <div className='flex gap-1.5 overflow-hidden'>
-                                        {['w-12', 'w-16', 'w-10'].map((w) => (
-                                            <span key={w} className='inline-flex shrink-0 items-center rounded-full border border-white/10 bg-white/10 px-3 py-1.5 animate-pulse'>
-                                                <span className={`block h-3 ${w} rounded bg-white/20`} />
+                                        <span className='inline-block h-3 w-28 bg-white/15 animate-pulse rounded' />
+                                        {hero.rating && (
+                                            <span className='inline-flex items-center gap-1 text-white/85'>
+                                                <span className='text-white/30'>·</span>
+                                                <Star className='h-3 w-3 fill-yellow-400 stroke-none' />
+                                                {hero.rating}
                                             </span>
-                                        ))}
-                                    </div>
+                                        )}
+                                    </p>
+                                    {hero.tagline && <p className='hidden sm:block text-sm italic text-white/55 leading-snug line-clamp-1'>&ldquo;{hero.tagline}&rdquo;</p>}
                                 </>
                             ) : (
                                 <>
-                                    <div className='h-3 w-14 bg-white/20 animate-pulse rounded-full' />
-                                    <div className='h-12 sm:h-16 w-3/4 max-w-md bg-white/20 animate-pulse rounded-lg' />
+                                    <div className='h-10 sm:h-14 w-3/4 max-w-md bg-white/15 animate-pulse rounded-lg' />
                                     <div className='h-3 w-48 bg-white/12 animate-pulse rounded' />
-                                    <div className='flex gap-1.5 overflow-hidden'>
-                                        {['w-12', 'w-16', 'w-10'].map((w) => (
-                                            <span key={w} className='inline-flex shrink-0 items-center rounded-full border border-white/10 bg-white/10 px-3 py-1.5 animate-pulse'>
-                                                <span className={`block h-3 ${w} rounded bg-white/20`} />
-                                            </span>
-                                        ))}
-                                    </div>
                                 </>
                             )}
-                            <div className='flex gap-2 pt-1'>
-                                {hero ? (
+                            <div className='flex flex-wrap justify-center sm:justify-start gap-2 pt-1'>
+                                {hero?.inList !== undefined ? (
                                     <>
-                                        <Button variant={hero.inList ? 'default' : 'secondary'} size='icon' className='size-9 rounded-xl'>
-                                            <Bookmark className={`size-5${hero.inList ? ' fill-current' : ''}`} />
+                                        <Button variant={hero.inList ? 'default' : 'glass'} size='pill'>
+                                            <Bookmark className={`size-4${hero.inList ? ' fill-current' : ''}`} />{hero.inList ? 'Saved' : 'Save'}
                                         </Button>
-                                        <Button variant='secondary' size='icon' className='size-9 rounded-xl'>
-                                            {hero.watched ? <Eye className='size-5' /> : <EyeOff className='size-5' />}
+                                        <Button variant={hero.watched ? 'default' : 'glass'} size='pill'>
+                                            {hero.watched
+                                                ? <><Check className='size-4' />Watched</>
+                                                : <><Eye className='size-4' />{hero.type === 'movie' ? 'Mark watched' : 'Seasons'}</>}
                                         </Button>
-                                        <div className='h-9 w-24 rounded-xl bg-white/10 animate-pulse' />
-                                        <div className='h-9 w-9 rounded-xl bg-white/10 animate-pulse' />
+                                        <div className='h-11 sm:h-10 w-28 rounded-full bg-white/10 animate-pulse' />
+                                        <div className='h-11 sm:h-10 w-24 rounded-full bg-white/10 animate-pulse' />
                                     </>
                                 ) : (
                                     <>
-                                        <div className='h-9 w-9 rounded-xl bg-white/10 animate-pulse' />
-                                        <div className='h-9 w-9 rounded-xl bg-white/10 animate-pulse' />
-                                        <div className='h-9 w-24 rounded-xl bg-white/10 animate-pulse' />
+                                        <div className='h-11 sm:h-10 w-24 rounded-full bg-white/10 animate-pulse' />
+                                        <div className='h-11 sm:h-10 w-24 rounded-full bg-white/10 animate-pulse' />
+                                        <div className='h-11 sm:h-10 w-28 rounded-full bg-white/10 animate-pulse' />
                                     </>
                                 )}
                             </div>

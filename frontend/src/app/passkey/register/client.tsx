@@ -41,7 +41,7 @@ export default function RegisterClient() {
             </PasskeyButton>
             <Link
                 href='/passkey/login'
-                className='text-center text-xs text-muted-foreground/40 hover:text-muted-foreground/70 transition-colors py-1'
+                className='text-center text-xs text-muted-foreground hover:text-foreground transition-colors py-3'
             >
                 Already have an account? Sign in
             </Link>

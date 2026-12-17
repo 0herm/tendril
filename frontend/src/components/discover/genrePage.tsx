@@ -4,10 +4,9 @@ import { useLoad } from '@/utils/useLoad'
 import LoadMore from '@/components/media/loadMore'
 import { getAllWatched, getDefaultListState } from '@/utils/queries'
 import { discover } from '@/utils/tmdbApi'
-import Link from 'next/link'
 import Loading from '@/app/discover/movies/loading'
-import { ArrowLeft } from 'lucide-react'
 import { MediaStateProvider } from '@/components/watched/mediaStateContext'
+import BackButton from '@/components/nav/backButton'
 type Props = {
     genreId: number
     name?: string
@@ -34,18 +33,10 @@ async function renderGenrePage({ genreId, name, defaultName, typeLabel, kind }: 
         >
             <div className='w-full flex flex-col gap-6'>
                 <div className='flex items-center gap-3'>
-                    <Link
-                        href='/discover'
-                        className={
-                            'flex items-center justify-center w-8 h-8 rounded-xl hover:bg-white/8 ' +
-                            'text-muted-foreground/60 hover:text-foreground transition-all shrink-0'
-                        }
-                    >
-                        <ArrowLeft className='h-4 w-4' />
-                    </Link>
+                    <BackButton className='max-sm:hidden' fallback='/discover' />
                     <div className='flex flex-col gap-0.5 min-w-0'>
-                        <h1 className='display text-xl sm:text-2xl font-bold truncate'>{name ?? defaultName}</h1>
-                        <p className='text-[11px] text-muted-foreground/50'>{typeLabel}</p>
+                        <h1 className='display text-2xl sm:text-3xl leading-tight truncate'>{name ?? defaultName}</h1>
+                        <p className='text-[11px] text-muted-foreground'>{typeLabel}</p>
                     </div>
                 </div>
                 <LoadMore initialItems={results} totalPages={totalPages} fetchMore={fetchMore} />

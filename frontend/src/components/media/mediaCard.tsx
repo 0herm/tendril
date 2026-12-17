@@ -4,13 +4,12 @@ import Image from 'next/image'
 import config from '@config'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { Image as ImageIcon, Star, Bookmark, Eye, EyeOff } from 'lucide-react'
+import { Image as ImageIcon, Bookmark, Eye, EyeOff } from 'lucide-react'
 import { useRef, useState, useLayoutEffect } from 'react'
 import { addMedia, removeMedia, addWatched, removeWatched } from '@/utils/queries'
 import { getDetailsShow } from '@/utils/tmdbApi'
 import { useMediaState } from '@/components/watched/mediaStateContext'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/ui/dialog'
-import { Badge } from '@/ui/badge'
 import { WatchedProvider } from '@/components/watched/watchedContext'
 import { WatchedSeasonsBody, WatchedSeasonsSkeleton } from '@/components/watched/watchedSeasonsDialog'
 import { armSharedElement, rememberOrigin } from '@/utils/viewTransition'
@@ -90,11 +89,7 @@ export default function MediaCard({ item, type, progress }: MediaCardProps) {
             originalTitle: originalTitle && originalTitle !== title ? originalTitle : undefined,
             type: mediaType,
             rating,
-            votes: item.vote_count ?? 0,
             year,
-            // Keep '' (known: no tagline) distinct from undefined (unknown, e.g. a
-            // trending/discover item) so the skeleton only reserves a loader line
-            // when a tagline might still appear.
             tagline: details.tagline,
             overview: item.overview ?? '',
             inList,
@@ -163,7 +158,7 @@ export default function MediaCard({ item, type, progress }: MediaCardProps) {
 
     return (
         <div className='group relative w-full' onMouseEnter={loadShowDetails} onFocus={loadShowDetails}>
-            <Link href={href} onClick={armTransition} onPointerDown={prefetchOnce} onTouchStart={prefetchOnce}>
+            <Link href={href} className='pressable block' onClick={armTransition} onPointerDown={prefetchOnce} onTouchStart={prefetchOnce}>
                 <div
                     ref={posterRef}
                     data-vt-id={item.id}
@@ -174,21 +169,15 @@ export default function MediaCard({ item, type, progress }: MediaCardProps) {
                             src={`${config.url.POSTER_URL}${item.poster_path}`}
                             alt={title || 'poster'}
                             fill
-                            className={'object-cover transition-transform duration-300 group-hover:scale-[1.04] ' +
+                            className={'object-cover transition-transform duration-300 group-hover:scale-[1.03] ' +
                                 'bg-muted flex items-center justify-center text-center text-xs text-muted-foreground'}
                         />
                     ) : (
-                        <div className='flex h-full w-full items-center justify-center bg-muted'>
-                            <ImageIcon className='h-8 w-8 text-muted-foreground' />
+                        <div className='flex flex-col h-full w-full items-center justify-center gap-2 p-3 bg-surface-2 text-center'>
+                            <ImageIcon className='h-5 w-5 text-muted-foreground' />
+                            <span className='text-xs font-medium text-muted-foreground line-clamp-3'>{title}</span>
                         </div>
                     )}
-                    {rating && (
-                        <Badge variant='glass' className='absolute top-1.5 right-1.5 z-10'>
-                            <Star className='h-2.5 w-2.5 fill-yellow-400 stroke-none' />
-                            {rating}
-                        </Badge>
-                    )}
-                    <div className='absolute inset-0 bg-linear-to-t from-black/50 via-black/10 to-transparent pointer-events-none' />
                     {matchedProviders.length > 0 && (
                         <div className='absolute top-1.5 left-1.5 flex items-center gap-0.5 bg-black/70 sm:bg-black/60 sm:backdrop-blur-sm rounded-md px-1 py-1 z-10'>
                             {matchedProviders.slice(0, 2).map((p) => (

@@ -26,7 +26,7 @@ export function WatchedSeasonsBody() {
             </div>
             {pickerSeason > 0 && (
                 <div className='px-5 pt-4'>
-                    <p className='text-[10px] font-bold text-muted-foreground/50 uppercase tracking-[0.1em] mb-2'>
+                    <p className='text-[10px] font-bold text-muted-foreground uppercase tracking-[0.1em] mb-2'>
                         Season {pickerSeason} episodes
                     </p>
                     {ctx.airedEpisodeCount(pickerSeason) > 0 ? (

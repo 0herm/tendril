@@ -1,36 +1,26 @@
+function Group({ rows, tall = false }: { rows: number; tall?: boolean }) {
+    return (
+        <div className='flex flex-col gap-2'>
+            <div className='mx-4 h-3 w-16 bg-muted animate-pulse rounded' />
+            <div className='rounded-2xl bg-surface-1 border border-white/6 overflow-hidden divide-y divide-white/6'>
+                {Array.from({ length: rows }, (_, i) => (
+                    <div key={i} className={`flex items-center justify-between px-4 ${tall ? 'min-h-16' : 'min-h-[3.25rem]'}`}>
+                        <div className='h-3.5 w-24 bg-muted animate-pulse rounded' />
+                        <div className={tall ? 'h-[31px] w-[51px] bg-muted animate-pulse rounded-full' : 'h-3.5 w-28 bg-muted animate-pulse rounded'} />
+                    </div>
+                ))}
+            </div>
+        </div>
+    )
+}
+
 export default function Loading() {
     return (
-        <div className='w-full flex flex-col gap-4 max-w-xl'>
-            <div className='flex flex-col gap-0.5'>
-                <div className='h-6 w-20 bg-muted animate-pulse rounded-md' />
-                <div className='h-3.5 w-56 bg-muted/60 animate-pulse rounded' />
-            </div>
-
-            <div className='rounded-xl border border-border overflow-hidden bg-card'>
-                <div className='px-4 pt-3 pb-1'>
-                    <div className='h-2.5 w-14 bg-muted animate-pulse rounded' />
-                </div>
-                {[0, 1, 2].map((i) => (
-                    <div key={i} className={`flex items-center justify-between px-4 min-h-12 ${i < 2 ? 'border-b border-border' : ''}`}>
-                        <div className='h-3.5 w-20 bg-muted animate-pulse rounded' />
-                        <div className='h-8 w-36 bg-muted/60 animate-pulse rounded-lg' />
-                    </div>
-                ))}
-            </div>
-
-            <div className='rounded-xl border border-border overflow-hidden bg-card'>
-                <div className='px-4 pt-3 pb-1'>
-                    <div className='h-2.5 w-24 bg-muted animate-pulse rounded' />
-                </div>
-                {[0, 1].map((i) => (
-                    <div key={i} className={`flex items-center justify-between px-4 min-h-12 ${i < 1 ? 'border-b border-border' : ''}`}>
-                        <div className='h-3.5 w-36 bg-muted animate-pulse rounded' />
-                        <div className='h-5 w-9 bg-muted/60 animate-pulse rounded-full' />
-                    </div>
-                ))}
-            </div>
-
-            <div className='h-10 w-full bg-muted animate-pulse rounded-lg' />
+        <div className='w-full flex flex-col gap-8 max-w-xl'>
+            <div className='h-9 w-36 bg-muted animate-pulse rounded-lg' />
+            <Group rows={3} />
+            <Group rows={2} tall />
+            <Group rows={1} />
         </div>
     )
 }

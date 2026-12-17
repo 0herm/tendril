@@ -7,17 +7,10 @@ import DiscoverBrowser from '@/components/discover/discoverBrowser'
 import PageContainer from '@/components/pageContainer'
 
 async function renderDiscoverPage() {
-    const [movieGenresResult, tvGenresResult] = await Promise.all([
-        getMovieGenres(),
-        getTvGenres(),
-    ])
-
-    const movieGenres = movieGenresResult.data?.genres ?? []
-    const tvGenres = tvGenresResult.data?.genres ?? []
-
+    const [movieGenresResult, tvGenresResult] = await Promise.all([getMovieGenres(), getTvGenres()])
     return (
         <PageContainer>
-            <DiscoverBrowser movieGenres={movieGenres} tvGenres={tvGenres} />
+            <DiscoverBrowser movieGenres={movieGenresResult.data?.genres ?? []} tvGenres={tvGenresResult.data?.genres ?? []} />
         </PageContainer>
     )
 }

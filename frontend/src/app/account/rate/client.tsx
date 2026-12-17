@@ -47,7 +47,7 @@ export default function RateClient({ items }: { items: RateItem[] }) {
                     <span className='font-medium text-foreground/80 tabular-nums'>
                         {remaining > 0 ? `${remaining} left to rate` : 'All done'}
                     </span>
-                    <span className='text-muted-foreground/60 tabular-nums'>{done} / {total}</span>
+                    <span className='text-muted-foreground tabular-nums'>{done} / {total}</span>
                 </div>
                 <div className='h-1.5 rounded-full bg-muted/80 overflow-hidden'>
                     <div
@@ -66,7 +66,7 @@ export default function RateClient({ items }: { items: RateItem[] }) {
                         return (
                             <li
                                 key={item.tmdbId}
-                                className={`flex items-center gap-4 py-3 transition-all duration-500 ${
+                                className={`flex items-center gap-4 py-3 transition-[opacity,scale,translate] duration-500 ${
                                     rated ? 'opacity-0 scale-[0.97] -translate-x-2' : 'opacity-100'
                                 }`}
                             >
@@ -92,7 +92,7 @@ export default function RateClient({ items }: { items: RateItem[] }) {
                                     <Link href={`/${item.type}?id=${item.tmdbId}`} className='text-sm font-medium text-foreground truncate hover:text-ambient transition-colors'>
                                         {item.title}
                                     </Link>
-                                    <span className='inline-flex items-center gap-1.5 text-[11px] text-muted-foreground/60 tabular-nums'>
+                                    <span className='inline-flex items-center gap-1.5 text-[11px] text-muted-foreground tabular-nums'>
                                         {item.type === 'movie' ? <Film className='h-3 w-3' /> : <Tv className='h-3 w-3' />}
                                         {item.year}
                                     </span>
@@ -124,7 +124,7 @@ function EmptyState({ done = false }: { done?: boolean }) {
             </div>
             <div className='flex flex-col gap-1.5'>
                 <p className='text-sm font-semibold'>{done ? 'Nicely done' : 'Nothing to rate'}</p>
-                <p className='text-xs text-muted-foreground/60 max-w-xs leading-relaxed'>
+                <p className='text-xs text-muted-foreground max-w-xs leading-relaxed'>
                     {done
                         ? 'You have rated everything on your list.'
                         : 'Rate titles from their detail page, or mark more as watched to see them here.'}

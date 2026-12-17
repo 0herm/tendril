@@ -27,7 +27,7 @@ const TIME_FILTERS = [
 function FilterGroup({ label, children }: { label: string; children: ReactNode }) {
     return (
         <div className='flex flex-col gap-2.5'>
-            <p className='text-[10px] font-bold tracking-[0.1em] uppercase text-muted-foreground/50'>{label}</p>
+            <p className='text-[10px] font-bold tracking-[0.1em] uppercase text-muted-foreground'>{label}</p>
             <div className='flex flex-wrap gap-1.5'>{children}</div>
         </div>
     )
@@ -82,7 +82,7 @@ export function SurpriseButton({ items }: { items: Candidate[] }) {
                     aria-label='Surprise me'
                     className={
                         'inline-flex items-center gap-1.5 h-8 px-2.5 xs:px-3 rounded-xl border border-border/60 shrink-0 whitespace-nowrap' +
-                        ' bg-card text-muted-foreground/70 hover:text-foreground hover:bg-muted text-xs font-medium transition-colors'
+                        ' bg-card text-muted-foreground hover:text-foreground hover:bg-muted text-xs font-medium transition-colors'
                     }
                 >
                     <Shuffle className='h-3.5 w-3.5 shrink-0' />

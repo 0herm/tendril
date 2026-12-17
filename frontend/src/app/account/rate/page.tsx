@@ -24,8 +24,8 @@ async function renderPage() {
     return (
         <div className='w-full flex flex-col gap-8 max-w-xl'>
             <div className='flex flex-col gap-1'>
-                <h1 className='display text-2xl sm:text-3xl font-bold'>Rate</h1>
-                <p className='text-xs text-muted-foreground/70'>Give a rating to everything you have watched but not scored yet.</p>
+                <h1 className='page-title'>Rate</h1>
+                <p className='text-xs text-muted-foreground'>Give a rating to everything you have watched but not scored yet.</p>
             </div>
             <RateClient items={items} />
         </div>

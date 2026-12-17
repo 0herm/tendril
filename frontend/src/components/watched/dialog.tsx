@@ -31,12 +31,13 @@ export default function ListTool({ tmdbId, mediaType }: ListToolProps) {
 
     return (
         <Button
-            variant={inList ? 'default' : 'secondary'}
-            size='icon'
-            className='size-9 rounded-xl'
+            variant={inList ? 'default' : 'glass'}
+            size='pill'
             onClick={handleToggle}
+            aria-pressed={inList}
         >
-            <Bookmark className={`size-5${inList ? ' fill-current' : ''}`} />
+            <Bookmark className={`size-4${inList ? ' fill-current' : ''}`} />
+            {inList ? 'Saved' : 'Save'}
         </Button>
     )
 }

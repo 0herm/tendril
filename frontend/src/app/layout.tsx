@@ -1,18 +1,16 @@
 import type { Metadata, Viewport } from 'next'
 import './globals.css'
 import { ViewTransition } from 'react'
-import { Archivo, Instrument_Sans } from 'next/font/google'
+import { Inter } from 'next/font/google'
 
 import NavBar from '@/components/nav/nav'
 import HeaderShell from '@/components/nav/headerShell'
 import BottomNav from '@/components/nav/bottomNav'
 import Footer from '@/components/nav/footer'
 import ScrollRestorer from '@/components/nav/scrollRestorer'
-import MobileViewTransitions from '@/components/nav/mobileViewTransitions'
 import ServiceWorkerRegistrar from '@/components/pwa/serviceWorkerRegistrar'
 
-const archivo = Archivo({ subsets: ['latin'], display: 'swap', variable: '--font-archivo', axes: ['wdth'] })
-const instrumentSans = Instrument_Sans({ subsets: ['latin'], display: 'swap', variable: '--font-instrument-sans' })
+const inter = Inter({ subsets: ['latin'], display: 'swap', variable: '--font-inter', preload: false })
 
 export const metadata: Metadata = {
     title: 'Tendril',
@@ -37,12 +35,13 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
     return (
-        <html lang='en' className={`dark bg-background ${archivo.variable} ${instrumentSans.variable}`}>
-            <head />
+        <html lang='en' className={`dark bg-background ${inter.variable}`}>
+            <head>
+                <link rel='preconnect' href='https://image.tmdb.org' />
+            </head>
             <body className='w-screen min-h-dvh m-0 p-0 font-sans antialiased wrap-break-word leading-normal tracking-normal'>
                 <div className='relative flex flex-col w-full min-h-dvh'>
                     <ServiceWorkerRegistrar />
-                    <MobileViewTransitions />
                     <HeaderShell>
                         <NavBar />
                     </HeaderShell>

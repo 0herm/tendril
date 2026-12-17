@@ -44,7 +44,12 @@ function SkeletonRankedRow() {
 export default function Loading() {
     return (
         <div className='w-full flex flex-col'>
-            <div className='w-full bg-muted animate-pulse' style={{ height: 'clamp(240px, 50vw, 520px)' }} />
+            <div className='sm:hidden flex flex-col items-center gap-3 pt-[calc(3.5rem+env(safe-area-inset-top,0px)+0.5rem)] pb-11'>
+                <div className='w-[72vw] aspect-2/3 rounded-[22px] bg-muted animate-pulse' />
+                <div className='h-6 w-40 rounded-md bg-muted animate-pulse' />
+                <div className='h-3 w-24 rounded bg-muted animate-pulse' />
+            </div>
+            <div className='hidden sm:block w-full bg-muted animate-pulse' style={{ height: 'clamp(340px, 62vh, 640px)' }} />
             <PageContainer className='flex flex-col gap-8' padTop={false}>
                 <SkeletonRankedRow />
                 <SkeletonRow titleW='w-36' count={5} />

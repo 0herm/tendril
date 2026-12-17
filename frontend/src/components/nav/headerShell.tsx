@@ -36,15 +36,15 @@ export default function HeaderShell({ children }: { children: React.ReactNode })
                 <div
                     aria-hidden
                     className={
-                        'absolute inset-0 bg-background/95 border-b border-border ' +
-                        `shadow-[inset_0_1px_0_oklch(1_0_0/0.04)] transition-opacity duration-200 ${transparent ? 'opacity-0' : 'opacity-100'}`
+                        'absolute inset-0 bg-background/70 backdrop-blur-2xl backdrop-saturate-150 border-b border-white/6 ' +
+                        `shadow-[inset_0_1px_0_oklch(1_0_0/0.04)] transition-opacity duration-300 ${transparent ? 'opacity-0' : 'opacity-100'}`
                     }
                 />
                 <div
                     aria-hidden
                     className={
                         'absolute inset-x-0 top-0 h-[150%] bg-linear-to-b from-black/50 to-transparent pointer-events-none ' +
-                        `transition-opacity duration-200 ${transparent ? 'opacity-100' : 'opacity-0'}`
+                        `transition-opacity duration-300 ${transparent ? 'opacity-100' : 'opacity-0'}`
                     }
                 />
                 <div className='relative h-14'>{children}</div>

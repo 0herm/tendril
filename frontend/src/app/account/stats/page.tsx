@@ -4,7 +4,7 @@ import { useLoad } from '@/utils/useLoad'
 import Loading from './loading'
 import { getAllWatched } from '@/utils/queries'
 import { getDetailsMovie, getDetailsShow } from '@/utils/tmdbApi'
-import { Film, Tv, Clock, Tag, Calendar } from 'lucide-react'
+import { Film, Tag, Calendar } from 'lucide-react'
 import { formatRuntime } from '@/utils/format'
 
 async function fetchAllDetails(watched: WatchedProps[]) {
@@ -76,8 +76,8 @@ async function renderPage() {
     return (
         <div className='w-full flex flex-col gap-8 max-w-xl'>
             <div className='flex flex-col gap-1'>
-                <h1 className='display text-2xl sm:text-3xl font-bold'>Stats</h1>
-                <p className='text-xs text-muted-foreground/70'>Your watching history at a glance.</p>
+                <h1 className='page-title'>Stats</h1>
+                <p className='text-xs text-muted-foreground'>Your watching history at a glance.</p>
             </div>
 
             {isEmpty ? (
@@ -87,16 +87,16 @@ async function renderPage() {
                     </div>
                     <div className='flex flex-col gap-1.5'>
                         <p className='text-sm font-semibold'>No watch history yet</p>
-                        <p className='text-xs text-muted-foreground/60 max-w-xs leading-relaxed'>Mark titles as watched to see your stats here.</p>
+                        <p className='text-xs text-muted-foreground max-w-xs leading-relaxed'>Mark titles as watched to see your stats here.</p>
                     </div>
                 </div>
             ) : (
                 <div className='flex flex-col gap-8'>
-                    <div className='grid grid-cols-3 gap-3'>
-                        <StatCard icon={<Film className='h-4 w-4' />} label='Movies' value={movies.length} />
-                        <StatCard icon={<Tv className='h-4 w-4' />} label='Shows' value={shows.length} />
+                    <div className='grid grid-cols-2 gap-3'>
+                        <StatCard label='Movies' value={movies.length} />
+                        <StatCard label='Shows' value={shows.length} />
                         <StatCard
-                            icon={<Clock className='h-4 w-4' />}
+                            className='col-span-2'
                             label='Time Watched'
                             value={formatRuntime(totalMinutes)}
                             mono
@@ -114,19 +114,16 @@ async function renderPage() {
     )
 }
 
-function StatCard({ icon, label, value, mono = false }: {
-    icon: React.ReactNode
+function StatCard({ label, value, mono = false, className = '' }: {
+    className?: string
     label: string
     value: string | number
     mono?: boolean
 }) {
     return (
-        <div className='flex flex-col gap-4 rounded-2xl bg-surface-1 border border-border/60 p-4 sm:p-5'>
-            <div className='flex items-start justify-between gap-2'>
-                <span className='text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground/50 leading-tight'>{label}</span>
-                <div className='text-ambient/50 shrink-0 mt-0.5'>{icon}</div>
-            </div>
-            <span className={`display text-3xl font-black leading-none text-foreground ${mono ? 'tabular-nums' : ''}`}>
+        <div className={`flex flex-col gap-4 rounded-2xl bg-surface-1 border border-border/60 p-4 sm:p-5 ${className}`}>
+            <span className='text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground leading-tight'>{label}</span>
+            <span className={`display text-4xl leading-none text-foreground whitespace-nowrap ${mono ? 'tabular-nums' : ''}`}>
                 {value}
             </span>
         </div>
@@ -162,7 +159,7 @@ function BarList({ icon: Icon, title, items, max, labelClassName }: {
                                     style={{ width: `${(count / max) * 100}%`, animationDelay: `${i * 45}ms` }}
                                 />
                             </div>
-                            <span className='text-xs text-muted-foreground/60 w-5 text-right shrink-0 tabular-nums'>{count}</span>
+                            <span className='text-xs text-muted-foreground w-5 text-right shrink-0 tabular-nums'>{count}</span>
                         </div>
                     </div>
                 ))}

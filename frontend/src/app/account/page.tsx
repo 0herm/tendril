@@ -4,7 +4,7 @@ import { useLoad } from '@/utils/useLoad'
 import Loading from './loading'
 import { getAllWatched, getDefaultListState, getUserSettings } from '@/utils/queries'
 import { MediaStateProvider } from '@/components/watched/mediaStateContext'
-import { getFilteredContinueWatching } from '@/utils/continueWatching'
+import { getFilteredContinueWatching, progressMap } from '@/utils/continueWatching'
 import MediaSection from '@/components/media/mediaSection'
 import { getDetailsShow, getDetailsMovie } from '@/utils/tmdbApi'
 import { Library } from 'lucide-react'
@@ -21,7 +21,7 @@ async function fetchDetails(media: { tmdb_id: number; type: MediaType }) {
 }
 
 async function renderPage() {
-    const [settingsResult, list, watchedResults, continueWatchingFiltered] = await Promise.all([
+    const [settingsResult, list, { rows: watchedRows, details: watchedResults }, continueWatchingFiltered] = await Promise.all([
         getUserSettings(),
         getDefaultListState().then(async ({ listId, listName, items }) => {
             const results = (await Promise.all(items.map(fetchDetails))).filter(Boolean) as (ShowDetailsProps | MovieDetailsProps)[]
@@ -33,7 +33,7 @@ async function renderPage() {
             }))
             return { listId, listName, results, candidates }
         }),
-        getAllWatched().then(({ data }) => Promise.all((data ?? []).map(fetchDetails))),
+        getAllWatched().then(async ({ data }) => ({ rows: data, details: await Promise.all((data ?? []).map(fetchDetails)) })),
         getFilteredContinueWatching(),
     ])
 
@@ -56,18 +56,20 @@ async function renderPage() {
             region={settingsResult.data?.region ?? 'GB'}
         >
             <div className='w-full flex flex-col gap-8'>
+                <h1 className='sr-only'>Your library</h1>
                 {hasMedia ? (
                     <div className='flex flex-col gap-8'>
                         <MediaSection
                             title='Continue Watching'
                             type='show'
-                            items={{ page: 1, total_pages: 1, total_results: continueItems.length, results: continueItems }}
+                            items={continueItems}
+                            progressMap={progressMap(continueWatchingFiltered, watchedRows)}
                             filterable
                         />
 
                         <MediaSection
                             title='Watched'
-                            items={{ page: 1, total_pages: 1, total_results: watchedItems.length, results: watchedItems }}
+                            items={watchedItems}
                             filterable
                         />
                         <MediaSection
@@ -84,7 +86,7 @@ async function renderPage() {
                         </div>
                         <div className='flex flex-col gap-2'>
                             <p className='text-sm font-semibold'>Your library is empty</p>
-                            <p className='text-xs text-muted-foreground/60 max-w-xs leading-relaxed'>
+                            <p className='text-xs text-muted-foreground max-w-xs leading-relaxed'>
                                 Browse movies and shows and save them to your lists to see them here.
                             </p>
                         </div>
@@ -92,7 +94,7 @@ async function renderPage() {
                             href='/'
                             className={
                                 'inline-flex items-center gap-2 h-9 px-5 rounded-xl bg-brand hover:bg-brand-dim ' +
-                                'active:bg-brand-dimmer text-white text-sm font-medium transition-colors'
+                                'active:bg-brand-dimmer text-primary-foreground text-sm font-medium transition-colors'
                             }
                         >
                             Browse

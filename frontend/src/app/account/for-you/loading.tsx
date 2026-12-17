@@ -1,4 +1,3 @@
-import PageContainer from '@/components/pageContainer'
 
 function SkeletonRow({ titleW, count = 7 }: { titleW: string; count?: number }) {
     return (
@@ -19,7 +18,7 @@ function SkeletonRow({ titleW, count = 7 }: { titleW: string; count?: number }) 
 
 export default function Loading() {
     return (
-        <PageContainer className='flex flex-col gap-10'>
+        <div className='flex flex-col gap-10'>
             <div className='flex flex-col gap-3'>
                 <div className='flex items-center gap-2.5'>
                     <div className='h-8 w-8 rounded-xl bg-muted animate-pulse' />
@@ -31,6 +30,6 @@ export default function Loading() {
             <SkeletonRow titleW='w-52' count={5} />
             <SkeletonRow titleW='w-32' />
             <SkeletonRow titleW='w-28' />
-        </PageContainer>
+        </div>
     )
 }

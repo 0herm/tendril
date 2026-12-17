@@ -3,69 +3,59 @@
 import { Home, Search, User, Compass } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { TABS } from '@/utils/routes'
 
-type Tab = { href: string; icon: React.ElementType; label: string; exact?: boolean }
-
-const tabs: Tab[] = [
-    { href: '/', icon: Home, label: 'Home', exact: true },
-    { href: '/discover', icon: Compass, label: 'Discover' },
-    { href: '/search', icon: Search, label: 'Search' },
-    { href: '/account', icon: User, label: 'Account' },
-]
+const ICONS: Record<string, React.ElementType> = { '/': Home, '/discover': Compass, '/search': Search, '/account': User }
 
 export default function BottomNav() {
     const pathname = usePathname()
 
     if (pathname.startsWith('/passkey')) return null
 
-    function isActive({ href, exact }: Tab) {
-        return exact ? pathname === href : pathname.startsWith(href)
-    }
+    const activeIndex = TABS.findIndex((t) => t.match(pathname))
 
     return (
         <nav
-            className='fixed bottom-0 left-0 right-0 sm:hidden z-50'
+            aria-label='Main'
+            className='fixed bottom-0 left-0 right-0 sm:hidden z-50 pointer-events-none'
             style={{
-                paddingBottom: 'max(0px, calc(env(safe-area-inset-bottom, 0px) - 24px))',
+                paddingBottom: 'max(0.75rem, calc(env(safe-area-inset-bottom, 0px) - 12px))',
                 viewTransitionName: 'bottom-nav',
             }}
         >
-            <div className='mx-5'>
-                <div
-                    className={
-                        'flex items-stretch bg-surface-1/95 border border-white/8 rounded-2xl ' +
-                        'shadow-[inset_0_1px_0_oklch(1_0_0/0.08),0_20px_25px_-5px_oklch(0_0_0/0.4)] overflow-hidden h-[3.75rem]'
-                    }
-                >
-                    {tabs.map((tab) => {
-                        const { href, icon: Icon, label } = tab
-                        const active = isActive(tab)
-                        return (
-                            <Link
-                                key={href}
-                                href={href}
-                                className={`relative flex flex-1 flex-col items-center justify-center gap-1 transition-colors ${
-                                    active ? 'text-ambient' : 'text-muted-foreground/60 hover:text-foreground'
-                                }`}
-                            >
-                                {active && (
-                                    <span
-                                        aria-hidden
-                                        className='absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-ambient/20 blur-lg [will-change:filter]'
-                                    />
-                                )}
-                                <Icon
-                                    className={`relative h-5 w-5 transition-transform duration-300 ease-spring ${active ? 'scale-110' : ''}`}
-                                />
-                                {active && (
-                                    <span className='relative text-[10px] font-semibold leading-none animate-[fade-scale-in_300ms_var(--ease-out)_both]'>
-                                        {label}
-                                    </span>
-                                )}
-                            </Link>
-                        )
-                    })}
-                </div>
+            <div aria-hidden className='absolute inset-x-0 bottom-0 h-28 bg-linear-to-t from-background via-background/70 to-transparent' />
+            <div
+                className={
+                    'pointer-events-auto relative mx-4 flex items-stretch h-16 p-1.5 rounded-[26px] ' +
+                    'bg-surface-2/85 backdrop-blur-2xl backdrop-saturate-150 border border-white/10 ' +
+                    'shadow-[inset_0_1px_0_oklch(1_0_0/0.08),0_18px_40px_-12px_oklch(0_0_0/0.8)]'
+                }
+            >
+                {activeIndex >= 0 && (
+                    <span
+                        aria-hidden
+                        className='absolute top-1.5 bottom-1.5 left-1.5 rounded-[20px] bg-white/10 border border-white/8 transition-transform duration-500 ease-spring'
+                        style={{ width: `calc((100% - 0.75rem) / ${TABS.length})`, transform: `translateX(${activeIndex * 100}%)` }}
+                    />
+                )}
+                {TABS.map(({ href, label }, i) => {
+                    const active = i === activeIndex
+                    const Icon = ICONS[href]
+                    return (
+                        <Link
+                            key={href}
+                            href={href}
+                            aria-current={active ? 'page' : undefined}
+                            className={
+                                'pressable relative flex flex-1 flex-col items-center justify-center gap-1 ' +
+                                (active ? 'text-foreground' : 'text-muted-foreground')
+                            }
+                        >
+                            <Icon className={`h-[1.3rem] w-[1.3rem] transition-colors duration-300 ${active ? 'text-brand' : ''}`} strokeWidth={active ? 2.25 : 1.75} />
+                            <span className='text-[10px] font-semibold leading-none'>{label}</span>
+                        </Link>
+                    )
+                })}
             </div>
         </nav>
     )

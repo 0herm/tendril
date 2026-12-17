@@ -4,17 +4,14 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { ArrowLeft } from 'lucide-react'
+import { flagTransition } from '@/utils/viewTransition'
 
 const btnCls = (className?: string) =>
-    'flex items-center justify-center w-8 h-8 rounded-xl bg-transparent hover:bg-white/8 text-white/75 hover:text-foreground transition-all shrink-0 ' +
+    'flex items-center justify-center size-11 -ml-1.5 rounded-xl bg-transparent hover:bg-white/8 text-white/75 hover:text-foreground transition-colors shrink-0 ' +
     (className ?? '')
 
-function markBack() {
-    document.documentElement.classList.add('vt-back')
-    setTimeout(() => document.documentElement.classList.remove('vt-back'), 600)
-}
 
-export default function BackButton({ className, style }: { className?: string; style?: React.CSSProperties }) {
+export default function BackButton({ className, style, fallback = '/' }: { className?: string; style?: React.CSSProperties; fallback?: string }) {
     const router = useRouter()
     const [origin, setOrigin] = useState<string | null>(null)
 
@@ -29,7 +26,7 @@ export default function BackButton({ className, style }: { className?: string; s
                 prefetch={true}
                 scroll={false}
                 onClick={() => {
-                    markBack()
+                    flagTransition('vt-back')
                     sessionStorage.removeItem('vt-origin')
                     sessionStorage.setItem('vt-restore-scroll', '1')
                 }}
@@ -45,8 +42,8 @@ export default function BackButton({ className, style }: { className?: string; s
     return (
         <button
             onClick={() => {
-                markBack()
-                router.back()
+                if (window.history.length > 1) router.back()
+                else router.push(fallback)
             }}
             aria-label='Go back'
             style={style}

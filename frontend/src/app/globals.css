@@ -9,11 +9,6 @@
     to   { opacity: 1; transform: translateY(0); }
 }
 
-@keyframes fade-scale-in {
-    from { opacity: 0; transform: scale(0.97); }
-    to   { opacity: 1; transform: scale(1); }
-}
-
 @keyframes genre-card-in {
     from { opacity: 0; transform: translateY(14px) scale(0.97); }
     to   { opacity: 1; transform: translateY(0)   scale(1); }
@@ -56,9 +51,24 @@
 }
 
 @utility display {
-    font-family: var(--font-archivo), ui-sans-serif, sans-serif;
-    font-variation-settings: 'wdth' 125;
-    letter-spacing: -0.02em;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+}
+
+@utility page-title {
+    font-size: 2rem;
+    line-height: 1.25;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    @media (width >= 40rem) {
+        font-size: 2.25rem;
+    }
+}
+
+@utility pressable {
+    &:active {
+        scale: 0.97;
+    }
 }
 
 /* Theme tokens */
@@ -67,7 +77,7 @@
     --breakpoint-xs: 30rem;
 
     --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
 
     --shadow-poster: 0 2px 8px oklch(0 0 0 / 0.45), 0 10px 28px -8px oklch(0 0 0 / 0.65);
     --shadow-float: 0 16px 48px -12px oklch(0 0 0 / 0.75);
@@ -77,8 +87,7 @@
 @theme inline {
     --color-background: var(--background);
     --color-foreground: var(--foreground);
-    --font-sans: var(--font-instrument-sans), ui-sans-serif, system-ui, sans-serif;
-    --font-display: var(--font-archivo), ui-sans-serif, sans-serif;
+    --font-sans: -apple-system, BlinkMacSystemFont, var(--font-inter), system-ui, sans-serif;
     --color-brand: var(--brand);
     --color-brand-dim: var(--brand-dim);
     --color-brand-dimmer: var(--brand-dimmer);
@@ -136,7 +145,7 @@
     --secondary: var(--surface-3);
     --secondary-foreground: var(--foreground);
     --muted: var(--surface-2);
-    --muted-foreground: oklch(0.58 0 0);
+    --muted-foreground: oklch(0.64 0 0);
     --accent: var(--surface-3);
     --accent-foreground: var(--foreground);
     --destructive: oklch(0.65 0.20 22);
@@ -158,45 +167,88 @@
     --glass-blur: 24px;
 }
 
-/* Dialog */
 
 dialog {
     padding: 0;
     border: none;
-}
-dialog[open] {
     position: fixed;
     top: 50%;
     left: 50%;
-    transform: translate(-50%, -50%) scale(1);
     margin: 0;
     max-height: calc(100dvh - 2rem);
     overflow-y: auto;
-    opacity: 1;
+    overscroll-behavior: contain;
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.96);
     transition:
-        opacity var(--dur-base) var(--ease-out),
-        transform var(--dur-base) var(--ease-spring),
-        overlay var(--dur-base) allow-discrete,
-        display var(--dur-base) allow-discrete;
+        opacity 220ms var(--ease-out),
+        transform 220ms var(--ease-out),
+        overlay 220ms allow-discrete,
+        display 220ms allow-discrete;
+}
+dialog[open] {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+    transition-duration: 380ms;
+    transition-timing-function: var(--ease-spring);
 
     @starting-style {
         opacity: 0;
-        transform: translate(-50%, -50%) scale(0.95);
+        transform: translate(-50%, -50%) scale(0.96);
     }
 }
 dialog::backdrop {
-    background: oklch(0 0 0 / 0.72);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
+    background: oklch(0 0 0 / 0.6);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    opacity: 0;
     transition:
-        opacity var(--dur-base) var(--ease-out),
-        overlay var(--dur-base) allow-discrete,
-        display var(--dur-base) allow-discrete;
-    opacity: 1;
+        opacity 300ms var(--ease-out),
+        overlay 300ms allow-discrete,
+        display 300ms allow-discrete;
 }
 dialog[open]::backdrop {
+    opacity: 1;
+
     @starting-style {
         opacity: 0;
+    }
+}
+
+@media (max-width: 639px) {
+    dialog.sheet {
+        top: auto;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        max-width: 100%;
+        max-height: 88dvh;
+        border-radius: 28px 28px 0 0;
+        border-bottom: 0;
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        opacity: 1;
+        transform: translateY(100%);
+        transition-duration: 280ms;
+    }
+    dialog.sheet[open] {
+        transform: translateY(0);
+        transition-duration: 460ms;
+
+        @starting-style {
+            transform: translateY(100%);
+        }
+    }
+    dialog.sheet::before {
+        content: '';
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        display: block;
+        width: 36px;
+        height: 5px;
+        margin: 8px auto -13px;
+        border-radius: 99px;
+        background: oklch(1 0 0 / 22%);
     }
 }
 
@@ -210,12 +262,31 @@ dialog[open]::backdrop {
         background-color: var(--brand);
         color: oklch(0.1 0 0);
     }
+    html {
+        color-scheme: dark;
+    }
+    h1, h2, h3 {
+        text-wrap: balance;
+    }
+    :focus-visible {
+        outline: 2px solid var(--brand);
+        outline-offset: 2px;
+    }
     html, body {
         overscroll-behavior-y: none;
-        -ms-overflow-style: none;
-        scrollbar-width: none;
-        &::-webkit-scrollbar {
-            display: none;
+    }
+    @media (pointer: coarse) {
+        html, body {
+            scrollbar-width: none;
+            &::-webkit-scrollbar {
+                display: none;
+            }
+        }
+    }
+    @media (pointer: fine) {
+        html {
+            scrollbar-width: thin;
+            scrollbar-color: var(--surface-3) transparent;
         }
     }
     body {
@@ -227,51 +298,65 @@ dialog[open]::backdrop {
     input,
     select,
     textarea {
-        transition: color var(--dur-fast) ease, background-color var(--dur-fast) ease, border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
+        transition: color var(--dur-fast) ease, background-color var(--dur-fast) ease, border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease,
+            scale 200ms var(--ease-out), translate 200ms var(--ease-out);
+        -webkit-tap-highlight-color: transparent;
+        touch-action: manipulation;
     }
 }
 
-/* View transitions */
 
 ::view-transition-group(*) {
-    animation-duration: var(--dur-base);
-    animation-timing-function: var(--ease-out);
+    animation-duration: 420ms;
+    animation-timing-function: var(--ease-spring);
 }
 
 ::view-transition-old(root) {
-    animation: none;
+    animation: 200ms var(--ease-out) both vt-recede;
 }
 ::view-transition-new(root) {
-    animation: var(--dur-base) var(--ease-out) both fade-in;
+    animation: 420ms var(--ease-spring) both vt-rise;
 }
-
 html.vt-back::view-transition-old(root) {
-    animation: var(--dur-base) var(--ease-out) both fade-out;
+    animation: 320ms var(--ease-spring) both vt-drop;
 }
 html.vt-back::view-transition-new(root) {
-    animation: none;
+    animation: 260ms var(--ease-out) both fade-in;
 }
 
+@keyframes vt-rise { from { opacity: 0; transform: translateY(24px); } }
+@keyframes vt-recede { to { opacity: 0; transform: scale(0.985); } }
+@keyframes vt-drop { to { opacity: 0; transform: translateY(24px); } }
 @keyframes fade-out { to { opacity: 0 } }
-
 @keyframes fade-in { from { opacity: 0 } }
 
+html.vt-skip::view-transition-group(*),
+html.vt-skip::view-transition-old(*),
+html.vt-skip::view-transition-new(*) {
+    animation: none !important;
+}
+
 ::view-transition-group(active-poster) {
-    animation-duration: 400ms;
+    animation-duration: 460ms;
     z-index: 10;
+}
+::view-transition-old(active-poster),
+::view-transition-new(active-poster) {
+    height: 100%;
+    object-fit: cover;
 }
 
 ::view-transition-group(media-backdrop) {
-    animation-duration: 400ms;
+    animation-duration: 460ms;
 }
 ::view-transition-old(media-backdrop) {
     animation: none;
 }
 ::view-transition-new(media-backdrop) {
-    animation: 400ms var(--ease-out) both fade-in;
+    animation: 460ms var(--ease-out) both fade-in;
 }
 html.vt-back::view-transition-old(media-backdrop) {
-    animation: var(--dur-base) var(--ease-out) both fade-out;
+    animation: 320ms var(--ease-out) both fade-out;
 }
 html.vt-back::view-transition-new(media-backdrop) {
     animation: none;
@@ -297,13 +382,19 @@ html.vt-back::view-transition-new(media-backdrop) {
     animation: none;
 }
 
-@media (max-width: 640px) {
-    ::view-transition-old(root),
-    ::view-transition-new(root),
-    html.vt-back::view-transition-old(root),
-    html.vt-back::view-transition-new(root) {
-        animation: none !important;
+
+@supports (animation-timeline: view()) {
+    @media (max-width: 639px) and (prefers-reduced-motion: no-preference) {
+        [data-hero-slide] {
+            animation: hero-card linear both;
+            animation-timeline: view(inline);
+        }
     }
+}
+@keyframes hero-card {
+    0%   { scale: 0.9; opacity: 0.55; }
+    50%  { scale: 1;   opacity: 1; }
+    100% { scale: 0.9; opacity: 0.55; }
 }
 
 @media (display-mode: standalone) {

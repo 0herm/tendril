@@ -22,9 +22,9 @@ export default function SearchPage() {
     return (
         <PageContainer className='flex flex-col gap-8 max-w-xl mx-auto'>
             <div className='flex flex-col gap-5'>
-                <h1 className='display text-2xl sm:text-3xl font-bold'>Search</h1>
+                <h1 className='page-title'>Search</h1>
                 <div className='relative flex items-center'>
-                    <Search className='absolute left-4 h-4 w-4 text-muted-foreground/50 pointer-events-none z-10' />
+                    <Search className='absolute left-4 h-4 w-4 text-muted-foreground pointer-events-none z-10' />
                     <input
                         ref={inputRef}
                         className={
@@ -36,13 +36,16 @@ export default function SearchPage() {
                         }
                         placeholder='Search movies and shows…'
                         autoFocus
+                        type='search'
+                        enterKeyHint='search'
+                        aria-label='Search movies and shows'
                         onKeyDown={(e) => { if (e.key === 'Enter') handleSearch() }}
                     />
                 </div>
             </div>
 
             <div className='flex flex-col gap-3'>
-                <p className='text-[10px] font-bold tracking-[0.1em] uppercase text-muted-foreground/50'>Suggestions</p>
+                <p className='text-[10px] font-bold tracking-[0.1em] uppercase text-muted-foreground'>Suggestions</p>
                 <div className='flex flex-wrap gap-2'>
                     {SUGGESTIONS.map((s) => (
                         <Chip key={s} onClick={() => handleSearch(s)}>

@@ -1,6 +1,6 @@
 'use client'
 
-import { Eye, EyeOff } from 'lucide-react'
+import { Check, Eye } from 'lucide-react'
 import { Button } from '@/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/ui/dialog'
 import { addWatched, getWatchedById, removeWatched, removeMedia } from '@/utils/queries'
@@ -49,8 +49,8 @@ export default function WatchedTool({ tmdbID, mediaType, media }: ListToolProps)
 
     if (mediaType === 'movie') {
         return (
-            <Button variant='secondary' size='icon' className='size-9 rounded-xl' onClick={handleToggleMovie}>
-                {seen ? <Eye className='size-5' /> : <EyeOff className='size-5' />}
+            <Button variant={seen ? 'default' : 'glass'} size='pill' onClick={handleToggleMovie} aria-pressed={!!seen}>
+                {seen ? <><Check className='size-4' />Watched</> : <><Eye className='size-4' />Mark watched</>}
             </Button>
         )
     }
@@ -60,8 +60,8 @@ export default function WatchedTool({ tmdbID, mediaType, media }: ListToolProps)
     return (
         <Dialog>
             <DialogTrigger asChild>
-                <Button variant='secondary' size='icon' className='size-9 rounded-xl'>
-                    {ctx.allWatched ? <Eye className='size-5' /> : <EyeOff className='size-5' />}
+                <Button variant={ctx.allWatched ? 'default' : 'glass'} size='pill'>
+                    {ctx.allWatched ? <><Check className='size-4' />Watched</> : <><Eye className='size-4' />Seasons</>}
                 </Button>
             </DialogTrigger>
             <DialogContent>

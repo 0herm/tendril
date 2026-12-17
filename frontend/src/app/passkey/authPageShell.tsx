@@ -12,8 +12,8 @@ export function PasskeyButton({ onClick, loading, children }: {
             disabled={loading}
             className={
                 'group w-full h-[3.25rem] flex items-center justify-center gap-2.5 rounded-2xl cursor-pointer ' +
-                'bg-brand hover:bg-brand-dim active:bg-brand-dimmer active:scale-[0.99] text-white text-sm font-semibold ' +
-                'transition-all duration-200 shadow-[inset_0_1px_0_oklch(1_0_0/0.25),0_8px_32px_oklch(0.72_0.19_155/25%)] ' +
+                'bg-brand hover:bg-brand-dim active:bg-brand-dimmer active:scale-[0.99] text-primary-foreground text-sm font-semibold ' +
+                'transition-[background-color,scale] duration-200 shadow-[inset_0_1px_0_oklch(1_0_0/0.25),0_8px_32px_oklch(0.72_0.19_155/25%)] ' +
                 'disabled:opacity-60 disabled:pointer-events-none'
             }
         >
@@ -49,12 +49,12 @@ export default function AuthPageShell({ title, description, children }: {
                     >
                         <Clapperboard className='h-7 w-7 text-brand' />
                     </div>
-                    <span className='display text-[11px] font-bold tracking-[0.2em] uppercase text-brand/70 mt-0.5'>Tendril</span>
+                    <span className='display text-base text-brand mt-0.5'>Tendril</span>
                 </div>
 
                 <div className='flex flex-col items-center gap-3 text-center'>
-                    <h1 className='display text-[2.25rem] font-black leading-none'>{title}</h1>
-                    <p className='text-[13px] text-muted-foreground/60 leading-relaxed max-w-[16rem]'>{description}</p>
+                    <h1 className='display text-[2.25rem] leading-tight'>{title}</h1>
+                    <p className='text-[13px] text-muted-foreground leading-relaxed max-w-[16rem]'>{description}</p>
                 </div>
 
                 <div className='w-full flex flex-col gap-3'>
@@ -63,7 +63,7 @@ export default function AuthPageShell({ title, description, children }: {
             </div>
 
             <div className='absolute bottom-0 left-0 right-0 flex items-center justify-center' style={{ paddingBottom: 'max(2.5rem, env(safe-area-inset-bottom))' }}>
-                <p className='text-[11px] text-muted-foreground/30 tracking-wide'>Secured with WebAuthn</p>
+                <p className='text-[11px] text-muted-foreground tracking-wide'>Secured with WebAuthn</p>
             </div>
         </div>
     )

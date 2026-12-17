@@ -26,12 +26,4 @@ function Chip({ className = '', selected = false, ...props }: ChipButtonProps) {
     )
 }
 
-interface ChipLabelProps extends React.ComponentProps<'span'> {
-    selected?: boolean
-}
-
-function ChipLabel({ className = '', selected = false, ...props }: ChipLabelProps) {
-    return <span className={`${baseClasses}${stateClasses(selected)} ${className}`} {...props} />
-}
-
-export { Chip, ChipLabel }
+export { Chip }

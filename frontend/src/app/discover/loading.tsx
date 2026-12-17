@@ -11,7 +11,7 @@ export default function Loading() {
                 {Array.from({ length: 12 }, (_, i) => (
                     <div
                         key={i}
-                        className='h-24 rounded-2xl bg-muted animate-pulse'
+                        className='h-28 sm:h-32 rounded-2xl bg-muted animate-pulse'
                         style={{ animationDelay: `${i * 25}ms` }}
                     />
                 ))}
