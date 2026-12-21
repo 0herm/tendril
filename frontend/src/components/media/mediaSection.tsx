@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import MediaCard from '@/components/media/mediaCard'
 import SectionHeading from '@/components/media/sectionHeading'
+import { Rail } from '@/ui/rail'
 import { Segmented } from '@/ui/segmented'
 import { useMediaState } from '@/components/watched/mediaStateContext'
 
@@ -12,8 +13,9 @@ type SectionProps = {
     type?: MediaType
     ranked?: boolean
     action?: React.ReactNode
-    progressMap?: Map<number, number>
+    href?: string
     filterable?: boolean
+    sub?: (item: MediaItemProps) => React.ReactNode
 }
 
 function hasStreamingMatch(item: MediaItemProps, providerIds: number[], region: string): boolean {
@@ -23,7 +25,25 @@ function hasStreamingMatch(item: MediaItemProps, providerIds: number[], region: 
     return flatrate.some(p => providerIds.includes(p.provider_id))
 }
 
-export default function MediaSection({ title, items, type, ranked, action, progressMap, filterable }: SectionProps) {
+export function ServicesToggle({ on, onChange }: { on: boolean; onChange: (on: boolean) => void }) {
+    return (
+        <button
+            type='button'
+            onClick={() => onChange(!on)}
+            aria-pressed={on}
+            title='Only titles on your streaming services'
+            className={
+                'inline-flex items-center gap-[7px] py-1 text-[13px] font-medium whitespace-nowrap cursor-pointer ' +
+                (on ? 'text-foreground' : 'text-muted-foreground hover:text-subtle-foreground')
+            }
+        >
+            <span className={`size-2 rounded-full ${on ? 'bg-brand' : 'ring-[1.5px] ring-inset ring-current'}`} />
+            My services
+        </button>
+    )
+}
+
+export default function MediaSection({ title, items, type, ranked, action, href, filterable, sub }: SectionProps) {
     const ms = useMediaState()
     const streamingProviders = ms?.streamingProviders ?? []
     const region = ms?.region ?? 'GB'
@@ -37,94 +57,68 @@ export default function MediaSection({ title, items, type, ranked, action, progr
         ? sliced.filter(item => hasStreamingMatch(item, streamingProviders, region))
         : sliced
 
-    if (!canFilter && sliced.length === 0) return null
-    if (canFilter && !filterStreaming && sliced.length === 0) return null
+    if (sliced.length === 0) return null
 
-    const filterToggle = canFilter ? (
-        <button
-            onClick={() => setFilterStreaming(f => !f)}
-            className={`flex items-center gap-1.5 text-[10px] font-semibold px-2 py-1 rounded-lg transition-colors ${
-                filterStreaming
-                    ? 'bg-brand/15 text-brand'
-                    : 'text-muted-foreground hover:bg-white/5'
-            }`}
-        >
-            <span className={`h-1.5 w-1.5 rounded-full ${filterStreaming ? 'bg-brand' : 'bg-muted-foreground'}`} />
-            My services
-        </button>
-    ) : null
+    const filterToggle = canFilter ? <ServicesToggle on={filterStreaming} onChange={setFilterStreaming} /> : null
 
     return (
-        <section className='flex flex-col gap-3'>
-            <SectionHeading
-                action={(action || filterToggle) ? (
-                    <div className='flex items-center gap-2'>{action}{filterToggle}</div>
-                ) : undefined}
-            >
+        <section className='flex flex-col gap-3.5 sm:gap-4.5'>
+            <SectionHeading href={href} action={(action || filterToggle) ? <>{action}{filterToggle}</> : undefined}>
                 {title}
             </SectionHeading>
             {results.length === 0 ? (
-                <p className='text-xs text-muted-foreground py-2'>
-                    None of these are on your streaming services.
-                </p>
+                <p className='text-sm text-muted-foreground'>Nothing here on your services.</p>
             ) : (
-                <div
-                    className={
-                        'flex flex-row gap-3 -mx-5 sm:-mx-6 px-5 sm:px-6 pb-1 overflow-x-auto overscroll-x-contain noscroll ' +
-                        `snap-x snap-mandatory scroll-px-5 sm:scroll-px-6 ${ranked ? 'pt-2' : 'pt-px'}`
-                    }
-                >
-                    {results.map((item, index) => (
-                        <div
-                            key={`${item.id}-${index}`}
-                            className={`shrink-0 relative snap-start${!ranked ? ' w-[clamp(7.5rem,20vw,11rem)]' : ''}`}
-                            style={ranked ? { width: 'clamp(10rem, calc(20vw + 2.5rem), 13.5rem)' } : undefined}
-                        >
-                            {ranked && (
-                                <span
-                                    aria-hidden
-                                    className={
-                                        'absolute -left-1 bottom-0 z-10 text-[7.5rem] font-black leading-[0.74] tracking-[-0.08em] text-background ' +
-                                        'select-none pointer-events-none [-webkit-text-stroke:2px_oklch(1_0_0/0.4)]'
-                                    }
-                                >
-                                    {index + 1}
-                                </span>
-                            )}
-                            <div className={ranked ? 'ml-10 relative z-20' : ''}>
-                                <MediaCard item={item} type={type} progress={progressMap?.get(item.id)} />
+                <Rail>
+                    {results.map((item, index) => ranked ? (
+                        <div key={`${item.id}-${index}`} className='flex items-end w-[166px] sm:w-[222px]'>
+                            <b
+                                aria-hidden
+                                className={
+                                    'font-display font-bold [font-stretch:90%] text-[92px] sm:text-[128px] leading-[0.8] tracking-[-0.07em] ' +
+                                    'text-background [-webkit-text-stroke:1.5px_oklch(1_0_0/0.32)] -mr-2.5 sm:-mr-3.5 pb-[42px] sm:pb-[52px] select-none'
+                                }
+                            >
+                                {index + 1}
+                            </b>
+                            <div className='relative z-1 shrink-0 w-[116px] sm:w-[150px]'>
+                                <MediaCard item={item} type={type} />
                             </div>
                         </div>
+                    ) : (
+                        <div key={`${item.id}-${index}`} className='w-[124px] sm:w-[168px]'>
+                            <MediaCard item={item} type={type} sub={sub?.(item)} />
+                        </div>
                     ))}
-                </div>
+                </Rail>
             )}
         </section>
     )
 }
 
-export function PairedSection({ title, movies, shows }: {
+export function PairedSection({ title, movies, shows, browse }: {
     title: string
+    browse?: [string, string]
     movies: MediaListProps | null | undefined
     shows: MediaListProps | null | undefined
 }) {
-    const [kind, setKind] = useState<'movie' | 'show'>('movie')
-    if (!movies?.results?.length || !shows?.results?.length) {
-        const only = movies?.results?.length ? movies : shows
-        return <MediaSection title={title} type={only === movies ? 'movie' : 'show'} items={only ?? null} />
-    }
+    const [picked, setKind] = useState<'movie' | 'show'>('movie')
+    const both = !!movies?.results?.length && !!shows?.results?.length
+    const kind = both ? picked : movies?.results?.length ? 'movie' : 'show'
     return (
         <MediaSection
             key={kind}
             title={title}
             type={kind}
             items={(kind === 'movie' ? movies : shows) ?? null}
-            action={
+            href={browse && `/browse?list=${browse[kind === 'movie' ? 0 : 1]}`}
+            action={both && (
                 <Segmented
                     value={kind}
                     onChange={setKind}
                     options={[{ value: 'movie', label: 'Movies' }, { value: 'show', label: 'Shows' }]}
                 />
-            }
+            )}
         />
     )
 }

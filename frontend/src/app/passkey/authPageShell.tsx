@@ -1,5 +1,11 @@
-import { Clapperboard, Fingerprint } from 'lucide-react'
+'use client'
+
+import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
+import { Clapperboard, KeyRound } from 'lucide-react'
+import { buttonClasses } from '@/ui/button'
+import { getSignInPosters } from '@/utils/auth'
+import { tmdbImg } from '@/utils/format'
 
 export function PasskeyButton({ onClick, loading, children }: {
     onClick: () => void
@@ -8,18 +14,32 @@ export function PasskeyButton({ onClick, loading, children }: {
 }) {
     return (
         <button
+            type='button'
             onClick={onClick}
             disabled={loading}
-            className={
-                'group w-full h-[3.25rem] flex items-center justify-center gap-2.5 rounded-2xl cursor-pointer ' +
-                'bg-brand hover:bg-brand-dim active:bg-brand-dimmer active:scale-[0.99] text-primary-foreground text-sm font-semibold ' +
-                'transition-[background-color,scale] duration-200 shadow-[inset_0_1px_0_oklch(1_0_0/0.25),0_8px_32px_oklch(0.72_0.19_155/25%)] ' +
-                'disabled:opacity-60 disabled:pointer-events-none'
-            }
+            className={buttonClasses('default', 'default', 'w-full bg-brand! text-brand-foreground! hover:bg-brand-dim! active:bg-brand-dimmer!')}
         >
-            <Fingerprint className='h-[1.125rem] w-[1.125rem] transition-transform group-hover:scale-105' />
+            <KeyRound className='size-[18px]' />
             {children}
         </button>
+    )
+}
+
+function Mosaic() {
+    const [posters, setPosters] = useState<string[]>([])
+    useEffect(() => { getSignInPosters().then(setPosters) }, [])
+    if (!posters.length) return null
+    const tiles = Array.from({ length: 64 }, (_, i) => posters[i % posters.length])
+    return (
+        <div
+            aria-hidden
+            className={
+                'absolute -inset-[10%] grid grid-cols-4 sm:grid-cols-8 gap-3.5 opacity-50 rotate-[-8deg] ' +
+                'motion-safe:animate-[mosaic-rise_60s_linear_infinite_alternate]'
+            }
+        >
+            {tiles.map((p, i) => <img key={i} src={tmdbImg(p, 'w185')} alt='' className='w-full aspect-2/3 object-cover rounded-[10px]' />)}
+        </div>
     )
 }
 
@@ -29,41 +49,20 @@ export default function AuthPageShell({ title, description, children }: {
     children: ReactNode
 }) {
     return (
-        <div className='w-full h-full flex flex-col items-center justify-center px-6'>
-            <div className='absolute inset-0 pointer-events-none overflow-hidden opacity-[0.07]'>
-                <div
-                    className={
-                        'absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[56rem] h-[56rem] rounded-full ' +
-                        'bg-brand blur-[160px] animate-[ambient-breathe_9s_ease-in-out_infinite] [will-change:filter]'
-                    }
-                />
-            </div>
-
-            <div className='relative w-full max-w-[22rem] flex flex-col items-center gap-14'>
-                <div className='flex flex-col items-center gap-2.5'>
-                    <div
-                        className={
-                            'w-14 h-14 rounded-[18px] bg-brand/10 border border-brand/20 flex items-center justify-center ' +
-                            'shadow-[0_0_0_6px_oklch(0.72_0.19_155/6%)]'
-                        }
-                    >
-                        <Clapperboard className='h-7 w-7 text-brand' />
-                    </div>
-                    <span className='display text-base text-brand mt-0.5'>Tendril</span>
-                </div>
-
-                <div className='flex flex-col items-center gap-3 text-center'>
-                    <h1 className='display text-[2.25rem] leading-tight'>{title}</h1>
-                    <p className='text-[13px] text-muted-foreground leading-relaxed max-w-[16rem]'>{description}</p>
-                </div>
-
-                <div className='w-full flex flex-col gap-3'>
-                    {children}
-                </div>
-            </div>
-
-            <div className='absolute bottom-0 left-0 right-0 flex items-center justify-center' style={{ paddingBottom: 'max(2.5rem, env(safe-area-inset-bottom))' }}>
-                <p className='text-[11px] text-muted-foreground tracking-wide'>Secured with WebAuthn</p>
+        <div className='absolute inset-0 grid place-items-center px-5 py-10 overflow-hidden'>
+            <Mosaic />
+            <div
+                aria-hidden
+                className='absolute inset-0'
+                style={{
+                    background: 'radial-gradient(farthest-side at 50% 50%, oklch(0.09 0 0 / 0.95) 25%, oklch(0.09 0 0 / 0.7) 60%, oklch(0.09 0 0 / 0.45))',
+                }}
+            />
+            <div className='relative z-1 w-full max-w-[400px] text-center'>
+                <Clapperboard className='size-[52px] mx-auto mb-4.5 text-brand' strokeWidth={1.75} />
+                <h1 className='page-title text-[40px]! mb-2.5'>{title}</h1>
+                <p className='mb-7 text-subtle-foreground'>{description}</p>
+                <div className='flex flex-col gap-3'>{children}</div>
             </div>
         </div>
     )

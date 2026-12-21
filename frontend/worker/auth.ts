@@ -3,7 +3,7 @@ import { ago, first, NOW, type Db } from './db'
 
 const webauthn = () => import('@simplewebauthn/server')
 
-export type AuthEnv = { RP_ID: string; ORIGIN: string }
+type AuthEnv = { RP_ID: string; ORIGIN: string }
 
 export const SESSION_DAYS = 30
 const DAY = 86_400_000

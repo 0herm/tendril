@@ -20,9 +20,9 @@ export async function getTimezones(): Promise<ApiResult<Timezone[]>> {
     return getWrapper<Timezone[]>('3/configuration/timezones')
 }
 
-export async function getTrending(): Promise<ApiResult<TrendingProps>> {
+export async function getTrending(page = 1): Promise<ApiResult<TrendingProps>> {
     const { language, region } = await getAppSettings()
-    return getWrapper<TrendingProps>(`3/trending/all/week?${qs({ language, region })}`)
+    return getWrapper<TrendingProps>(`3/trending/all/week?${qs({ language, region, page: String(page) })}`)
 }
 
 export async function getTrendingDaily(): Promise<ApiResult<TrendingProps>> {
@@ -35,9 +35,9 @@ export const getPopularMovies = () => mediaList('movie', 'popular')
 export const getTopRatedMovies = () => mediaList('movie', 'top_rated')
 export const getUpcomingMovies = () => mediaList('movie', 'upcoming')
 
-export async function getDetailsMovie(id: number): Promise<ApiResult<MovieDetailsProps>> {
+export async function getDetailsMovie(id: number, full = true): Promise<ApiResult<MovieDetailsProps>> {
     const { language } = await getAppSettings()
-    return getWrapper<MovieDetailsProps>(`3/movie/${id}?${qs({ language, append_to_response: 'watch/providers,videos', include_video_language: videoLanguages(language) })}`)
+    return getWrapper<MovieDetailsProps>(`3/movie/${id}?${detailQuery(language, 'release_dates', full)}`)
 }
 
 export async function getMovieCollection(id: number): Promise<ApiResult<CollectionProps>> {
@@ -74,9 +74,9 @@ async function thisWeek(kind: 'movie' | 'tv'): Promise<ApiResult<TrendingProps>>
     return taggedList(await getWrapper<TrendingProps>(`3/discover/${kind}?${query}`), kind)
 }
 
-export async function getDetailsShow(id: number): Promise<ApiResult<ShowDetailsProps>> {
+export async function getDetailsShow(id: number, full = true): Promise<ApiResult<ShowDetailsProps>> {
     const { language } = await getAppSettings()
-    return getWrapper<ShowDetailsProps>(`3/tv/${id}?${qs({ language, append_to_response: 'watch/providers,videos', include_video_language: videoLanguages(language) })}`)
+    return getWrapper<ShowDetailsProps>(`3/tv/${id}?${detailQuery(language, 'content_ratings', full)}`)
 }
 
 export async function getSimilarShows(id: number): Promise<ApiResult<MediaListProps>> {
@@ -112,10 +112,20 @@ export async function getTvGenres(): Promise<ApiResult<{ genres: Genre[] }>> {
     return getGenresWithFallback('tv')
 }
 
-export async function discover(kind: 'movie' | 'tv', genreId: number, page = 1): Promise<ApiResult<MediaListProps>> {
-    const { language, region, include_adult } = await getAppSettings()
+export type Sort = 'pop' | 'rating' | 'new' | 'az'
+
+export async function discover(kind: 'movie' | 'tv', genreId: number, page = 1, sort: Sort = 'pop', mine = false): Promise<ApiResult<MediaListProps>> {
+    const { language, region, include_adult, streaming_providers } = await getAppSettings()
     const adult = include_adult ? 'true' : null
-    const params = qs({ language, region, include_adult: adult, sort_by: 'popularity.desc', with_genres: String(genreId), page: String(page) })
+    const date = kind === 'movie' ? 'primary_release_date' : 'first_air_date'
+    const order = {
+        pop: { sort_by: 'popularity.desc' },
+        rating: { sort_by: 'vote_average.desc', 'vote_count.gte': '300' },
+        new: { sort_by: `${date}.desc`, [`${date}.lte`]: new Date().toISOString().slice(0, 10), 'vote_count.gte': '20' },
+        az: { sort_by: kind === 'movie' ? 'title.asc' : 'name.asc', 'vote_count.gte': '100' },
+    }[sort]
+    const services = mine && streaming_providers?.length ? { with_watch_providers: streaming_providers.join('|'), watch_region: region } : {}
+    const params = qs({ language, region, include_adult: adult, ...order, ...services, with_genres: String(genreId), page: String(page) })
     return getWrapper<MediaListProps>(`3/discover/${kind}?${params}`)
 }
 
@@ -131,12 +141,14 @@ export async function getSearch(query: string, page = 1): Promise<ApiResult<Sear
     const { language, include_adult } = await getAppSettings()
     const adult = include_adult ? 'true' : null
     const url = `3/search/multi?${qs({ query, include_adult: adult, language, page: String(page) })}`
-    return getWrapper<SearchProps>(url)
+    const res = await getWrapper<SearchProps>(url)
+    if (res.data) res.data.results = res.data.results.filter((r) => r.media_type === 'movie' || r.media_type === 'tv')
+    return res
 }
 
-async function mediaList(kind: 'movie' | 'tv', endpoint: string, withTimezone = false): Promise<ApiResult<TrendingProps>> {
+export async function mediaList(kind: 'movie' | 'tv', endpoint: string, withTimezone = false, page = 1): Promise<ApiResult<TrendingProps>> {
     const { language, region, timezone } = await getAppSettings()
-    const query = qs({ language, region, timezone: withTimezone ? timezone : null })
+    const query = qs({ language, region, timezone: withTimezone ? timezone : null, page: String(page) })
     return taggedList(await getWrapper<TrendingProps>(`3/${kind}/${endpoint}?${query}`), kind)
 }
 
@@ -161,4 +173,25 @@ async function getWrapper<T>(path: string): Promise<ApiResult<T>> {
         console.error(msg)
         return { data: null, error: msg }
     }
+}
+
+function detailQuery(language: string | undefined, ratings: 'release_dates' | 'content_ratings', full: boolean) {
+    if (!full) return qs({ language, append_to_response: 'watch/providers' })
+    const langs = videoLanguages(language)
+    const append = `watch/providers,videos,images,credits,${ratings}`
+    return qs({ language, append_to_response: append, include_video_language: langs, include_image_language: `${langs},null` })
+}
+
+export async function getSurprisePool(kind: 'movie' | 'tv', page: number): Promise<ApiResult<MediaListProps>> {
+    const { language, region, streaming_providers } = await getAppSettings()
+    const services = streaming_providers ?? []
+    const params = qs({
+        language, region, page: String(page), sort_by: 'popularity.desc',
+        'vote_average.gte': '6.8', 'vote_count.gte': '300',
+        [kind === 'movie' ? 'primary_release_date.lte' : 'first_air_date.lte']: new Date().toISOString().slice(0, 10),
+        watch_region: services.length ? region : null,
+        with_watch_providers: services.join('|') || null,
+        with_watch_monetization_types: services.length ? 'flatrate' : null,
+    })
+    return getWrapper<MediaListProps>(`3/discover/${kind}?${params}`)
 }

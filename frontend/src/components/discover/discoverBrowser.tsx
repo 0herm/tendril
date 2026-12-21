@@ -7,6 +7,7 @@ import { discover, getPopularMovies, getPopularShows, getTopRatedMovies, getTopR
 import { ArrowRight } from 'lucide-react'
 
 import { Segmented } from '@/ui/segmented'
+import SurpriseMe, { discoverPool } from '@/components/discover/surpriseMe'
 
 type Art = Record<number, string>
 const artCache = new Map<string, Art>()
@@ -54,8 +55,8 @@ export default function DiscoverBrowser({ movieGenres, tvGenres }: { movieGenres
 
     return (
         <div className='flex flex-col gap-6 w-full'>
-            <div className='flex items-center justify-between gap-4'>
-                <h1 className='page-title'>Discover</h1>
+            <div className='flex flex-wrap items-center gap-x-4 gap-y-3'>
+                <h1 className='page-title mr-auto'>Discover</h1>
                 <Segmented
                     value={tab}
                     onChange={setTab}
@@ -64,6 +65,7 @@ export default function DiscoverBrowser({ movieGenres, tvGenres }: { movieGenres
                         { value: 'shows', label: 'Shows' },
                     ]}
                 />
+                <SurpriseMe key={tab} load={() => discoverPool(tab)} />
             </div>
 
             <div className='grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5'>

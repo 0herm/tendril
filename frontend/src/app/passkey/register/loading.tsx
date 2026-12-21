@@ -1,1 +1,3 @@
-export { default } from '@/app/passkey/login/loading'
+export default function Loading() {
+    return null
+}

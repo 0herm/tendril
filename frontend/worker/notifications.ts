@@ -1,12 +1,18 @@
 import { ago, type Db } from './db'
 import { sendPush, type PushSubscriptionJSON, type VapidKeys } from './push'
+import type { NotifyKind } from './rpc'
 
-export type NotifyEnv = { TMDB_ACCESS_TOKEN: string; VAPID_PUBLIC_KEY: string; VAPID_PRIVATE_KEY: string; ORIGIN: string }
+type NotifyEnv = { TMDB_ACCESS_TOKEN: string; VAPID_PUBLIC_KEY: string; VAPID_PRIVATE_KEY: string; ORIGIN: string }
 
-export const SLOTS = 72
+const SLOTS = 72
 const SLOT_MINUTES = 5
 
 type Payload = { title: string; body: string; url: string }
+
+const KIND_OF: Record<string, NotifyKind> = {
+    upcoming_episode: 'episodes', new_season: 'episodes', new_episodes: 'episodes', show_ended: 'episodes',
+    movie_released: 'movies', upcoming_movie: 'movies', collection_movie: 'collections',
+}
 type TmdbMovie = { title: string; status: string; release_date: string; belongs_to_collection: { id: number; name: string } | null }
 type TmdbCollection = { name: string; parts: { id: number; title: string; release_date: string | null }[] }
 type TmdbShow = {
@@ -22,15 +28,20 @@ const daysAgo = (date: string) => (Date.now() - new Date(date).getTime()) / 86_4
 
 export async function runChecks(db: Db, env: NotifyEnv, now = Date.now()): Promise<number> {
     const slot = Math.floor(now / (SLOT_MINUTES * 60_000)) % SLOTS
-    const users = await db.query<{ id: number; language: string; subscription: string | null }>('SELECT id, language, subscription FROM Users ORDER BY id LIMIT 1')
-    const logRows = await db.query<{ key: string }>('SELECT type || \':\' || tmdb_id || \':\' || COALESCE(meta, \'\') AS key FROM NotificationLog WHERE tmdb_id IS NOT NULL')
-    const mediaRows = await db.query<MediaRow>('SELECT tmdb_id, type, added_at FROM Media')
-    const watchedRows = await db.query<WatchedRow>('SELECT tmdb_id, type, name, total_seasons, show_status, watched_seasons, episode_counts, added_at FROM Watched')
-    const failed = [users, logRows, mediaRows, watchedRows].find((r) => r.error)
+    const [users, logRows, mediaRows, watchedRows, offRows, followRows] = await Promise.all([
+        db.query<{ id: number; language: string; subscription: string | null }>('SELECT id, language, subscription FROM Users ORDER BY id LIMIT 1'),
+        db.query<{ key: string }>('SELECT type || \':\' || tmdb_id || \':\' || COALESCE(meta, \'\') AS key FROM NotificationLog WHERE tmdb_id IS NOT NULL'),
+        db.query<MediaRow>('SELECT tmdb_id, type, added_at FROM Media'),
+        db.query<WatchedRow>('SELECT tmdb_id, type, name, total_seasons, show_status, watched_seasons, episode_counts, added_at FROM Watched'),
+        db.query<{ kind: NotifyKind }>('SELECT kind FROM NotifyOff'),
+        db.query<{ id: number }>('SELECT id FROM FollowedCollections'),
+    ])
+    const failed = [users, logRows, mediaRows, watchedRows, offRows, followRows].find((r) => r.error)
     if (failed) throw new Error(failed.error!)
 
     const user = users.data![0]
     const sentKeys = new Set(logRows.data!.map((r) => r.key))
+    const off = new Set<string>(offRows.data!.map((r) => r.kind))
     const media = mediaRows.data!
     const watched = watchedRows.data!
     let subscription: PushSubscriptionJSON | null = null
@@ -53,6 +64,7 @@ export async function runChecks(db: Db, env: NotifyEnv, now = Date.now()): Promi
     let sent = 0
     const wasSent = (type: string, tmdbId: number, meta = '') => sentKeys.has(`${type}:${tmdbId}:${meta}`)
     async function notify(type: string, tmdbId: number | null, payload: Payload, meta?: string) {
+        if (off.has(KIND_OF[type])) return
         if (subscription && env.VAPID_PRIVATE_KEY) {
             try {
                 await sendPush(subscription, JSON.stringify(payload), vapid)
@@ -81,6 +93,18 @@ export async function runChecks(db: Db, env: NotifyEnv, now = Date.now()): Promi
     const showIds = new Set([...media, ...watched].filter((r) => r.type === 'show').map((r) => r.tmdb_id))
     const checkedCollections = new Set<number>()
 
+    async function checkCollection(collectionId: number) {
+        if (checkedCollections.has(collectionId)) return
+        checkedCollections.add(collectionId)
+        const collection = await tmdb<TmdbCollection>(`collection/${collectionId}`)
+        for (const part of collection?.parts ?? []) {
+            if (movieIds.has(part.id) || !part.release_date || wasSent('collection_movie', part.id)) continue
+            const age = daysAgo(part.release_date)
+            if (age < 0 || age > 7) continue
+            await notify('collection_movie', part.id, { title: part.title, body: `New in ${collection!.name}`, url: `/movie?id=${part.id}` })
+        }
+    }
+
     for (const id of [...movieIds].filter(inSlot)) {
         const movie = await tmdb<TmdbMovie>(`movie/${id}`)
         if (!movie) continue
@@ -89,7 +113,7 @@ export async function runChecks(db: Db, env: NotifyEnv, now = Date.now()): Promi
         if (listed.has(id) && movie.status === 'Released' && !wasSent('movie_released', id)) {
             const age = daysAgo(movie.release_date)
             if (age >= 0 && age <= 7) {
-                await notify('movie_released', id, { title: 'Now Available', body: `${movie.title} has been released — it's on your watchlist!`, url })
+                await notify('movie_released', id, { title: movie.title, body: 'Out now. It’s on your watchlist.', url })
             }
         }
 
@@ -97,24 +121,15 @@ export async function runChecks(db: Db, env: NotifyEnv, now = Date.now()): Promi
             const daysUntil = -daysAgo(movie.release_date)
             if (daysUntil >= 0 && daysUntil <= 3 && !wasSent('upcoming_movie', id, movie.release_date)) {
                 const date = new Date(movie.release_date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
-                await notify('upcoming_movie', id, { title: 'Coming Soon', body: `${movie.title} releases on ${date}`, url }, movie.release_date)
+                await notify('upcoming_movie', id, { title: movie.title, body: `Out on ${date}`, url }, movie.release_date)
             }
         }
 
         const collectionId = movie.belongs_to_collection?.id
-        if (collectionId && !checkedCollections.has(collectionId)) {
-            checkedCollections.add(collectionId)
-            const collection = await tmdb<TmdbCollection>(`collection/${collectionId}`)
-            for (const part of collection?.parts ?? []) {
-                if (movieIds.has(part.id) || !part.release_date || wasSent('collection_movie', part.id)) continue
-                const age = daysAgo(part.release_date)
-                if (age < 0 || age > 7) continue
-                await notify('collection_movie', part.id, {
-                    title: 'New Collection Movie Released', body: `${part.title} is out — part of ${collection!.name}`, url: `/movie?id=${part.id}`,
-                })
-            }
-        }
+        if (collectionId) await checkCollection(collectionId)
     }
+
+    for (const { id } of followRows.data!.filter((f) => inSlot(f.id))) await checkCollection(id)
 
     for (const id of [...showIds].filter(inSlot)) {
         const show = await tmdb<TmdbShow>(`tv/${id}`)
@@ -127,7 +142,7 @@ export async function runChecks(db: Db, env: NotifyEnv, now = Date.now()): Promi
             const daysUntil = -daysAgo(nextAir)
             if (daysUntil >= 0 && daysUntil <= 3 && !wasSent('upcoming_episode', id, nextAir)) {
                 const date = new Date(nextAir).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
-                await notify('upcoming_episode', id, { title: 'Coming Soon', body: `${show.name} airs on ${date}`, url }, nextAir)
+                await notify('upcoming_episode', id, { title: show.name, body: `Next episode on ${date}`, url }, nextAir)
             }
         }
         if (!w) continue
@@ -136,7 +151,7 @@ export async function runChecks(db: Db, env: NotifyEnv, now = Date.now()): Promi
             const season = show.seasons.find((s) => s.season_number === show.number_of_seasons)
             const meta = String(show.number_of_seasons)
             if (season?.air_date && new Date(season.air_date).getTime() <= now && season.episode_count > 0 && !wasSent('new_season', id, meta)) {
-                await notify('new_season', id, { title: 'New Season Available', body: `${show.name ?? w.name} — Season ${meta} just dropped!`, url }, meta)
+                await notify('new_season', id, { title: show.name ?? w.name, body: `Season ${meta} is out`, url }, meta)
             }
         }
 
@@ -152,15 +167,15 @@ export async function runChecks(db: Db, env: NotifyEnv, now = Date.now()): Promi
             if (aired <= stored || wasSent('new_episodes', id, meta)) continue
             const n = aired - stored
             await notify('new_episodes', id, {
-                title: 'New Episodes Available', body: `${show.name ?? w.name} — Season ${seasonNum} has ${n} new episode${n === 1 ? '' : 's'}!`, url,
+                title: show.name ?? w.name, body: `${n === 1 ? 'A new episode' : `${n} new episodes`} in season ${seasonNum}`, url,
             }, meta)
         }
 
         if ((show.status === 'Ended' || show.status === 'Canceled') && show.status !== w.show_status && !wasSent('show_ended', id)) {
             const cancelled = show.status === 'Canceled'
             await notify('show_ended', id, {
-                title: cancelled ? 'Show Cancelled' : 'Show Ended',
-                body: `${show.name ?? w.name} has ${cancelled ? 'been cancelled' : 'ended'}.`,
+                title: show.name ?? w.name,
+                body: cancelled ? 'Was cancelled' : 'Has ended',
                 url,
             })
         }
@@ -171,20 +186,21 @@ export async function runChecks(db: Db, env: NotifyEnv, now = Date.now()): Promi
         if (stale.length === 1) {
             const { tmdb_id, type } = stale[0]
             const data = await tmdb<{ title?: string; name?: string }>(`${type === 'movie' ? 'movie' : 'tv'}/${tmdb_id}`)
-            const payload = { title: 'Still on your list…', body: `${data?.title ?? data?.name ?? `#${tmdb_id}`} has been waiting over a month.`, url: `/${type}?id=${tmdb_id}` }
+            const payload = { title: data?.title ?? data?.name ?? 'Your watchlist', body: 'On your watchlist for over a month', url: `/${type}?id=${tmdb_id}` }
             await notify('watchlist_reminder', tmdb_id, payload)
         } else if (stale.length > 1) {
-            const payload = { title: 'Your watchlist is waiting', body: `${stale.length} titles have been on your list for over a month.`, url: '/' }
+            const payload = { title: 'Your watchlist', body: `${stale.length} titles have waited over a month`, url: '/library/watchlist' }
             await notify('watchlist_reminder', stale[0].tmdb_id, payload)
-            for (const { tmdb_id } of stale.slice(1)) {
-                await db.query('INSERT INTO NotificationLog (type, tmdb_id) VALUES ($1, $2) ON CONFLICT DO NOTHING', ['watchlist_reminder', tmdb_id])
-            }
+            await db.query(
+                'INSERT INTO NotificationLog (type, tmdb_id) SELECT \'watchlist_reminder\', value FROM json_each($1) WHERE true ON CONFLICT DO NOTHING',
+                [JSON.stringify(stale.slice(1).map((m) => m.tmdb_id))]
+            )
         }
 
         const { data: recent } = await db.query(`SELECT 1 FROM NotificationLog WHERE type = 'inactivity' AND tmdb_id IS NULL AND sent_at > ${ago('14 days')}`)
         const lastAdded = watched.reduce<string | null>((max, w) => (!max || w.added_at > max ? w.added_at : max), null)
         if (!recent?.length && lastAdded && daysAgo(lastAdded) >= 14) {
-            await notify('inactivity', null, { title: 'Long time no watch', body: 'You haven\'t logged anything in 14 days. Jump back in!', url: '/' })
+            await notify('inactivity', null, { title: 'Long time no watch', body: 'Nothing logged in two weeks', url: '/' })
         }
     }
 

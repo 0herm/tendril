@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Play, X } from 'lucide-react'
 import { Button } from '@/ui/button'
 
-export function TrailerButton({ videos }: { videos: VideoItem[] }) {
+export function TrailerButton({ videos, round }: { videos: VideoItem[]; round?: boolean }) {
     const dialogRef = useRef<HTMLDialogElement>(null)
     const [open, setOpen] = useState(false)
 
@@ -28,14 +28,16 @@ export function TrailerButton({ videos }: { videos: VideoItem[] }) {
         <>
             <Button
                 variant='glass'
-                size='pill'
+                size={round ? 'round' : 'pill'}
+                aria-label={round ? 'Play trailer' : undefined}
+                data-tip={round ? 'Trailer' : undefined}
                 onClick={() => {
                     setOpen(true)
                     dialogRef.current?.showModal()
                 }}
             >
                 <Play className='h-3.5 w-3.5 shrink-0 fill-current' />
-                Trailer
+                {!round && 'Trailer'}
             </Button>
 
             <dialog

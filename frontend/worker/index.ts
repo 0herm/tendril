@@ -2,6 +2,7 @@ import { Hono, type Context } from 'hono'
 import { deleteCookie, getSignedCookie, setSignedCookie } from 'hono/cookie'
 import { db, type Db } from './db'
 import { rpc, type Ctx, type Rpc } from './rpc'
+import { exportData, importData, parseBackup } from './backup'
 import * as auth from './auth'
 import { runChecks } from './notifications'
 
@@ -83,6 +84,22 @@ app.post('/auth/logout', async (c) => {
     return c.json({ success: true })
 })
 
+app.get('/auth/posters', async (c) => {
+    const key = new Request(new URL('/api/auth/posters', c.req.url))
+    const hit = await caches.default.match(key)
+    if (hit) return hit
+    const pages = await Promise.all([1, 2].map(async (page) => {
+        const res = await fetch(`https://api.themoviedb.org/3/trending/all/week?page=${page}`, {
+            headers: { Authorization: `Bearer ${c.env.TMDB_ACCESS_TOKEN}` },
+        })
+        return res.ok ? (await res.json() as { results?: { poster_path?: string | null }[] }).results ?? [] : []
+    }))
+    const posters = pages.flat().map((r) => r.poster_path).filter((p): p is string => typeof p === 'string' && p.startsWith('/'))
+    const res = Response.json(posters, { headers: { 'Cache-Control': 'public, max-age=86400' } })
+    if (posters.length) c.executionCtx.waitUntil(caches.default.put(key, res.clone()))
+    return res
+})
+
 const tmdbTtl = (path: string) =>
     /^3\/(configuration|genre|watch\/providers)/.test(path) ? 86_400
         : path.startsWith('3/search') ? 300
@@ -123,22 +140,27 @@ app.post('/rpc/:name', async (c) => {
 })
 
 app.get('/export', async (c) => {
-    if (!await requireUser(c)) return c.text('Unauthorized', 401)
-    const { data, error } = await c.get('db').query<WatchedProps>('SELECT * FROM Watched ORDER BY added_at DESC')
-    if (error) return c.text('Failed to fetch watch history', 500)
-
-    const lines = (data ?? []).map((r) => [
-        `"${(r.name ?? '').replace(/"/g, '""')}"`,
-        r.type ?? '',
-        r.added_at ? new Date(r.added_at).toISOString().slice(0, 10) : '',
-        (r.watched_seasons ?? []).join(';'),
-        (r.episode_counts ?? []).join(';'),
-    ].join(','))
-    const date = new Date().toISOString().slice(0, 10)
-    return c.body(['Name,Type,Added At,Watched Seasons,Episodes Per Season', ...lines].join('\n'), 200, {
-        'Content-Type': 'text/csv',
-        'Content-Disposition': `attachment; filename="tendril-watched-${date}.csv"`,
+    const userId = await requireUser(c)
+    if (!userId) return c.text('Unauthorized', 401)
+    const backup = await exportData({ db: c.get('db'), userId, vapidPublicKey: c.env.VAPID_PUBLIC_KEY })
+    return c.body(JSON.stringify(backup, null, 2), 200, {
+        'Content-Type': 'application/json',
+        'Content-Disposition': `attachment; filename="tendril-backup-${backup.exported_at.slice(0, 10)}.json"`,
     })
+})
+
+app.post('/import', async (c) => {
+    const userId = await requireUser(c)
+    if (!userId) return c.json({ error: 'Unauthorized' }, 401)
+    if (!c.req.header('content-type')?.startsWith('application/json')) return c.json({ error: 'Send JSON' }, 415)
+    if (Number(c.req.header('content-length') ?? 0) > 20_000_000) return c.json({ error: 'That file is too big.' }, 413)
+    const parsed = parseBackup(await c.req.json().catch(() => null))
+    if ('error' in parsed) return c.json({ error: parsed.error }, 400)
+    try {
+        return c.json(await importData({ db: c.get('db'), userId, vapidPublicKey: c.env.VAPID_PUBLIC_KEY }, parsed.data))
+    } catch (err) {
+        return c.json({ error: err instanceof Error ? err.message : 'Import failed' }, 500)
+    }
 })
 
 export default {

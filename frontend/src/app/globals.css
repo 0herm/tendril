@@ -14,14 +14,22 @@
     to   { opacity: 1; transform: translateY(0)   scale(1); }
 }
 
-@keyframes ambient-breathe {
-    0%, 100% { opacity: 0.55; transform: scale(1); }
-    50%      { opacity: 0.85; transform: scale(1.08); }
-}
-
 @keyframes hero-progress {
     from { width: 0%; }
     to   { width: 100%; }
+}
+
+@keyframes hero-drift {
+    from { transform: scale(1.025); }
+    to   { transform: scale(1); }
+}
+
+@keyframes hero-copy-in {
+    from { opacity: 0; transform: translateY(10px); }
+}
+
+@keyframes mosaic-rise {
+    to { translate: 0 -12%; }
 }
 
 @keyframes bar-grow {
@@ -43,26 +51,31 @@
     }
 }
 
-@utility glass {
-    background: var(--glass-bg);
-    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
-    backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
-    box-shadow: inset 0 1px 0 var(--edge-highlight);
-}
-
 @utility display {
+    font-family: var(--font-display);
     font-weight: 700;
-    letter-spacing: -0.025em;
+    font-stretch: 104%;
+    letter-spacing: -0.02em;
 }
 
 @utility page-title {
-    font-size: 2rem;
-    line-height: 1.25;
+    font-family: var(--font-display);
+    font-size: 2.125rem;
+    line-height: 1.05;
     font-weight: 700;
-    letter-spacing: -0.025em;
+    font-stretch: 104%;
+    letter-spacing: -0.03em;
     @media (width >= 40rem) {
-        font-size: 2.25rem;
+        font-size: 2.5rem;
     }
+}
+
+@utility label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
 }
 
 @utility pressable {
@@ -87,12 +100,18 @@
 @theme inline {
     --color-background: var(--background);
     --color-foreground: var(--foreground);
-    --font-sans: -apple-system, BlinkMacSystemFont, var(--font-inter), system-ui, sans-serif;
+    --font-sans: var(--font-inter), system-ui, sans-serif;
+    --font-display: var(--font-archivo), system-ui, sans-serif;
+    --spacing-gx: var(--gx);
+    --spacing-hh: calc(var(--hh) + env(safe-area-inset-top, 0px));
+    --spacing-sec: var(--sec);
+    --color-subtle-foreground: var(--subtle-foreground);
+    --color-brand-foreground: var(--brand-foreground);
     --color-brand: var(--brand);
+    --color-star: oklch(0.83 0.16 85);
     --color-brand-dim: var(--brand-dim);
     --color-brand-dimmer: var(--brand-dimmer);
     --color-brand-subtle: var(--brand-subtle);
-    --color-ambient: var(--ambient);
     --color-surface-1: var(--surface-1);
     --color-surface-2: var(--surface-2);
     --color-surface-3: var(--surface-3);
@@ -126,45 +145,54 @@
     --dur-fast: 150ms;
     --dur-base: 300ms;
     --dur-slow: 600ms;
+
+    --gx: 1.25rem;
+    --hh: 60px;
+    --sec: 2.75rem;
+    @media (width >= 40rem) {
+        --gx: 2rem;
+        --hh: 72px;
+        --sec: 4rem;
+    }
+    @media (width >= 68.75rem) {
+        --gx: 3rem;
+    }
 }
 
 .dark {
-    --background: oklch(0.055 0 0);
+    --background: oklch(0.09 0 0);
     --foreground: oklch(0.97 0 0);
 
-    --surface-1: oklch(0.105 0 0);
-    --surface-2: oklch(0.135 0 0);
-    --surface-3: oklch(0.17 0 0);
+    --surface-1: oklch(0.13 0 0);
+    --surface-2: oklch(0.17 0 0);
+    --surface-3: oklch(0.22 0 0);
 
     --card: var(--surface-1);
     --card-foreground: var(--foreground);
     --popover: var(--surface-2);
     --popover-foreground: var(--foreground);
     --primary: oklch(0.94 0 0);
-    --primary-foreground: oklch(0.105 0 0);
+    --primary-foreground: oklch(0.15 0 0);
     --secondary: var(--surface-3);
     --secondary-foreground: var(--foreground);
     --muted: var(--surface-2);
-    --muted-foreground: oklch(0.64 0 0);
+    --muted-foreground: oklch(0.58 0 0);
+    --subtle-foreground: oklch(0.74 0 0);
     --accent: var(--surface-3);
     --accent-foreground: var(--foreground);
     --destructive: oklch(0.65 0.20 22);
 
-    --border: oklch(1 0 0 / 8%);
+    --border: oklch(1 0 0 / 9%);
     --border-strong: oklch(1 0 0 / 14%);
-    --edge-highlight: oklch(1 0 0 / 10%);
     --input: oklch(1 0 0 / 12%);
     --ring: oklch(0.50 0 0);
 
-    --brand: oklch(0.72 0.19 155);
-    --brand-dim: oklch(0.64 0.17 155);
-    --brand-dimmer: oklch(0.56 0.15 155);
-    --brand-subtle: oklch(0.72 0.19 155 / 10%);
+    --brand: oklch(0.74 0.17 152);
+    --brand-dim: oklch(0.66 0.15 152);
+    --brand-dimmer: oklch(0.58 0.13 152);
+    --brand-subtle: oklch(0.74 0.17 152 / 10%);
+    --brand-foreground: oklch(0.16 0.03 152);
 
-    --ambient: var(--brand);
-
-    --glass-bg: oklch(0.105 0 0 / 55%);
-    --glass-blur: 24px;
 }
 
 
@@ -215,43 +243,6 @@ dialog[open]::backdrop {
     }
 }
 
-@media (max-width: 639px) {
-    dialog.sheet {
-        top: auto;
-        bottom: 0;
-        left: 0;
-        width: 100%;
-        max-width: 100%;
-        max-height: 88dvh;
-        border-radius: 28px 28px 0 0;
-        border-bottom: 0;
-        padding-bottom: env(safe-area-inset-bottom, 0px);
-        opacity: 1;
-        transform: translateY(100%);
-        transition-duration: 280ms;
-    }
-    dialog.sheet[open] {
-        transform: translateY(0);
-        transition-duration: 460ms;
-
-        @starting-style {
-            transform: translateY(100%);
-        }
-    }
-    dialog.sheet::before {
-        content: '';
-        position: sticky;
-        top: 0;
-        z-index: 1;
-        display: block;
-        width: 36px;
-        height: 5px;
-        margin: 8px auto -13px;
-        border-radius: 99px;
-        background: oklch(1 0 0 / 22%);
-    }
-}
-
 /* Base */
 
 @layer base {
@@ -271,6 +262,9 @@ dialog[open]::backdrop {
     :focus-visible {
         outline: 2px solid var(--brand);
         outline-offset: 2px;
+    }
+    h1[tabindex='-1']:focus {
+        outline: none;
     }
     html:has([data-full-bleed]),
     html:has([data-full-bleed]) body {
@@ -379,7 +373,6 @@ html.vt-back::view-transition-new(media-backdrop) {
 
 ::view-transition-group(site-header),
 ::view-transition-group(bottom-nav),
-::view-transition-group(bottom-fade),
 ::view-transition-group(account-sidebar),
 ::view-transition-group(account-nav) {
     animation: none;
@@ -387,14 +380,12 @@ html.vt-back::view-transition-new(media-backdrop) {
 }
 ::view-transition-old(site-header),
 ::view-transition-old(bottom-nav),
-::view-transition-old(bottom-fade),
 ::view-transition-old(account-sidebar),
 ::view-transition-old(account-nav) {
     display: none;
 }
 ::view-transition-new(site-header),
 ::view-transition-new(bottom-nav),
-::view-transition-new(bottom-fade),
 ::view-transition-new(account-sidebar),
 ::view-transition-new(account-nav) {
     animation: none;
@@ -413,6 +404,26 @@ html.vt-back::view-transition-new(media-backdrop) {
     0%   { scale: 0.9; opacity: 0.55; }
     50%  { scale: 1;   opacity: 1; }
     100% { scale: 0.9; opacity: 0.55; }
+}
+
+@media (hover: hover) {
+    [data-tip]:hover::after { content: attr(data-tip); }
+}
+[data-tip]:focus-visible::after { content: attr(data-tip); }
+[data-tip]::after {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 50%;
+    translate: -50% 0;
+    padding: 5px 9px;
+    border-radius: 7px;
+    background: var(--surface-3);
+    color: var(--foreground);
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 5;
 }
 
 @media (display-mode: standalone) {

@@ -1,219 +1,194 @@
 'use client'
 
-import { useState, useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import { Star } from 'lucide-react'
-import config from '@config'
+import { Check, Pause, Play, Plus, Star } from 'lucide-react'
+import { Button } from '@/ui/button'
+import { TrailerButton } from '@/components/media/trailerButton'
+import { useMediaState } from '@/components/watched/mediaStateContext'
+import { addMedia, removeMedia } from '@/utils/queries'
 import { armSharedElement, rememberOrigin } from '@/utils/viewTransition'
-import { getAmbientColor } from '@/utils/ambient'
+import { daysUntil, displayTitle, logoWidth, pickLogo, tmdbImg, when } from '@/utils/format'
 
-const INTERVAL = 6000
-const isPhone = () => window.matchMedia('(max-width: 639px)').matches
+const INTERVAL = 8000
 
-export default function HeroCarousel({ items }: { items: TrendingItemProps[] }) {
+export type HeroItem = { item: TrendingItemProps; details: MovieDetailsProps | ShowDetailsProps | null; rank: number }
+
+function WatchlistButton({ id, type }: { id: number; type: MediaType }) {
+    const ms = useMediaState()
+    const on = ms?.isListed(id) ?? false
+    async function toggle() {
+        if (!ms?.listId) return
+        const { data, error } = on ? await removeMedia(id, ms.listId) : await addMedia(id, type, ms.listId)
+        if (error) { console.error(error); return }
+        if (data) ms.setListed(id, !on)
+    }
+    return (
+        <Button variant={on ? 'glass' : 'default'} onClick={toggle} aria-pressed={on} className='max-sm:h-[42px] max-sm:px-4'>
+            {on ? <Check className='size-[18px]' /> : <Plus className='size-[18px]' />}
+            {on ? 'On your watchlist' : 'Add to watchlist'}
+        </Button>
+    )
+}
+
+function HeroCopy({ item, details, rank, original }: HeroItem & { original?: boolean }) {
+    const title = displayTitle(item, original)
+    const type: MediaType = item.media_type === 'tv' ? 'show' : 'movie'
+    const date = item.release_date ?? (item as { first_air_date?: string }).first_air_date ?? ''
+    const genre = details?.genres?.[0]?.name
+    const logo = pickLogo(details, original)
+    const videos = details?.videos?.results ?? []
+    const facts = [date && daysUntil(date) > 0 ? `Out ${when(date)}` : date.slice(0, 4), genre].filter(Boolean)
+
+    return (
+        <>
+            <h2 className='mb-3.5 sm:mb-4.5 display text-[40px] sm:text-[64px] leading-[0.95] tracking-[-0.035em]'>
+                {logo ? (
+                    <>
+                        <img
+                            src={tmdbImg(logo.file_path, 'w500')}
+                            alt=''
+                            className='max-w-full h-auto object-contain object-left-bottom drop-shadow-[0_4px_24px_oklch(0_0_0/0.5)]'
+                            style={{ width: logoWidth(logo.aspect_ratio || 3, 420, 130) }}
+                        />
+                        <span className='sr-only'>{title}</span>
+                    </>
+                ) : title}
+            </h2>
+            <div className='flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-sm text-subtle-foreground'>
+                <b className='inline-grid place-items-center h-[22px] px-[7px] rounded-md bg-foreground text-primary-foreground text-xs font-bold tabular-nums'>
+                    #{rank}
+                </b>
+                <span>Trending</span>
+                {facts.map((f) => <span key={f} className='contents'><span className='text-white/30'>·</span><span>{f}</span></span>)}
+                {item.vote_average > 0 && (
+                    <>
+                        <span className='text-white/30'>·</span>
+                        <span className='inline-flex items-center gap-1 font-semibold text-foreground'>
+                            <Star className='size-[13px] fill-star stroke-none' />
+                            {item.vote_average.toFixed(1)}
+                        </span>
+                    </>
+                )}
+            </div>
+            <div className='flex flex-wrap items-center gap-2.5 mt-5 sm:mt-6.5 pointer-events-auto'>
+                <WatchlistButton id={item.id} type={type} />
+                {videos.length > 0 && <TrailerButton videos={videos} round />}
+            </div>
+        </>
+    )
+}
+
+export default function HeroCarousel({ items, original }: { items: HeroItem[]; original?: boolean }) {
     const [current, setCurrent] = useState(0)
-    const [ambient, setAmbient] = useState<Record<number, string>>({})
-    const ids = items.map((i) => i.id).join()
-    useEffect(() => {
-        let live = true
-        Promise.all(items.map((i) => getAmbientColor(i.poster_path))).then((colors) => {
-            if (live) setAmbient(Object.fromEntries(items.flatMap((i, n) => (colors[n] ? [[i.id, colors[n]]] : []))))
-        })
-        return () => { live = false }
-    }, [ids])
     const [paused, setPaused] = useState(false)
-    const scrollRef = useRef<HTMLDivElement>(null)
-    const scrollTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
-
-    function scrollTo(index: number) {
-        const el = scrollRef.current
-        const slide = el?.children[index] as HTMLElement | undefined
-        if (!el || !slide) return
-        el.scrollTo({ left: slide.offsetLeft + slide.offsetWidth / 2 - el.clientWidth / 2, behavior: 'smooth' })
-    }
+    const touchX = useRef<number | null>(null)
+    const bgRef = useRef<HTMLDivElement>(null)
 
     useEffect(() => {
-        if (paused || items.length < 2) return
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-        const timer = setTimeout(() => {
-            const next = (current + 1) % items.length
-            setCurrent(next)
-            scrollTo(next)
-        }, INTERVAL)
-        return () => clearTimeout(timer)
-    }, [current, paused, items.length])
-
-    function handleScroll() {
-        if (scrollTimer.current) clearTimeout(scrollTimer.current)
-        scrollTimer.current = setTimeout(() => {
-            const el = scrollRef.current
-            if (!el) return
-            const centre = el.scrollLeft + el.clientWidth / 2
-            const slides = Array.from(el.children as HTMLCollectionOf<HTMLElement>)
-            const dist = (s: HTMLElement) => Math.abs(s.offsetLeft + s.offsetWidth / 2 - centre)
-            setCurrent(slides.indexOf(slides.reduce((a, b) => (dist(b) < dist(a) ? b : a))))
-        }, 60)
-    }
-
-    function goTo(index: number) {
-        setCurrent(index)
-        scrollTo(index)
-    }
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) setPaused(true)
+    }, [])
 
     if (!items.length) return null
-    const glow = ambient[items[current]?.id]
+    const go = (i: number) => setCurrent((i + items.length) % items.length)
+    const active = items[current]
+    const type = active.item.media_type === 'tv' ? 'show' : 'movie'
+    const title = displayTitle(active.item)
 
     return (
         <div
-            className='relative w-full overflow-hidden pt-[calc(3.5rem+env(safe-area-inset-top,0px)+0.5rem)] sm:pt-0 sm:h-[clamp(340px,62vh,640px)]'
-            onMouseEnter={() => setPaused(true)}
-            onMouseLeave={() => setPaused(false)}
-            onTouchStart={() => setPaused(true)}
-            onTouchEnd={() => setPaused(false)}
-            onFocus={() => setPaused(true)}
-            onBlur={() => setPaused(false)}
+            data-full-bleed
+            className={
+                'relative flex flex-col justify-end min-[860px]:flex-row min-[860px]:justify-start min-[860px]:items-end overflow-hidden ' +
+                'h-[min(600px,78vh)] sm:h-[min(780px,82vh)] sm:min-h-[560px]'
+            }
+            onTouchStart={(e) => { touchX.current = e.touches[0].clientX }}
+            onTouchEnd={(e) => {
+                if (touchX.current === null) return
+                const dx = e.changedTouches[0].clientX - touchX.current
+                touchX.current = null
+                if (Math.abs(dx) > 50) go(current + (dx < 0 ? 1 : -1))
+            }}
         >
-            <div
-                aria-hidden
-                className='sm:hidden absolute inset-x-0 top-0 h-[85%] pointer-events-none opacity-40 transition-[background-color] duration-700'
-                style={{
-                    backgroundColor: glow ?? 'transparent',
-                    maskImage: 'radial-gradient(60% 55% at 50% 45%, black, transparent)',
-                    WebkitMaskImage: 'radial-gradient(60% 55% at 50% 45%, black, transparent)',
+            <div ref={bgRef} aria-hidden className='absolute inset-0'>
+                {items.map(({ item }, i) => {
+                    const near = Math.abs(i - current) <= 1 || Math.abs(i - current) === items.length - 1
+                    const b = item.backdrop_path
+                    return <img
+                        key={item.id}
+                        src={near ? tmdbImg(b, 'w1280') : undefined}
+                        srcSet={near ? `${tmdbImg(b, 'w780')} 780w, ${tmdbImg(b, 'w1280')} 1280w, ${tmdbImg(b, 'original')} 1920w` : undefined}
+                        sizes='100vw'
+                        alt=''
+                        fetchPriority={i === current ? 'high' : 'low'}
+                        className={
+                            'absolute inset-0 size-full object-cover object-[60%_center] sm:object-[center_20%] transition-opacity duration-1100 ease-out ' +
+                            (i === current ? 'opacity-100 animate-[hero-drift_14s_ease-out_forwards]' : 'opacity-0')
+                        }
+                    />
+                })}
+                <div
+                    className='absolute inset-0'
+                    style={{
+                        background:
+                            'linear-gradient(90deg, oklch(0.09 0 0 / 0.78) 0%, oklch(0.09 0 0 / 0.3) 38%, transparent 62%), ' +
+                            'linear-gradient(0deg, var(--background) 0%, oklch(0.09 0 0 / 0.55) 22%, transparent 52%), ' +
+                            'linear-gradient(180deg, oklch(0 0 0 / 0.45), transparent 22%)',
+                    }}
+                />
+            </div>
+
+            <Link
+                href={`/${type}?id=${active.item.id}`}
+                aria-label={`${title}, details`}
+                tabIndex={-1}
+                className='absolute inset-0 z-1 focus-visible:-outline-offset-4'
+                onClick={() => {
+                    const img = bgRef.current?.children[current] as HTMLElement | undefined
+                    if (img) armSharedElement('media-backdrop', img)
+                    rememberOrigin('backdrop', String(active.item.id))
                 }}
             />
 
             <div
-                ref={scrollRef}
-                className={
-                    'relative flex sm:h-full overflow-x-auto overscroll-x-contain noscroll snap-x snap-mandatory ' +
-                    'gap-3 px-[14vw] sm:gap-0 sm:px-0'
-                }
-                onScroll={handleScroll}
+                key={current}
+                className={'relative z-2 w-full min-[860px]:w-[min(620px,100%)] max-[860px]:max-w-[640px] px-gx pb-5 min-[860px]:pb-18 ' +
+                    'pointer-events-none animate-[hero-copy-in_0.7s_var(--ease-out)]'}
             >
-                {items.map((item, i) => {
-                    const title = item.title ?? item.name ?? ''
-                    const year = (item.release_date ?? (item as { first_air_date?: string }).first_air_date ?? '').split('-')[0]
-                    const rating = item.vote_average > 0 ? item.vote_average.toFixed(1) : null
-                    const mediaType = item.media_type === 'tv' ? 'show' : 'movie'
-                    const slideAmbient = ambient[item.id]
-
-                    return (
-                        <div
-                            key={item.id}
-                            data-hero-slide
-                            className='relative shrink-0 w-[72vw] sm:w-full sm:h-full snap-center sm:snap-start flex flex-col gap-3 sm:block'
-                        >
-                            <div
-                                data-hero-art
-                                className={
-                                    'relative aspect-2/3 sm:aspect-auto sm:absolute sm:inset-0 overflow-hidden bg-muted ' +
-                                    'rounded-[22px] sm:rounded-none shadow-float sm:shadow-none ring-1 ring-white/10 sm:ring-0'
-                                }
-                            >
-                                <picture>
-                                    <source media='(min-width: 640px)' srcSet={`${config.url.BACKDROP_URL}${item.backdrop_path}`} />
-                                    <img
-                                        src={`${config.url.IMAGE_URL}${item.poster_path}`}
-                                        alt={title}
-                                        className='absolute inset-0 h-full w-full object-cover sm:object-[center_30%]'
-                                        loading={i < 2 ? 'eager' : 'lazy'}
-                                        fetchPriority={i === 0 ? 'high' : 'auto'}
-                                        decoding='async'
-                                    />
-                                </picture>
-
-                                <div className='hidden sm:block absolute inset-0 bg-linear-to-t from-background from-[8%] via-background/55 via-[42%] to-transparent' />
-                                <div className='hidden sm:block absolute inset-0 bg-linear-to-r from-background/60 via-background/10 to-transparent' />
-                                {slideAmbient && (
-                                    <div
-                                        aria-hidden
-                                        className='hidden sm:block absolute inset-x-0 bottom-0 h-2/3 pointer-events-none'
-                                        style={{
-                                            background: `radial-gradient(70% 85% at 22% 100%, color-mix(in oklab, ${slideAmbient} 22%, transparent), transparent 70%)`,
-                                        }}
-                                    />
-                                )}
-                            </div>
-
-                            <Link
-                                href={`/${mediaType}?id=${item.id}`}
-                                onClick={(e) => {
-                                    const slide = e.currentTarget.closest<HTMLElement>('[data-hero-slide]')!
-                                    if (isPhone()) {
-                                        armSharedElement('active-poster', slide.querySelector<HTMLElement>('[data-hero-art]')!)
-                                        sessionStorage.setItem('vt-hero', JSON.stringify({
-                                            poster: item.poster_path, backdrop: item.backdrop_path, title, type: mediaType,
-                                            rating, year, overview: item.overview ?? '',
-                                        }))
-                                        rememberOrigin('poster', '')
-                                    } else {
-                                        armSharedElement('media-backdrop', slide)
-                                        rememberOrigin('backdrop', String(item.id))
-                                    }
-                                }}
-                                className='absolute inset-0 z-[1] rounded-[22px] sm:rounded-none'
-                                aria-label={title}
-                            />
-
-                            <div className='text-center sm:text-left sm:absolute sm:bottom-0 sm:left-0 sm:p-10 sm:pb-14 sm:max-w-[55%]'>
-                                <h2
-                                    className={
-                                        'display text-foreground sm:text-white leading-snug sm:leading-[1.02] line-clamp-1 sm:line-clamp-2 sm:mb-3 ' +
-                                        'text-[1.0625rem] sm:text-[clamp(2.25rem,4.5vw,4rem)] sm:[text-shadow:0_2px_24px_rgba(0,0,0,0.85)]'
-                                    }
-                                >
-                                    {title}
-                                </h2>
-                                <div
-                                    className={
-                                        'flex items-center justify-center sm:justify-start gap-2.5 mt-1 sm:mt-0 ' +
-                                        'text-xs font-medium tracking-wide text-muted-foreground sm:text-white/60'
-                                    }
-                                >
-                                    {rating && (
-                                        <span className='flex items-center gap-1 text-foreground/90 sm:text-white/90 tabular-nums'>
-                                            <Star className='h-3 w-3 fill-yellow-400 stroke-none' />
-                                            {rating}
-                                        </span>
-                                    )}
-                                    {year && <span className='tabular-nums'>{year}</span>}
-                                    <span className='capitalize'>{mediaType}</span>
-                                </div>
-                            </div>
-                        </div>
-                    )
-                })}
+                <HeroCopy {...active} original={original} />
             </div>
 
-            <div className='relative sm:absolute sm:bottom-0 sm:left-1/2 sm:-translate-x-1/2 flex items-center justify-center z-10'>
-                {items.map((_, i) => (
+            <div className='relative min-[860px]:absolute z-2 flex items-center gap-1.5 mx-gx mb-16 min-[860px]:m-0 min-[860px]:right-gx min-[860px]:bottom-20'>
+                {items.map(({ item }, i) => (
                     <button
-                        key={i}
-                        onClick={() => goTo(i)}
-                        aria-label={`Slide ${i + 1}`}
-                        aria-current={i === current ? 'true' : undefined}
-                        className='group/dot flex items-center h-11 px-[5px] cursor-pointer'
+                        key={item.id}
+                        type='button'
+                        onClick={() => go(i)}
+                        aria-label={`Show ${item.title ?? item.name}`}
+                        aria-current={i === current}
+                        className={
+                            'group/seg relative h-5 cursor-pointer transition-[width] duration-400 ease-out ' +
+                            (i === current ? 'w-9 sm:w-13' : 'w-5 sm:w-7')
+                        }
                     >
-                        <span
-                            className={`relative block h-1 rounded-full overflow-hidden transition-[width,background-color] duration-500 ease-spring ${
-                                i === current ? 'w-8 bg-white/25' : 'w-4 bg-white/20 group-hover/dot:bg-white/40'
-                            }`}
-                        >
-                            {i === current && (
-                                <span
-                                    key={current}
-                                    aria-hidden
-                                    className='absolute inset-y-0 left-0 bg-white rounded-full'
-                                    style={{
-                                        animation: `hero-progress ${INTERVAL}ms linear both`,
-                                        animationPlayState: paused ? 'paused' : 'running',
-                                    }}
-                                />
-                            )}
-                        </span>
+                        <span className='absolute inset-x-0 top-[9px] h-[3px] rounded-xs bg-white/28 group-hover/seg:bg-white/50' />
+                        {i === current && (
+                            <span
+                                className='absolute left-0 top-[9px] h-[3px] rounded-xs bg-foreground'
+                                style={paused ? { width: '100%' } : { animation: `hero-progress ${INTERVAL}ms linear forwards` }}
+                                onAnimationEnd={() => go(current + 1)}
+                            />
+                        )}
                     </button>
                 ))}
+                <button
+                    type='button'
+                    onClick={() => setPaused((p) => !p)}
+                    aria-label={paused ? 'Play slideshow' : 'Pause slideshow'}
+                    className='grid place-items-center size-8 ml-auto min-[860px]:ml-2 rounded-full bg-white/10 hover:bg-white/18 cursor-pointer'
+                >
+                    {paused ? <Play className='size-3.5 fill-current' /> : <Pause className='size-3.5' />}
+                </button>
             </div>
         </div>
     )

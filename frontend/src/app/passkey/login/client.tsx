@@ -29,14 +29,14 @@ export default function LoginClient() {
     }
 
     return (
-        <AuthPageShell title='Welcome back' description='Sign in with your passkey to continue.'>
+        <AuthPageShell title='Welcome back' description='Sign in with the passkey on this device.'>
             {error && (
                 <p className='text-xs text-destructive/90 bg-destructive/8 border border-destructive/15 rounded-xl px-4 py-2.5 text-center leading-relaxed'>
                     {error}
                 </p>
             )}
             <PasskeyButton onClick={handleLogin} loading={loading}>
-                {loading ? 'Authenticating…' : 'Sign in with Passkey'}
+                {loading ? 'Signing in…' : 'Sign in with a passkey'}
             </PasskeyButton>
         </AuthPageShell>
     )

@@ -1,79 +1,72 @@
-import { getContinueWatching } from '@/utils/queries'
-import { getDetailsShow } from '@/utils/tmdbApi'
+import { getContinueWatching, setEpisodes } from '@/utils/queries'
+import { getDetailsShow, getSeasonEpisodes } from '@/utils/tmdbApi'
 
-export async function getFilteredContinueWatching(): Promise<ShowDetailsProps[]> {
+type TrackedShow = { show: ShowDetailsProps; watched: WatchedProps }
+export type UpNext = TrackedShow & { season: number; episode: number; seasonAired: number; seasonWatched: number; ep: Episode | null }
+export type Ticks = Map<number, Set<number>>
+
+export async function getTrackedShows(): Promise<TrackedShow[]> {
     const { data } = await getContinueWatching()
-    if (!data?.length) return []
+    const rows = await Promise.all((data ?? []).map(async (watched) => {
+        const { data: show } = await getDetailsShow(watched.tmdb_id, false)
+        return show ? { show, watched } : null
+    }))
+    return rows.filter((r) => r !== null)
+}
 
-    const withDetails = (await Promise.all(
-        data.map(async (item) => {
-            const { data: details } = await getDetailsShow(item.tmdb_id)
-            return details
-                ? { details, watchedSeasons: item.watched_seasons ?? [], episodeCounts: item.episode_counts ?? [] }
-                : null
-        })
-    )).filter((r): r is NonNullable<typeof r> => r !== null)
+export function airedIn(show: ShowDetailsProps, seasonNumber: number) {
+    const s = show.seasons.find((x) => x.season_number === seasonNumber)
+    const last = show.last_episode_to_air
+    if (!s?.air_date || new Date(s.air_date) > new Date() || !last) return 0
+    if (seasonNumber > last.season_number) return 0
+    return seasonNumber === last.season_number ? last.episode_number : s.episode_count
+}
 
-    const today = new Date()
+const upTo = (n: number) => new Set(Array.from({ length: n }, (_, i) => i + 1))
 
-    return withDetails
-        .filter(({ details, watchedSeasons, episodeCounts }) => {
-            const show = details
+export function ticksOf({ show, watched }: TrackedShow): Ticks {
+    if (watched.episodes) return new Map(Object.entries(watched.episodes).map(([s, eps]) => [Number(s), new Set(eps)]))
+    const counts = watched.episode_counts ?? []
+    return new Map((watched.watched_seasons ?? []).map((s, i) => [s, upTo(counts[i] ?? airedIn(show, s))]))
+}
 
-            // Has an unwatched season with aired episodes
-            if (show.seasons.some(
-                (s) => s.season_number > 0
-                    && !watchedSeasons.includes(s.season_number)
-                    && s.episode_count > 0
-                    && !!s.air_date
-                    && new Date(s.air_date) <= today
-            )) return true
-
-            // A watched season has new aired episodes since last save
-            if (show.seasons.some((s) => {
-                const idx = watchedSeasons.indexOf(s.season_number)
-                if (idx === -1) return false
-                const stored = episodeCounts[idx]
-                if (!stored) return false
-                const lastEp = show.last_episode_to_air
-                const airedCount = lastEp?.season_number === s.season_number ? lastEp.episode_number : s.episode_count
-                return airedCount > stored
-            })) return true
-
-            // Next episode just aired in a season the user is watching
-            if (show.next_episode_to_air) {
-                const { season_number, air_date } = show.next_episode_to_air
-                if (watchedSeasons.includes(season_number) && new Date(air_date) <= today) return true
+export function nextEpisode(t: TrackedShow) {
+    const ticks = ticksOf(t)
+    const from = Math.min(...ticks.keys())
+    const seasons = t.show.seasons.filter((s) => s.season_number > 0 && s.season_number >= from)
+        .sort((a, b) => a.season_number - b.season_number)
+    for (const s of seasons) {
+        const aired = airedIn(t.show, s.season_number)
+        const seen = ticks.get(s.season_number) ?? new Set()
+        for (let e = 1; e <= aired; e++) {
+            if (!seen.has(e)) {
+                return { season: s.season_number, episode: e, seasonAired: aired, seasonWatched: [...seen].filter((x) => x <= aired).length }
             }
-
-            return false
-        })
-        .map((r) => r.details)
+        }
+    }
+    return null
 }
 
-export function watchProgress(show: ShowDetailsProps, watched?: WatchedProps) {
-    if (!watched) return undefined
-    const today = new Date()
-    const lastEp = show.last_episode_to_air
-    const watchedSeasons = watched.watched_seasons ?? []
-    const episodeCounts = watched.episode_counts ?? []
-    let totalAired = 0
-    let watchedEps = 0
-    for (const s of show.seasons) {
-        if (s.season_number <= 0 || s.episode_count <= 0 || !s.air_date || new Date(s.air_date) > today) continue
-        const aired = lastEp?.season_number === s.season_number ? lastEp.episode_number : s.episode_count
-        totalAired += aired
-        const idx = watchedSeasons.indexOf(s.season_number)
-        if (idx !== -1) watchedEps += episodeCounts[idx] ?? aired
-    }
-    return totalAired ? Math.min(watchedEps / totalAired, 0.97) : undefined
+export async function withEpisode(t: TrackedShow): Promise<UpNext | null> {
+    const next = nextEpisode(t)
+    if (!next) return null
+    const { data } = await getSeasonEpisodes(t.show.id, next.season)
+    return { ...t, ...next, ep: data?.episodes?.find((e) => e.episode_number === next.episode) ?? null }
 }
 
-export function progressMap(shows: ShowDetailsProps[], watched: WatchedProps[] | null | undefined) {
-    const map = new Map<number, number>()
-    for (const show of shows) {
-        const p = watchProgress(show, watched?.find(w => w.tmdb_id === show.id))
-        if (p != null) map.set(show.id, p)
-    }
-    return map
+export async function getUpNext(tracked: TrackedShow[]): Promise<UpNext[]> {
+    return (await Promise.all(tracked.map(withEpisode))).filter((u) => u !== null)
+}
+
+export async function saveTicks(show: ShowDetailsProps, ticks: Ticks) {
+    const episodes = Object.fromEntries([...ticks].map(([s, eps]) => [String(s), [...eps]]))
+    return setEpisodes(show.id, show.name, show.number_of_seasons, show.status, episodes)
+}
+
+export async function markUpNext(u: UpNext): Promise<WatchedProps | null> {
+    const ticks = ticksOf(u)
+    ticks.set(u.season, new Set([...(ticks.get(u.season) ?? []), u.episode]))
+    const { data, error } = await saveTicks(u.show, ticks)
+    if (error) { console.error(error); return null }
+    return data
 }

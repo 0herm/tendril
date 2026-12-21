@@ -3,8 +3,9 @@ import {
     discover,
     getMovieGenres, getTvGenres,
 } from './tmdbApi'
+import { releaseDate } from './format'
 
-export type RecSeed = {
+type RecSeed = {
     id: number
     type: MediaType
     title: string
@@ -20,7 +21,7 @@ const MAX_SEEDS_HOME = 8
 const MAX_SEEDS_FULL = 14
 const GOOD_RATING = 4
 
-export function selectSeeds(watched: WatchedProps[], limit: number): RecSeed[] {
+function selectSeeds(watched: WatchedProps[], limit: number): RecSeed[] {
     const rated = watched
         .filter((w) => (w.rating ?? 0) >= GOOD_RATING)
         .sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0))
@@ -85,9 +86,9 @@ export async function getTopPicks(watched: WatchedProps[], excludeIds: number[],
     return aggregate(seedRecs, exclude).slice(0, count).map((s) => s.item)
 }
 
-export type GenreRow = { genreId: number; title: string; items: TrendingItemProps[] }
+type GenreRow = { genreId: number; title: string; items: TrendingItemProps[] }
 
-export type ForYouData = {
+type ForYouData = {
     topPicks: TrendingItemProps[]
     seedRows: { seed: RecSeed; items: TrendingItemProps[] }[]
     genreRows: GenreRow[]
@@ -105,7 +106,6 @@ const recent = (dateStr?: string, withinDays = 120): boolean => {
     return diff > 0 || diff > -withinDays * 24 * 60 * 60 * 1000
 }
 
-const dateOf = (i: TrendingItemProps) => i.release_date ?? (i as { first_air_date?: string }).first_air_date
 
 export async function getForYouData(watched: WatchedProps[], excludeIds: number[]): Promise<ForYouData> {
     const seeds = selectSeeds(watched, MAX_SEEDS_FULL)
@@ -131,8 +131,8 @@ export async function getForYouData(watched: WatchedProps[], excludeIds: number[
         .map((s) => s.item)
 
     const freshPicks = ranked
-        .filter((s) => recent(dateOf(s.item)))
-        .sort((a, b) => new Date(dateOf(b.item) ?? 0).getTime() - new Date(dateOf(a.item) ?? 0).getTime())
+        .filter((s) => recent(releaseDate(s.item)))
+        .sort((a, b) => new Date(releaseDate(b.item) || 0).getTime() - new Date(releaseDate(a.item) || 0).getTime())
         .slice(0, 20)
         .map((s) => s.item)
 
@@ -153,7 +153,7 @@ export async function getForYouData(watched: WatchedProps[], excludeIds: number[
             .filter((i): i is TrendingItemProps => !!(i as TrendingItemProps).poster_path && !exclude.has(i.id))
             .map((i) => ({ ...(i as TrendingItemProps), media_type: kind }))
             .slice(0, 20)
-        return { genreId: id, title: `More ${name}`, items }
+        return { genreId: id, title: `More ${name?.toLowerCase()}`, items }
     }))).filter((row) => row.items.length >= 6)
 
     return { topPicks, seedRows, genreRows, hiddenGems, freshPicks, seedCount: seeds.length, ratedCount }

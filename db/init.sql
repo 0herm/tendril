@@ -78,3 +78,18 @@ CREATE TABLE IF NOT EXISTS NotificationLog (
 CREATE UNIQUE INDEX IF NOT EXISTS notificationlog_unique
     ON NotificationLog (type, tmdb_id, COALESCE(meta, ''))
     WHERE tmdb_id IS NOT NULL;
+
+CREATE TABLE IF NOT EXISTS EpisodeTicks (
+    tmdb_id INTEGER PRIMARY KEY,
+    episodes TEXT NOT NULL DEFAULT '{}'
+);
+
+CREATE TABLE IF NOT EXISTS NotifyOff (
+    kind TEXT PRIMARY KEY CHECK (kind IN ('episodes', 'movies', 'collections'))
+);
+
+CREATE TABLE IF NOT EXISTS FollowedCollections (
+    id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL,
+    added_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);

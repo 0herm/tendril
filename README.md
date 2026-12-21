@@ -10,9 +10,8 @@
 </p>
 
 <p>
-  <b>A self-hosted media tracker for movies &amp; TV shows.</b><br/>
-  Search, explore recommendations, browse categories, track upcoming releases,<br/>
-  and stay on top of what you're watching.
+  <b>A self-hosted tracker for movies &amp; TV shows.</b><br/>
+  Track every episode, see what's coming up, and find what to watch next.
 </p>
 
 <p>
@@ -27,53 +26,102 @@
   <img src="https://img.shields.io/badge/TMDB-599459?style=flat-square&logo=themoviedatabase&logoColor=white" alt="TMDB" />
 </p>
 
+<br/>
+
+<img src="docs/screenshots/home.png" alt="Tendril's home page on desktop and on a phone" width="100%" />
+
 </div>
 
----
+<br/>
 
-### ✨ Features
+Tendril is a movie and TV tracker that runs on your own Cloudflare account. It records what you watch down to the episode, tells you when something you follow has a new episode or release, and suggests what to watch next. Home shows what's trending, the next episode of each show you're watching, what's coming up this month, and your watchlist with where each title streams. It works on phones and desktops and can be installed as an app.
 
-- **Find something to watch.** A hero carousel puts trending and featured titles front and centre. Browse trending, popular, top rated, new, and upcoming titles for both movies and TV shows, or just search for the one you already have in mind.
-- **Made for you.** A personal **For You** page learns from what you've watched and how you've rated it, then builds recommendation rows (top picks, hidden gems, fresh releases, more like the genres you lean into, and rows for the titles you loved) that get sharper the more you watch and rate.
-- **Dig into the details.** Every title gets its own page with the trailer, cast and crew, the studios and networks behind it, and a "More Like This" rail for when one good film turns into a whole evening.
-- **Keep track of what you've seen.** Mark things watched, and for shows it goes season by season and episode by episode, so "Continue Watching" actually knows where you left off.
-- **Make it yours.** Build your own lists and organize titles however makes sense to you.
-- **See your habits.** Stats add up how many movies and shows you've finished and how many hours you've poured into them. (No judgement.)
-- **Can't decide?** Hit **Surprise me** and let it pick for you.
-- **Get a nudge.** Opt into push notifications and Tendril will tell you when something you're tracking lands, or when a new entry shows up in a collection you follow.
-- **No passwords.** Sign in with a passkey. Nothing to remember, nothing to leak.
-- **Set it up your way.** Region, language, timezone, original vs. localized titles, and whether to include adult content are all yours to configure.
-- **Install it like an app.** It's a PWA, so it lives on your home screen and works like a native app.
-- **Yours, on your own account.** Runs on your own Cloudflare account and fits the free plan: a static site, one small Worker and a D1 database.
+## 🎬 Features
 
-### 📸 Screenshots
+### Discover and search
 
-<table>
-  <tr>
-    <td colspan="2"><img src="docs/screenshots/home.png" alt="Home" width="100%" /></td>
-  </tr>
-  <tr>
-    <td colspan="2"><img src="docs/screenshots/for_you.png" alt="For You, personalized recommendations" width="100%" /></td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="docs/screenshots/continue_watching.png" alt="Continue Watching" width="100%" /></td>
-    <td width="50%"><img src="docs/screenshots/search.png" alt="Search" width="100%" /></td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="docs/screenshots/show_stranger_things.png" alt="Show detail" width="100%" /></td>
-    <td width="50%"><img src="docs/screenshots/discover.png" alt="Discover" width="100%" /></td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="docs/screenshots/discover_action.png" alt="Browse by genre" width="100%" /></td>
-    <td width="50%"><img src="docs/screenshots/stats.png" alt="Watching stats" width="100%" /></td>
-  </tr>
-</table>
+Browse by genre and sort by popular, top rated, newest or A to Z. My services limits results to the streaming services you pay for, and Surprise me picks a well rated title you haven't seen. Search shows results as you type, and <kbd>Ctrl</kbd> <kbd>K</kbd> (<kbd>⌘</kbd> <kbd>K</kbd> on a Mac) opens it from any page.
 
-### 🧱 How it runs
+<p align="center">
+  <img src="docs/screenshots/find.png" alt="Discover's genre tiles on desktop, and search results for Dune on a phone" width="100%" />
+</p>
 
-The UI is a Next.js static export served as Cloudflare Workers static assets. A small Hono Worker in `frontend/worker` handles everything under `/api`: passkey login, a passthrough to TMDB that keeps the token server side, and the database calls. Data lives in Cloudflare D1. A Cron Trigger runs every 5 minutes and checks a slice of your titles for push notifications, so every title gets checked once every 6 hours.
+### Title pages
 
-### ⚙️ Worker Secrets
+Each movie or show page has the trailer, cast, where it streams in your region, your rating and your progress. Episodes are listed by season with a tick for each one. Below them are the rest of the collection and similar titles.
+
+<p align="center">
+  <img src="docs/screenshots/title.png" alt="Severance's show page on desktop and on a phone" width="100%" />
+</p>
+
+### Library
+
+The library has your total watch time, Continue watching, your watchlist and lists, and a month-by-month history of what you've watched. The Rate page shows one unrated title at a time.
+
+<p align="center">
+  <img src="docs/screenshots/library.png" alt="Library on desktop and the Rate page on a phone" width="100%" />
+</p>
+
+### Upcoming
+
+Upcoming lists new episodes and releases for everything you track by date, along with films coming to cinemas and what's airing this week. If you follow a collection, its next film appears here too.
+
+<p align="center">
+  <img src="docs/screenshots/upcoming.png" alt="Upcoming on desktop and on a phone" width="100%" />
+</p>
+
+### For you
+
+For you builds recommendations from what you've watched and how you rated it: top picks, hidden gems, new releases, your most watched genres, and a row of similar titles for each one you rated highly.
+
+<p align="center">
+  <img src="docs/screenshots/foryou.png" alt="For you recommendations on desktop and on a phone" width="100%" />
+</p>
+
+### Stats
+
+Hours watched, genres, release decades, your ratings and your favourites.
+
+<p align="center">
+  <img src="docs/screenshots/stats.png" alt="Stats on desktop and on a phone" width="100%" />
+</p>
+
+### Also included
+
+- Notifications for new episodes, releases and new films in followed collections, with optional push notifications. Each kind can be turned off.
+- Passkey sign-in, with no passwords.
+- Settings for region, language, time zone, original or translated titles, streaming services and adult content.
+- Export and import of all your data as JSON.
+- Installable as a PWA.
+- Runs on the Cloudflare free plan: static assets, one Worker and a D1 database.
+
+## 🚀 Run your own
+
+### How it runs
+
+The UI is a Next.js static export served as Cloudflare Workers static assets. A small Hono Worker in `frontend/worker` handles everything under `/api`: passkey login, a passthrough to TMDB that keeps the token server side, and the database calls. Data lives in Cloudflare D1. A Cron Trigger runs every 5 minutes and checks a slice of your titles for notifications, so every title gets checked once every 6 hours.
+
+### Deploy to Cloudflare
+
+From `frontend/`, install and create the database:
+
+~~~
+bun install
+bunx wrangler d1 create tendril --jurisdiction eu
+~~~
+
+Put the printed `database_id` in `wrangler.jsonc`, set the [secrets](#worker-secrets), then create the tables and deploy:
+
+~~~
+bunx wrangler d1 execute tendril --remote --file ../db/init.sql
+bun run deploy
+~~~
+
+Add your domain under **Workers & Pages, tendril, Settings, Domains & Routes**, open it and create your passkey.
+
+When you update Tendril, run the `d1 execute` line again before deploying. It skips anything that already exists, so it is safe to run again.
+
+### Worker secrets
 
 Set each one with `bunx wrangler secret put <NAME>` from `frontend/`.
 
@@ -88,25 +136,10 @@ Set each one with `bunx wrangler secret put <NAME>` from `frontend/`.
 
 Generate a VAPID key pair with `bunx web-push generate-vapid-keys`.
 
-### 🚀 Deploy to Cloudflare
+<details>
+<summary><b>Automatic deploys from GitHub</b></summary>
 
-From `frontend/`:
-
-~~~
-bun install
-bunx wrangler d1 create tendril --jurisdiction eu
-~~~
-
-Put the printed `database_id` in `wrangler.jsonc`, then create the tables, set the secrets above and deploy:
-
-~~~
-bunx wrangler d1 execute tendril --remote --file ../db/init.sql
-bun run deploy
-~~~
-
-Add your domain under **Workers & Pages, tendril, Settings, Domains & Routes**, open it and create your passkey.
-
-### 🔁 Automatic Deploys
+<br/>
 
 Every push to `main` that touches `frontend/` runs `.github/workflows/deploy.yml`, which tests and deploys the Worker. It needs a `production` environment limited to `main` with two secrets:
 
@@ -115,9 +148,11 @@ Every push to `main` that touches `frontend/` runs `.github/workflows/deploy.yml
 | CLOUDFLARE_API_TOKEN  | API token with Workers Scripts: Edit for this Worker |
 | CLOUDFLARE_ACCOUNT_ID | Your Cloudflare account ID                           |
 
-### 🧪 Local Development
+</details>
 
-Create `frontend/.dev.vars` with the secrets above, using `ORIGIN=http://localhost:8787` and `RP_ID=localhost`. Then from `frontend/`:
+## 🧪 Local development
+
+Create `frontend/.dev.vars` with the [secrets](#worker-secrets) above, using `ORIGIN=http://localhost:8787` and `RP_ID=localhost`. Then from `frontend/`:
 
 ~~~
 bunx wrangler d1 execute tendril --local --file ../db/init.sql
@@ -125,5 +160,4 @@ bun run build
 bunx wrangler dev
 ~~~
 
-Then go to: http://localhost:8787
-
+Then go to http://localhost:8787. After each `bun run build`, restart `wrangler dev` so it picks up the new files.

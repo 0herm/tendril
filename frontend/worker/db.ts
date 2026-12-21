@@ -2,7 +2,7 @@ export type DbParam = string | number | boolean | null | Uint8Array | number[] |
 
 type D1 = { prepare(sql: string): { bind(...values: unknown[]): { all(): Promise<{ results: Record<string, unknown>[] }> } } }
 
-const JSON_COLUMNS = new Set(['watched_seasons', 'episode_counts', 'streaming_providers', 'transports'])
+const JSON_COLUMNS = new Set(['watched_seasons', 'episode_counts', 'episodes', 'streaming_providers', 'transports'])
 const BOOLEAN_COLUMNS = new Set(['original_title', 'include_adult', 'backed_up'])
 
 export const NOW = 'strftime(\'%Y-%m-%dT%H:%M:%fZ\', \'now\')'

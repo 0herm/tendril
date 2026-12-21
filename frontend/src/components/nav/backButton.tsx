@@ -2,22 +2,28 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { ArrowLeft } from 'lucide-react'
 import { flagTransition } from '@/utils/viewTransition'
+import { parentOf } from '@/utils/routes'
 
-const btnCls = (className?: string) =>
-    'flex items-center justify-center size-11 -ml-1.5 rounded-xl bg-transparent hover:bg-white/8 text-white/75 hover:text-foreground transition-colors shrink-0 ' +
-    (className ?? '')
+const cls = (className = '') =>
+    'grid place-items-center size-9 sm:size-[38px] rounded-full shrink-0 bg-white/8 hover:bg-white/15 text-foreground ' +
+    '[[data-transparent]_&]:bg-black/40 [[data-transparent]_&]:backdrop-blur-md ' + className
 
+function canGoBack() {
+    const nav = (window as { navigation?: { canGoBack?: boolean } }).navigation
+    return nav?.canGoBack ?? window.history.length > 1
+}
 
-export default function BackButton({ className, style, fallback = '/' }: { className?: string; style?: React.CSSProperties; fallback?: string }) {
+export default function BackButton({ className }: { className?: string }) {
     const router = useRouter()
+    const pathname = usePathname()
     const [origin, setOrigin] = useState<string | null>(null)
 
     useEffect(() => {
-        setOrigin(sessionStorage.getItem('vt-origin'))
-    }, [])
+        setOrigin(pathname === '/movie' || pathname === '/show' ? sessionStorage.getItem('vt-origin') : null)
+    }, [pathname])
 
     if (origin) {
         return (
@@ -30,26 +36,22 @@ export default function BackButton({ className, style, fallback = '/' }: { class
                     sessionStorage.removeItem('vt-origin')
                     sessionStorage.setItem('vt-restore-scroll', '1')
                 }}
-                aria-label='Go back'
-                style={style}
-                className={btnCls(className)}
+                aria-label='Back'
+                className={cls(className)}
             >
-                <ArrowLeft className='h-4 w-4' />
+                <ArrowLeft className='size-[18px]' />
             </Link>
         )
     }
 
     return (
         <button
-            onClick={() => {
-                if (window.history.length > 1) router.back()
-                else router.push(fallback)
-            }}
-            aria-label='Go back'
-            style={style}
-            className={btnCls(className)}
+            type='button'
+            onClick={() => canGoBack() ? router.back() : router.push(parentOf(pathname))}
+            aria-label='Back'
+            className={cls(className) + ' cursor-pointer'}
         >
-            <ArrowLeft className='h-4 w-4' />
+            <ArrowLeft className='size-[18px]' />
         </button>
     )
 }

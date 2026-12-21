@@ -83,6 +83,10 @@ type Episode = {
 
 type SeasonDetails = { episodes: Episode[] }
 
+type UserList = { id: number; name: string; items: { tmdb_id: number; type: MediaType }[] }
+
+type ImageItem = { file_path: string; aspect_ratio: number; iso_639_1: string | null }
+
 type MovieDetailsProps = {
     media_type: 'movie'
     adult: boolean
@@ -112,6 +116,9 @@ type MovieDetailsProps = {
     vote_count: number
     'watch/providers': WatchProviders
     videos?: { results: VideoItem[] }
+    images?: { logos: ImageItem[] }
+    credits?: Credits
+    release_dates?: { results: { iso_3166_1: string; release_dates: { certification: string; type: number }[] }[] }
 }
 
 type ShowDetailsProps = {
@@ -154,6 +161,9 @@ type ShowDetailsProps = {
     vote_count: number
     'watch/providers': WatchProviders
     videos?: { results: VideoItem[] }
+    images?: { logos: ImageItem[] }
+    credits?: Credits
+    content_ratings?: { results: { iso_3166_1: string; rating: string }[] }
 }
 
 type CollectionProps = {
@@ -178,9 +188,14 @@ type WatchedProps = {
     show_status?: string
     episode_counts?: number[]
     rating?: number | null
+    episodes?: Record<string, number[]> | null
 }
 
 interface NotificationEntry {
     id: number; type: string; tmdb_id: number
     notif_title: string; notif_body: string; notif_url: string | null; sent_at: string
 }
+
+type CastMember = { id: number; name: string; character: string; profile_path: string | null; order: number }
+type CrewMember = { id: number; name: string; job: string; department: string }
+type Credits = { cast: CastMember[]; crew: CrewMember[] }
