@@ -44,12 +44,16 @@ export default function DiscoverBrowser({ movieGenres, tvGenres }: { movieGenres
             return
         }
         let live = true
-        const show = (next: Art) => { if (live) setArt((a) => ({ ...a, [tab]: next })) }
+        const show = (next: Art) => {
+            if (live) setArt((a) => ({ ...a, [tab]: next }))
+        }
         loadArt(tab === 'movies' ? 'movie' : 'tv', genres, show).then((full) => {
             artCache.set(tab, full)
             show(full)
         })
-        return () => { live = false }
+        return () => {
+            live = false
+        }
     }, [tab, genreKey])
     const backdrops = art[tab] ?? {}
 
@@ -97,9 +101,7 @@ export default function DiscoverBrowser({ movieGenres, tvGenres }: { movieGenres
                                 </>
                             )}
                             <div className='relative flex items-end justify-between gap-2'>
-                                <span className='text-[15px] font-semibold leading-tight tracking-tight text-white [text-shadow:0_1px_8px_rgba(0,0,0,0.6)]'>
-                                    {genre.name}
-                                </span>
+                                <span className='text-[15px] font-semibold leading-tight tracking-tight text-white [text-shadow:0_1px_8px_rgba(0,0,0,0.6)]'>{genre.name}</span>
                                 <ArrowRight
                                     className={
                                         'relative h-3.5 w-3.5 text-white/80 shrink-0 opacity-0 -translate-x-1 ' +

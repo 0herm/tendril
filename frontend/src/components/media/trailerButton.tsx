@@ -51,10 +51,7 @@ export function TrailerButton({ videos, round }: { videos: VideoItem[]; round?: 
                         'calc(env(safe-area-inset-top, 0px) + 1rem) calc(env(safe-area-inset-right, 0px) + 1rem) ' +
                         'calc(env(safe-area-inset-bottom, 0px) + 1rem) calc(env(safe-area-inset-left, 0px) + 1rem)',
                 }}
-                className={
-                    'm-auto w-full max-w-4xl bg-transparent text-white ' +
-                    'backdrop:bg-black/85 backdrop:backdrop-blur-sm'
-                }
+                className={'m-auto w-full max-w-4xl bg-transparent text-white ' + 'backdrop:bg-black/85 backdrop:backdrop-blur-sm'}
             >
                 <div className='flex w-full flex-col gap-2'>
                     <button

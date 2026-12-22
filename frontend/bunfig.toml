@@ -1,3 +1,19 @@
 [install]
 registry = "https://registry.npmjs.org"
 minimumReleaseAge = 259200
+
+[lint.rules]
+strict = "error"
+"no-var" = "error"
+"array-callback-return" = "error"
+yoda = "error"
+"no-unused-vars" = "error"
+"@typescript-eslint/ban-ts-comment" = "off"
+"@typescript-eslint/no-non-null-assertion" = "off"
+
+[fmt]
+tabWidth = 4
+singleQuote = true
+jsxSingleQuote = true
+semi = false
+printWidth = 180

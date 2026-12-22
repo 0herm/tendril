@@ -12,9 +12,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             </HeaderShell>
             <main className='grow w-full bg-background pb-28 sm:pb-8'>
                 <ScrollRestorer />
-                <ViewTransition>
-                    {children}
-                </ViewTransition>
+                <ViewTransition>{children}</ViewTransition>
             </main>
             <BottomNav />
         </div>

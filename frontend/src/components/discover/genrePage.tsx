@@ -26,7 +26,18 @@ function Genre({ genreId, name, kind, hasServices }: Props & { name: string; has
                 key={`${sort}:${mine}`}
                 fetchPage={fetchPage}
                 noun={kind === 'movie' ? 'movie' : 'show'}
-                empty={mine ? <>None of these are on your services. <Link href='/library/streaming' className='underline'>Change services</Link></> : 'Nothing here yet.'}
+                empty={
+                    mine ? (
+                        <>
+                            None of these are on your services.{' '}
+                            <Link href='/library/streaming' className='underline'>
+                                Change services
+                            </Link>
+                        </>
+                    ) : (
+                        'Nothing here yet.'
+                    )
+                }
             />
         </>
     )

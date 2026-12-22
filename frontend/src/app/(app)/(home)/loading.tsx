@@ -8,11 +8,7 @@ function SkeletonRow({ titleW, count = 7 }: { titleW: string; count?: number }) 
             </div>
             <div className='-mx-gx px-gx flex gap-3 overflow-hidden'>
                 {Array.from({ length: count }, (_, i) => (
-                    <div
-                        key={i}
-                        className='w-[clamp(7.5rem,20vw,11rem)] shrink-0 aspect-[2/3] rounded-xl bg-muted animate-pulse'
-                        style={{ animationDelay: `${i * 60}ms` }}
-                    />
+                    <div key={i} className='w-[clamp(7.5rem,20vw,11rem)] shrink-0 aspect-[2/3] rounded-xl bg-muted animate-pulse' style={{ animationDelay: `${i * 60}ms` }} />
                 ))}
             </div>
         </div>
@@ -29,10 +25,7 @@ function SkeletonRankedRow() {
                 {Array.from({ length: 10 }, (_, i) => (
                     <div key={i} className='shrink-0 relative' style={{ width: 'clamp(10rem, calc(20vw + 2.5rem), 13.5rem)' }}>
                         <div className='ml-10'>
-                            <div
-                                className='aspect-[2/3] rounded-xl bg-muted animate-pulse'
-                                style={{ animationDelay: `${i * 60}ms` }}
-                            />
+                            <div className='aspect-[2/3] rounded-xl bg-muted animate-pulse' style={{ animationDelay: `${i * 60}ms` }} />
                         </div>
                     </div>
                 ))}

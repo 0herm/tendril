@@ -1,14 +1,14 @@
 import { detailsOf } from '@/utils/library'
 
-type WatchedDetail =
-    | { item: WatchedProps; details: MovieDetailsProps }
-    | { item: WatchedProps; details: ShowDetailsProps }
+type WatchedDetail = { item: WatchedProps; details: MovieDetailsProps } | { item: WatchedProps; details: ShowDetailsProps }
 
 export async function watchedDetails(watched: WatchedProps[]): Promise<WatchedDetail[]> {
-    const rows = await Promise.all(watched.map(async (item) => {
-        const details = await detailsOf(item)
-        return details ? { item, details } as WatchedDetail : null
-    }))
+    const rows = await Promise.all(
+        watched.map(async (item) => {
+            const details = await detailsOf(item)
+            return details ? ({ item, details } as WatchedDetail) : null
+        }),
+    )
     return rows.filter((r) => r !== null)
 }
 
@@ -19,7 +19,10 @@ function episodesOf(item: WatchedProps, d: ShowDetailsProps) {
 }
 
 export function watchTotals(rows: WatchedDetail[]) {
-    let minutes = 0, episodes = 0, movies = 0, shows = 0
+    let minutes = 0,
+        episodes = 0,
+        movies = 0,
+        shows = 0
     let top: { id: number; name: string; episodes: number } | null = null
     for (const { item, details: d } of rows) {
         if (!('first_air_date' in d)) {

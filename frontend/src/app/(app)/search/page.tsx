@@ -17,8 +17,20 @@ type Kind = 'all' | 'movie' | 'tv'
 type Item = TrendingItemProps & { first_air_date?: string }
 
 const RECENT = 'tendril-recent-searches'
-const readRecent = (): string[] => { try { return JSON.parse(localStorage.getItem(RECENT) ?? '[]') } catch { return [] } }
-const writeRecent = (xs: string[]) => { try { localStorage.setItem(RECENT, JSON.stringify(xs)) } catch { /* private mode */ } }
+const readRecent = (): string[] => {
+    try {
+        return JSON.parse(localStorage.getItem(RECENT) ?? '[]')
+    } catch {
+        return []
+    }
+}
+const writeRecent = (xs: string[]) => {
+    try {
+        localStorage.setItem(RECENT, JSON.stringify(xs))
+    } catch {
+        /* private mode */
+    }
+}
 
 const year = (i: Item) => releaseDate(i).slice(0, 4)
 
@@ -36,19 +48,28 @@ function TopResult({ item, onOpen }: { item: Item; onOpen: () => void }) {
                 alt=''
                 className='absolute inset-0 size-full object-cover object-[center_25%] transition-transform duration-700 ease-out group-hover:scale-103'
             />
-            <div className={'absolute inset-0 rounded-[inherit] ring-1 ring-inset ring-border ' +
-                'bg-linear-to-r from-[oklch(0.09_0_0/0.92)] via-[oklch(0.09_0_0/0.55)] to-transparent'} />
+            <div
+                className={
+                    'absolute inset-0 rounded-[inherit] ring-1 ring-inset ring-border ' + 'bg-linear-to-r from-[oklch(0.09_0_0/0.92)] via-[oklch(0.09_0_0/0.55)] to-transparent'
+                }
+            />
             <div className='relative max-w-[520px]'>
                 <p className='label text-subtle-foreground'>Top result</p>
                 <h2 className='mt-1.5 display text-[28px] sm:text-[40px] leading-none tracking-[-0.03em]'>{item.title ?? item.name}</h2>
                 <p className='mt-2.5 flex flex-wrap items-center gap-x-2.5 text-sm text-subtle-foreground'>
                     <span>{type === 'show' ? 'TV series' : 'Movie'}</span>
-                    {date && <><span className='text-white/30'>·</span><span>{fmtDate(date, { year: 'numeric' })}</span></>}
+                    {date && (
+                        <>
+                            <span className='text-white/30'>·</span>
+                            <span>{fmtDate(date, { year: 'numeric' })}</span>
+                        </>
+                    )}
                     {item.vote_average > 0 && (
                         <>
                             <span className='text-white/30'>·</span>
                             <span className='inline-flex items-center gap-1 font-semibold text-foreground'>
-                                <Star className='size-[13px] fill-star stroke-none' />{item.vote_average.toFixed(1)}
+                                <Star className='size-[13px] fill-star stroke-none' />
+                                {item.vote_average.toFixed(1)}
                             </span>
                         </>
                     )}
@@ -80,7 +101,10 @@ function SearchView() {
 
     useEffect(() => {
         window.history.replaceState(null, '', term ? `/search?q=${encodeURIComponent(term)}` : '/search')
-        if (term.length < 2) { setResults(null); return }
+        if (term.length < 2) {
+            setResults(null)
+            return
+        }
         let live = true
         const t = setTimeout(async () => {
             setBusy(true)
@@ -91,7 +115,10 @@ function SearchView() {
             setKind('all')
             setBusy(false)
         }, 250)
-        return () => { live = false; clearTimeout(t) }
+        return () => {
+            live = false
+            clearTimeout(t)
+        }
     }, [term])
 
     async function more() {
@@ -123,7 +150,12 @@ function SearchView() {
                     ref={input}
                     value={q}
                     onChange={(e) => setQ(e.target.value)}
-                    onKeyDown={(e) => { if (e.key === 'Enter') { remember(); input.current?.blur() } }}
+                    onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                            remember()
+                            input.current?.blur()
+                        }
+                    }}
                     autoFocus
                     type='search'
                     enterKeyHint='search'
@@ -134,18 +166,23 @@ function SearchView() {
                         'placeholder:text-muted-foreground focus:ring-2 focus:ring-brand [&::-webkit-search-cancel-button]:hidden'
                     }
                 />
-                {busy
-                    ? <Loader2 className='absolute right-4.5 top-1/2 -translate-y-1/2 size-5 text-muted-foreground animate-spin' />
-                    : q && (
+                {busy ? (
+                    <Loader2 className='absolute right-4.5 top-1/2 -translate-y-1/2 size-5 text-muted-foreground animate-spin' />
+                ) : (
+                    q && (
                         <button
                             type='button'
                             aria-label='Clear search'
-                            onClick={() => { setQ(''); input.current?.focus() }}
+                            onClick={() => {
+                                setQ('')
+                                input.current?.focus()
+                            }}
                             className='absolute right-2.5 top-1/2 -translate-y-1/2 grid place-items-center size-9 rounded-full hover:bg-white/8 cursor-pointer'
                         >
                             <X className='size-[18px]' />
                         </button>
-                    )}
+                    )
+                )}
             </div>
 
             {results === null ? (
@@ -156,7 +193,10 @@ function SearchView() {
                                 action={
                                     <button
                                         type='button'
-                                        onClick={() => { setRecent([]); writeRecent([]) }}
+                                        onClick={() => {
+                                            setRecent([])
+                                            writeRecent([])
+                                        }}
                                         className='text-sm text-subtle-foreground hover:text-foreground cursor-pointer'
                                     >
                                         Clear
@@ -167,7 +207,9 @@ function SearchView() {
                             </SectionHeading>
                             <div className='flex flex-wrap gap-2'>
                                 {recent.map((r) => (
-                                    <button key={r} type='button' onClick={() => setQ(r)} className={buttonClasses('glass', 'sm')}>{r}</button>
+                                    <button key={r} type='button' onClick={() => setQ(r)} className={buttonClasses('glass', 'sm')}>
+                                        {r}
+                                    </button>
                                 ))}
                             </div>
                         </section>
@@ -184,7 +226,12 @@ function SearchView() {
                     <Empty>No matches for “{term}”. Check the spelling, or try the original title.</Empty>
                 </div>
             ) : (
-                <div className='flex flex-col gap-6 sm:gap-8 mt-6' onClickCapture={(e) => { if ((e.target as HTMLElement).closest('a')) remember() }}>
+                <div
+                    className='flex flex-col gap-6 sm:gap-8 mt-6'
+                    onClickCapture={(e) => {
+                        if ((e.target as HTMLElement).closest('a')) remember()
+                    }}
+                >
                     <div className='flex flex-wrap items-center gap-x-4 gap-y-2'>
                         <Segmented
                             value={kind}
@@ -195,7 +242,10 @@ function SearchView() {
                                 { value: 'tv', label: `Shows ${count('tv')}` },
                             ]}
                         />
-                        <span className='text-sm text-muted-foreground'>{plural(shown.length, 'result')}{pages.page < pages.total ? ' so far' : ''}</span>
+                        <span className='text-sm text-muted-foreground'>
+                            {plural(shown.length, 'result')}
+                            {pages.page < pages.total ? ' so far' : ''}
+                        </span>
                     </div>
                     {top && <TopResult item={top} onOpen={remember} />}
                     {grid.length > 0 && <PosterGrid items={grid} sub={(i) => year(i as Item)} />}
@@ -212,13 +262,15 @@ function SearchView() {
     return (
         <>
             <PageHead title='Search' />
-            {state
-                ? <MediaStateProvider state={state.ms}>{body}</MediaStateProvider>
-                : body}
+            {state ? <MediaStateProvider state={state.ms}>{body}</MediaStateProvider> : body}
         </>
     )
 }
 
 export default function SearchPage() {
-    return <div className='w-full px-gx pt-[calc(var(--spacing-hh)+1.25rem)] pb-8'><SearchView /></div>
+    return (
+        <div className='w-full px-gx pt-[calc(var(--spacing-hh)+1.25rem)] pb-8'>
+            <SearchView />
+        </div>
+    )
 }

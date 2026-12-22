@@ -65,7 +65,8 @@ async function thisWeek(kind: 'movie' | 'tv'): Promise<ApiResult<TrendingProps>>
     const weekAgo = new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000)
     const dateField = kind === 'movie' ? 'primary_release_date' : 'first_air_date'
     const query = qs({
-        language, region,
+        language,
+        region,
         [`${dateField}.gte`]: fmt(weekAgo),
         [`${dateField}.lte`]: fmt(today),
         sort_by: 'popularity.desc',
@@ -131,9 +132,7 @@ export async function discover(kind: 'movie' | 'tv', genreId: number, page = 1, 
 
 export async function getWatchProviders(type: 'movie' | 'tv'): Promise<ApiResult<WatchProvider[]>> {
     const { language, region } = await getAppSettings()
-    const result = await getWrapper<{ results: WatchProvider[] }>(
-        `3/watch/providers/${type}?${qs({ language, watch_region: region })}`
-    )
+    const result = await getWrapper<{ results: WatchProvider[] }>(`3/watch/providers/${type}?${qs({ language, watch_region: region })}`)
     return { data: result.data?.results ?? null, error: result.error }
 }
 
@@ -154,7 +153,7 @@ export async function mediaList(kind: 'movie' | 'tv', endpoint: string, withTime
 
 function taggedList(result: ApiResult<TrendingProps>, media_type: 'movie' | 'tv'): ApiResult<TrendingProps> {
     if (!result.data) return result
-    return { ...result, data: { ...result.data, results: result.data.results.map(i => ({ ...i, media_type })) } }
+    return { ...result, data: { ...result.data, results: result.data.results.map((i) => ({ ...i, media_type })) } }
 }
 
 function videoLanguages(language: string | undefined) {
@@ -186,8 +185,12 @@ export async function getSurprisePool(kind: 'movie' | 'tv', page: number): Promi
     const { language, region, streaming_providers } = await getAppSettings()
     const services = streaming_providers ?? []
     const params = qs({
-        language, region, page: String(page), sort_by: 'popularity.desc',
-        'vote_average.gte': '6.8', 'vote_count.gte': '300',
+        language,
+        region,
+        page: String(page),
+        sort_by: 'popularity.desc',
+        'vote_average.gte': '6.8',
+        'vote_count.gte': '300',
         [kind === 'movie' ? 'primary_release_date.lte' : 'first_air_date.lte']: new Date().toISOString().slice(0, 10),
         watch_region: services.length ? region : null,
         with_watch_providers: services.join('|') || null,

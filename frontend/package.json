@@ -9,8 +9,9 @@
     "deploy": "bun run build && wrangler deploy",
     "typecheck": "tsc --noEmit && tsc --noEmit -p worker",
     "test": "bun test worker",
-    "lint": "eslint ./src ./worker",
-    "lint:fix": "eslint --fix ./src ./worker"
+    "lint": "bun lint src worker",
+    "lint:fix": "bun lint src worker --fix",
+    "fmt": "bun fmt src worker"
   },
   "dependencies": {
     "@simplewebauthn/browser": "^14.2.0",
@@ -23,16 +24,12 @@
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261211.1",
-    "@eslint/js": "^10.0.1",
-    "@stylistic/eslint-plugin": "^6.1.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/bun": "^1.4.5",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "eslint": "^10.17.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.75.0",
     "wrangler": "^4.173.1"
   }
 }

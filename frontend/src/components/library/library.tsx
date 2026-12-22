@@ -32,7 +32,11 @@ export function Empty({ children, cta }: { children: React.ReactNode; cta?: { hr
     return (
         <div className='my-2 px-6 py-10 rounded-2xl bg-surface-1 text-subtle-foreground text-center'>
             <p className='mx-auto max-w-[46ch]'>{children}</p>
-            {cta && <Link href={cta.href} className={buttonClasses('glass', 'sm', 'mt-4')}>{cta.label}</Link>}
+            {cta && (
+                <Link href={cta.href} className={buttonClasses('glass', 'sm', 'mt-4')}>
+                    {cta.label}
+                </Link>
+            )}
         </div>
     )
 }
@@ -41,15 +45,13 @@ const GRID = 'grid grid-cols-3 gap-x-2.5 gap-y-5 sm:grid-cols-[repeat(auto-fill,
 
 export const SkeletonTiles = ({ count = 12 }: { count?: number }) => (
     <div className={GRID}>
-        {Array.from({ length: count }, (_, i) => <div key={i} className='aspect-2/3 rounded-lg bg-muted animate-pulse' />)}
+        {Array.from({ length: count }, (_, i) => (
+            <div key={i} className='aspect-2/3 rounded-lg bg-muted animate-pulse' />
+        ))}
     </div>
 )
 
-export function PosterGrid({ items, sub, onRemove }: {
-    items: MediaItemProps[]
-    sub?: (item: MediaItemProps) => React.ReactNode
-    onRemove?: (item: MediaItemProps) => void
-}) {
+export function PosterGrid({ items, sub, onRemove }: { items: MediaItemProps[]; sub?: (item: MediaItemProps) => React.ReactNode; onRemove?: (item: MediaItemProps) => void }) {
     return (
         <div className={GRID}>
             {items.map((item) => (
@@ -74,7 +76,6 @@ export function PosterGrid({ items, sub, onRemove }: {
     )
 }
 
-
 export function ListsGrid({ initial }: { initial: ListPreview[] }) {
     const [lists, setLists] = useState(initial)
     const [naming, setNaming] = useState(false)
@@ -82,7 +83,10 @@ export function ListsGrid({ initial }: { initial: ListPreview[] }) {
 
     async function create(form: FormData) {
         const { data, error } = await createList(String(form.get('name') ?? ''))
-        if (!data) { setError(error ?? 'Could not create the list'); return }
+        if (!data) {
+            setError(error ?? 'Could not create the list')
+            return
+        }
         setLists((l) => [{ id: data.id, name: data.name, count: 0, images: [] }, ...l])
         setNaming(false)
         setError('')
@@ -102,7 +106,9 @@ export function ListsGrid({ initial }: { initial: ListPreview[] }) {
                                 maxLength={80}
                                 placeholder='List name'
                                 aria-label='List name'
-                                onKeyDown={(e) => { if (e.key === 'Escape') setNaming(false) }}
+                                onKeyDown={(e) => {
+                                    if (e.key === 'Escape') setNaming(false)
+                                }}
                                 className='w-full h-10.5 px-3.5 rounded-[10px] bg-surface-2 text-[15px] outline-none focus-visible:ring-2 focus-visible:ring-brand'
                             />
                             <button className={buttonClasses('default', 'sm')}>Create</button>
@@ -128,9 +134,13 @@ export function ListsGrid({ initial }: { initial: ListPreview[] }) {
             {lists.map((l) => (
                 <Link key={l.id} href={`/library/list?id=${l.id}`} className='group min-w-0'>
                     <span className={`${tile} grid grid-cols-2 grid-rows-2 gap-[3px] bg-surface-1 transition-transform duration-300 ease-out group-hover:-translate-y-[3px]`}>
-                        {[0, 1, 2, 3].map((i) => l.images[i]
-                            ? <img key={i} src={l.images[i]} alt='' loading='lazy' className='size-full min-h-0 object-cover' />
-                            : <span key={i} className='bg-surface-2' />)}
+                        {[0, 1, 2, 3].map((i) =>
+                            l.images[i] ? (
+                                <img key={i} src={l.images[i]} alt='' loading='lazy' className='size-full min-h-0 object-cover' />
+                            ) : (
+                                <span key={i} className='bg-surface-2' />
+                            ),
+                        )}
                     </span>
                     <b className='block mt-2.5 font-semibold truncate'>{l.name}</b>
                     <small className='text-[13px] text-muted-foreground'>{plural(l.count, 'title')}</small>

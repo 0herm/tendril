@@ -46,10 +46,16 @@ export function WatchedProvider({ show, children }: { show: ShowDetailsProps; ch
     async function commit(next: Ticks) {
         const prev = watched
         const firstTick = !prev
-        setWatched({ ...(prev ?? { id: 0, tmdb_id: show.id, type: 'show', added_at: '', name: show.name, watched_seasons: [] }),
-            episodes: Object.fromEntries([...next].map(([s, eps]) => [String(s), [...eps]])) })
+        setWatched({
+            ...(prev ?? { id: 0, tmdb_id: show.id, type: 'show', added_at: '', name: show.name, watched_seasons: [] }),
+            episodes: Object.fromEntries([...next].map(([s, eps]) => [String(s), [...eps]])),
+        })
         const { data, error } = await saveTicks(show, next)
-        if (error) { console.error(error); setWatched(prev); return }
+        if (error) {
+            console.error(error)
+            setWatched(prev)
+            return
+        }
         setWatched(data)
         ms?.setWatched(show.id, !!data)
         if (firstTick && data && ms?.listId && ms.isListed(show.id) && !(await removeMedia(show.id, ms.listId)).error) ms.setListed(show.id, false)

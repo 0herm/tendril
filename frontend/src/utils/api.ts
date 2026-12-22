@@ -7,5 +7,4 @@ export async function request(path: string, init?: RequestInit): Promise<Respons
     return res
 }
 
-export const postJson = (path: string, body: unknown = []) =>
-    request(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+export const postJson = (path: string, body: unknown = []) => request(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })

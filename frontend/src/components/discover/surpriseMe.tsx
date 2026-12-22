@@ -16,7 +16,8 @@ export async function discoverPool(kind: 'movies' | 'shows'): Promise<SurprisePi
     const type = kind === 'movies' ? 'movie' : 'tv'
     const [watched, ...pages] = await Promise.all([getAllWatched(), getSurprisePool(type, 1), getSurprisePool(type, 1 + Math.floor(Math.random() * 4))])
     const seen = new Set((watched.data ?? []).map((w) => w.tmdb_id))
-    return pages.flatMap((p) => p.data?.results ?? [])
+    return pages
+        .flatMap((p) => p.data?.results ?? [])
         .filter((t) => t.poster_path && !seen.has(t.id))
         .map((t) => ({ href: `/${type === 'movie' ? 'movie' : 'show'}?id=${t.id}`, poster: t.poster_path }))
 }
@@ -40,15 +41,16 @@ export default function SurpriseMe({ load, className = buttonClasses('glass', 's
         let i = 0
         const iv = setInterval(() => {
             setPoster((i < 9 ? random(pool) : pick).poster)
-            if (++i > 9) { clearInterval(iv); setTimeout(() => router.push(pick.href), 380) }
+            if (++i > 9) {
+                clearInterval(iv)
+                setTimeout(() => router.push(pick.href), 380)
+            }
         }, 85)
     }
 
     return (
         <button type='button' onClick={go} disabled={label !== 'Surprise me'} className={`${className} disabled:opacity-100!`}>
-            {poster
-                ? <img src={tmdbImg(poster, 'w92')} alt='' className='w-4 h-6 rounded-[3px] object-cover' />
-                : <Shuffle className='size-4' />}
+            {poster ? <img src={tmdbImg(poster, 'w92')} alt='' className='w-4 h-6 rounded-[3px] object-cover' /> : <Shuffle className='size-4' />}
             {label}
         </button>
     )

@@ -3,8 +3,10 @@ import { postJson } from './api'
 
 type Args<K extends keyof Rpc> = Parameters<Rpc[K]> extends [unknown, ...infer A] ? A : never
 
-const call = <K extends keyof Rpc>(name: K) =>
-    async (...args: Args<K>): Promise<Awaited<ReturnType<Rpc[K]>>> => (await postJson(`/api/rpc/${name}`, args)).json()
+const call =
+    <K extends keyof Rpc>(name: K) =>
+    async (...args: Args<K>): Promise<Awaited<ReturnType<Rpc[K]>>> =>
+        (await postJson(`/api/rpc/${name}`, args)).json()
 
 export const getUserSettings = call('getUserSettings')
 export const getVapidPublicKey = call('getVapidPublicKey')

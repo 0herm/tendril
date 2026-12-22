@@ -10,13 +10,20 @@ const SLOT_MINUTES = 5
 type Payload = { title: string; body: string; url: string }
 
 const KIND_OF: Record<string, NotifyKind> = {
-    upcoming_episode: 'episodes', new_season: 'episodes', new_episodes: 'episodes', show_ended: 'episodes',
-    movie_released: 'movies', upcoming_movie: 'movies', collection_movie: 'collections',
+    upcoming_episode: 'episodes',
+    new_season: 'episodes',
+    new_episodes: 'episodes',
+    show_ended: 'episodes',
+    movie_released: 'movies',
+    upcoming_movie: 'movies',
+    collection_movie: 'collections',
 }
 type TmdbMovie = { title: string; status: string; release_date: string; belongs_to_collection: { id: number; name: string } | null }
 type TmdbCollection = { name: string; parts: { id: number; title: string; release_date: string | null }[] }
 type TmdbShow = {
-    name: string; status: string; number_of_seasons: number
+    name: string
+    status: string
+    number_of_seasons: number
     next_episode_to_air: { air_date: string; season_number: number } | null
     last_episode_to_air: { season_number: number; episode_number: number } | null
     seasons: { season_number: number; air_date: string | null; episode_count: number }[]
@@ -30,7 +37,7 @@ export async function runChecks(db: Db, env: NotifyEnv, now = Date.now()): Promi
     const slot = Math.floor(now / (SLOT_MINUTES * 60_000)) % SLOTS
     const [users, logRows, mediaRows, watchedRows, offRows, followRows] = await Promise.all([
         db.query<{ id: number; language: string; subscription: string | null }>('SELECT id, language, subscription FROM Users ORDER BY id LIMIT 1'),
-        db.query<{ key: string }>('SELECT type || \':\' || tmdb_id || \':\' || COALESCE(meta, \'\') AS key FROM NotificationLog WHERE tmdb_id IS NOT NULL'),
+        db.query<{ key: string }>("SELECT type || ':' || tmdb_id || ':' || COALESCE(meta, '') AS key FROM NotificationLog WHERE tmdb_id IS NOT NULL"),
         db.query<MediaRow>('SELECT tmdb_id, type, added_at FROM Media'),
         db.query<WatchedRow>('SELECT tmdb_id, type, name, total_seasons, show_status, watched_seasons, episode_counts, added_at FROM Watched'),
         db.query<{ kind: NotifyKind }>('SELECT kind FROM NotifyOff'),
@@ -45,7 +52,11 @@ export async function runChecks(db: Db, env: NotifyEnv, now = Date.now()): Promi
     const media = mediaRows.data!
     const watched = watchedRows.data!
     let subscription: PushSubscriptionJSON | null = null
-    try { subscription = user?.subscription ? JSON.parse(user.subscription) : null } catch { subscription = null }
+    try {
+        subscription = user?.subscription ? JSON.parse(user.subscription) : null
+    } catch {
+        subscription = null
+    }
     const vapid: VapidKeys = {
         publicKey: env.VAPID_PUBLIC_KEY,
         privateKey: env.VAPID_PRIVATE_KEY,
@@ -58,7 +69,7 @@ export async function runChecks(db: Db, env: NotifyEnv, now = Date.now()): Promi
         const res = await fetch(`https://api.themoviedb.org/3/${path}?language=${user?.language ?? 'en-GB'}`, {
             headers: { Authorization: `Bearer ${env.TMDB_ACCESS_TOKEN}` },
         })
-        return res.ok ? res.json() as Promise<T> : null
+        return res.ok ? (res.json() as Promise<T>) : null
     }
 
     let sent = 0
@@ -78,10 +89,14 @@ export async function runChecks(db: Db, env: NotifyEnv, now = Date.now()): Promi
                 }
             }
         }
-        await db.query(
-            'INSERT INTO NotificationLog (type, tmdb_id, meta, notif_title, notif_body, notif_url) VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT DO NOTHING',
-            [type, tmdbId, meta ?? null, payload.title, payload.body, payload.url]
-        )
+        await db.query('INSERT INTO NotificationLog (type, tmdb_id, meta, notif_title, notif_body, notif_url) VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT DO NOTHING', [
+            type,
+            tmdbId,
+            meta ?? null,
+            payload.title,
+            payload.body,
+            payload.url,
+        ])
         sentKeys.add(`${type}:${tmdbId}:${meta ?? ''}`)
         sent++
     }
@@ -158,7 +173,8 @@ export async function runChecks(db: Db, env: NotifyEnv, now = Date.now()): Promi
         const seasons = w.watched_seasons ?? []
         const counts = w.episode_counts ?? []
         for (let i = 0; i < seasons.length; i++) {
-            const seasonNum = seasons[i], stored = counts[i]
+            const seasonNum = seasons[i],
+                stored = counts[i]
             const seasonMeta = show.seasons.find((s) => s.season_number === seasonNum)
             if (!stored || !seasonMeta) continue
             const lastEp = show.last_episode_to_air
@@ -166,9 +182,16 @@ export async function runChecks(db: Db, env: NotifyEnv, now = Date.now()): Promi
             const meta = `${seasonNum}:${aired}`
             if (aired <= stored || wasSent('new_episodes', id, meta)) continue
             const n = aired - stored
-            await notify('new_episodes', id, {
-                title: show.name ?? w.name, body: `${n === 1 ? 'A new episode' : `${n} new episodes`} in season ${seasonNum}`, url,
-            }, meta)
+            await notify(
+                'new_episodes',
+                id,
+                {
+                    title: show.name ?? w.name,
+                    body: `${n === 1 ? 'A new episode' : `${n} new episodes`} in season ${seasonNum}`,
+                    url,
+                },
+                meta,
+            )
         }
 
         if ((show.status === 'Ended' || show.status === 'Canceled') && show.status !== w.show_status && !wasSent('show_ended', id)) {
@@ -191,10 +214,9 @@ export async function runChecks(db: Db, env: NotifyEnv, now = Date.now()): Promi
         } else if (stale.length > 1) {
             const payload = { title: 'Your watchlist', body: `${stale.length} titles have waited over a month`, url: '/library/watchlist' }
             await notify('watchlist_reminder', stale[0].tmdb_id, payload)
-            await db.query(
-                'INSERT INTO NotificationLog (type, tmdb_id) SELECT \'watchlist_reminder\', value FROM json_each($1) WHERE true ON CONFLICT DO NOTHING',
-                [JSON.stringify(stale.slice(1).map((m) => m.tmdb_id))]
-            )
+            await db.query("INSERT INTO NotificationLog (type, tmdb_id) SELECT 'watchlist_reminder', value FROM json_each($1) WHERE true ON CONFLICT DO NOTHING", [
+                JSON.stringify(stale.slice(1).map((m) => m.tmdb_id)),
+            ])
         }
 
         const { data: recent } = await db.query(`SELECT 1 FROM NotificationLog WHERE type = 'inactivity' AND tmdb_id IS NULL AND sent_at > ${ago('14 days')}`)

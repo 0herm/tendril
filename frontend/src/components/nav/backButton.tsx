@@ -9,7 +9,8 @@ import { parentOf } from '@/utils/routes'
 
 const cls = (className = '') =>
     'grid place-items-center size-9 sm:size-[38px] rounded-full shrink-0 bg-white/8 hover:bg-white/15 text-foreground ' +
-    '[[data-transparent]_&]:bg-black/40 [[data-transparent]_&]:backdrop-blur-md ' + className
+    '[[data-transparent]_&]:bg-black/40 [[data-transparent]_&]:backdrop-blur-md ' +
+    className
 
 function canGoBack() {
     const nav = (window as { navigation?: { canGoBack?: boolean } }).navigation
@@ -45,12 +46,7 @@ export default function BackButton({ className }: { className?: string }) {
     }
 
     return (
-        <button
-            type='button'
-            onClick={() => canGoBack() ? router.back() : router.push(parentOf(pathname))}
-            aria-label='Back'
-            className={cls(className) + ' cursor-pointer'}
-        >
+        <button type='button' onClick={() => (canGoBack() ? router.back() : router.push(parentOf(pathname)))} aria-label='Back' className={cls(className) + ' cursor-pointer'}>
             <ArrowLeft className='size-[18px]' />
         </button>
     )

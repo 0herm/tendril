@@ -5,12 +5,15 @@ import type { Sort } from '@/utils/tmdbApi'
 import { displayTitle, releaseDate } from '@/utils/format'
 
 const SORTS: { value: Sort; label: string }[] = [
-    { value: 'pop', label: 'Popular' }, { value: 'rating', label: 'Top rated' }, { value: 'new', label: 'Newest' }, { value: 'az', label: 'A to Z' },
+    { value: 'pop', label: 'Popular' },
+    { value: 'rating', label: 'Top rated' },
+    { value: 'new', label: 'Newest' },
+    { value: 'az', label: 'A to Z' },
 ]
 
-export const SortControl = ({ value, onChange }: { value: Sort; onChange: (v: Sort) => void }) =>
+export const SortControl = ({ value, onChange }: { value: Sort; onChange: (v: Sort) => void }) => (
     <Segmented value={value} onChange={onChange} options={SORTS} className='max-w-full' />
-
+)
 
 export function sortItems(items: MediaItemProps[], sort: Sort) {
     const by: Record<Sort, ((a: MediaItemProps, b: MediaItemProps) => number) | null> = {

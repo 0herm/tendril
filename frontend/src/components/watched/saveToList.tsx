@@ -17,10 +17,21 @@ export default function SaveToList({ tmdbId, mediaType }: { tmdbId: number; medi
 
     async function toggle(list: UserList, on: boolean) {
         const { error } = on ? await addMedia(tmdbId, mediaType, list.id) : await removeMedia(tmdbId, list.id)
-        if (error) { console.error(error); return }
-        setLists((ls) => ls?.map((l) => l.id !== list.id ? l : {
-            ...l, items: on ? [...l.items, { tmdb_id: tmdbId, type: mediaType }] : l.items.filter((i) => i.tmdb_id !== tmdbId),
-        }) ?? null)
+        if (error) {
+            console.error(error)
+            return
+        }
+        setLists(
+            (ls) =>
+                ls?.map((l) =>
+                    l.id !== list.id
+                        ? l
+                        : {
+                              ...l,
+                              items: on ? [...l.items, { tmdb_id: tmdbId, type: mediaType }] : l.items.filter((i) => i.tmdb_id !== tmdbId),
+                          },
+                ) ?? null,
+        )
     }
 
     return (

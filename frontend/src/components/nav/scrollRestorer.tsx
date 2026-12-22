@@ -26,19 +26,30 @@ export default function ScrollRestorer() {
         const fade = (img: HTMLImageElement) => {
             if (img.complete) return
             img.style.opacity = '0'
-            img.addEventListener('error', () => { img.style.opacity = '' }, { once: true })
-            img.addEventListener('load', () => {
-                img.style.opacity = ''
-                const to = Number(getComputedStyle(img).opacity)
-                if (to) img.animate({ opacity: [0, to] }, { duration: 450, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' })
-            }, { once: true })
+            img.addEventListener(
+                'error',
+                () => {
+                    img.style.opacity = ''
+                },
+                { once: true },
+            )
+            img.addEventListener(
+                'load',
+                () => {
+                    img.style.opacity = ''
+                    const to = Number(getComputedStyle(img).opacity)
+                    if (to) img.animate({ opacity: [0, to] }, { duration: 450, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' })
+                },
+                { once: true },
+            )
         }
         main.querySelectorAll('img').forEach(fade)
         const mo = new MutationObserver((records) => {
-            for (const r of records) for (const n of r.addedNodes) {
-                if (n instanceof HTMLImageElement) fade(n)
-                else if (n instanceof HTMLElement) n.querySelectorAll('img').forEach(fade)
-            }
+            for (const r of records)
+                for (const n of r.addedNodes) {
+                    if (n instanceof HTMLImageElement) fade(n)
+                    else if (n instanceof HTMLElement) n.querySelectorAll('img').forEach(fade)
+                }
         })
         mo.observe(main, { childList: true, subtree: true })
         return () => mo.disconnect()
@@ -47,12 +58,17 @@ export default function ScrollRestorer() {
     const traversed = useRef(false)
     const first = useRef(true)
     useEffect(() => {
-        const onPop = () => { traversed.current = true }
+        const onPop = () => {
+            traversed.current = true
+        }
         window.addEventListener('popstate', onPop)
         return () => window.removeEventListener('popstate', onPop)
     }, [])
     useEffect(() => {
-        if (first.current || traversed.current) { first.current = traversed.current = false; return }
+        if (first.current || traversed.current) {
+            first.current = traversed.current = false
+            return
+        }
         const main = document.querySelector('main')!
         const focusH1 = (onlyIfLost: boolean) => {
             const a = document.activeElement
@@ -66,7 +82,10 @@ export default function ScrollRestorer() {
         const mo = new MutationObserver(() => focusH1(true))
         mo.observe(main, { childList: true, subtree: true })
         const t = setTimeout(() => mo.disconnect(), 4000)
-        return () => { mo.disconnect(); clearTimeout(t) }
+        return () => {
+            mo.disconnect()
+            clearTimeout(t)
+        }
     }, [pathname])
 
     useLayoutEffect(() => {

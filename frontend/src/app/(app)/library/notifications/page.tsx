@@ -21,9 +21,9 @@ function TellMeAbout({ initialOff }: { initialOff: Kind[] }) {
     const [off, setOff] = useState(initialOff)
     const [state, setState] = useState<Partial<Record<Kind, Saving>>>({})
     async function toggle(kind: Kind, on: boolean) {
-        setOff((o) => on ? o.filter((k) => k !== kind) : [...o, kind])
+        setOff((o) => (on ? o.filter((k) => k !== kind) : [...o, kind]))
         const { error } = await setNotify(kind, on)
-        if (error) setOff((o) => on ? [...o, kind] : o.filter((k) => k !== kind))
+        if (error) setOff((o) => (on ? [...o, kind] : o.filter((k) => k !== kind)))
         setState((s) => ({ ...s, [kind]: error ? 'error' : 'saved' }))
         setTimeout(() => setState((s) => ({ ...s, [kind]: undefined })), 2000)
     }
@@ -45,13 +45,21 @@ function Following({ initial }: { initial: { id: number; name: string }[] }) {
     }
     return (
         <Group title='Collections you follow'>
-            {follows.length ? follows.map((f) => (
-                <div key={f.id} className={ROW}>
-                    <Link href={`/collection?id=${f.id}`} className='flex-1 min-w-0 text-[15px] truncate hover:underline'>{f.name}</Link>
-                    <button type='button' onClick={() => unfollow(f)} className={buttonClasses('glass', 'sm')}>Unfollow</button>
+            {follows.length ? (
+                follows.map((f) => (
+                    <div key={f.id} className={ROW}>
+                        <Link href={`/collection?id=${f.id}`} className='flex-1 min-w-0 text-[15px] truncate hover:underline'>
+                            {f.name}
+                        </Link>
+                        <button type='button' onClick={() => unfollow(f)} className={buttonClasses('glass', 'sm')}>
+                            Unfollow
+                        </button>
+                    </div>
+                ))
+            ) : (
+                <div className={ROW}>
+                    <RowText label='None yet' hint='Follow one from any movie that belongs to a collection.' />
                 </div>
-            )) : (
-                <div className={ROW}><RowText label='None yet' hint='Follow one from any movie that belongs to a collection.' /></div>
             )}
         </Group>
     )
@@ -78,9 +86,7 @@ async function renderPage() {
                 <Following initial={follows ?? []} />
                 <section className='flex flex-col gap-1'>
                     <h2 className='display text-lg leading-[1.2] mb-1.5'>Recent</h2>
-                    {feed.length === 0
-                        ? <p className='text-sm text-muted-foreground'>Nothing sent yet.</p>
-                        : feed.map((e: FeedEntry) => <FeedItem key={e.id} e={e} />)}
+                    {feed.length === 0 ? <p className='text-sm text-muted-foreground'>Nothing sent yet.</p> : feed.map((e: FeedEntry) => <FeedItem key={e.id} e={e} />)}
                 </section>
             </div>
         </div>

@@ -4,15 +4,15 @@ type ButtonVariant = 'default' | 'glass'
 type ButtonSize = 'default' | 'sm' | 'pill' | 'round'
 
 const variantClasses: Record<ButtonVariant, string> = {
-    default:     'bg-foreground text-primary-foreground hover:bg-foreground/90 active:bg-foreground/80',
-    glass:       'bg-white/10 text-foreground backdrop-blur-lg shadow-[inset_0_0_0_1px_oklch(1_0_0/0.08)] hover:bg-white/18 active:bg-white/22',
+    default: 'bg-foreground text-primary-foreground hover:bg-foreground/90 active:bg-foreground/80',
+    glass: 'bg-white/10 text-foreground backdrop-blur-lg shadow-[inset_0_0_0_1px_oklch(1_0_0/0.08)] hover:bg-white/18 active:bg-white/22',
 }
 
 const sizeClasses: Record<ButtonSize, string> = {
     default: 'h-11 px-5 text-[15px]',
-    sm:      'h-9 px-3.5 text-sm gap-1.5',
-    pill:    'h-11 px-4 sm:px-5 text-[15px]',
-    round:   'relative size-[46px] shrink-0',
+    sm: 'h-9 px-3.5 text-sm gap-1.5',
+    pill: 'h-11 px-4 sm:px-5 text-[15px]',
+    round: 'relative size-[46px] shrink-0',
 }
 
 export const buttonClasses = (variant: ButtonVariant = 'default', size: ButtonSize = 'default', className = '') =>

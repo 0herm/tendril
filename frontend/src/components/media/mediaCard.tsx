@@ -72,7 +72,10 @@ export default function MediaCard({ item, type, sub }: MediaCardProps) {
         if (!listId) return
         const next = !inList
         const { data, error } = next ? await addMedia(item.id, mediaType, listId) : await removeMedia(item.id, listId)
-        if (error) { console.error(error); return }
+        if (error) {
+            console.error(error)
+            return
+        }
         if (data) ms?.setListed(item.id, next)
     }
 
@@ -91,8 +94,12 @@ export default function MediaCard({ item, type, sub }: MediaCardProps) {
                     {item.poster_path ? (
                         <Image src={`${config.url.POSTER_URL}${item.poster_path}`} alt='' fill className='object-cover' />
                     ) : (
-                        <div className={'absolute inset-0 grid place-items-center p-3 text-center display font-[650] text-[15px] leading-tight ' +
-                            'text-muted-foreground bg-linear-160 from-surface-3 to-surface-1'}>
+                        <div
+                            className={
+                                'absolute inset-0 grid place-items-center p-3 text-center display font-[650] text-[15px] leading-tight ' +
+                                'text-muted-foreground bg-linear-160 from-surface-3 to-surface-1'
+                            }
+                        >
                             {title}
                         </div>
                     )}

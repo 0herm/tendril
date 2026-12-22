@@ -19,16 +19,16 @@ async function renderForYouPage() {
     return (
         <MediaStateProvider state={ms}>
             <PageHead title='For you'>
-                <Link href='/library/rate' className={buttonClasses('glass', 'sm')}>Rate more to sharpen this</Link>
+                <Link href='/library/rate' className={buttonClasses('glass', 'sm')}>
+                    Rate more to sharpen this
+                </Link>
                 <p className='w-full -mt-1 text-subtle-foreground'>
                     Built from {plural(rated, 'rating')} and {plural(watched.length, 'title')} you’ve watched.
                 </p>
             </PageHead>
 
             {data.seedCount === 0 ? (
-                <Empty cta={{ href: '/library/rate', label: 'Start rating' }}>
-                    Mark a few titles watched and rate the ones you loved. Rows built around them show up here.
-                </Empty>
+                <Empty cta={{ href: '/library/rate', label: 'Start rating' }}>Mark a few titles watched and rate the ones you loved. Rows built around them show up here.</Empty>
             ) : (
                 <div className='flex flex-col gap-sec'>
                     <MediaSection title='Top picks for you' items={data.topPicks} filterable />
@@ -36,12 +36,19 @@ async function renderForYouPage() {
                         <MediaSection
                             key={seed.id}
                             items={items}
-                            title={<><span className='text-muted-foreground font-[550]'>Because you loved </span><Link href={`/${seed.type}?id=${seed.id}`}>{seed.title}</Link></>}
+                            title={
+                                <>
+                                    <span className='text-muted-foreground font-[550]'>Because you loved </span>
+                                    <Link href={`/${seed.type}?id=${seed.id}`}>{seed.title}</Link>
+                                </>
+                            }
                         />
                     ))}
                     {data.hiddenGems.length >= 4 && <MediaSection title='Hidden gems' items={data.hiddenGems} filterable />}
                     {data.freshPicks.length >= 4 && <MediaSection title='Fresh releases' items={data.freshPicks} filterable />}
-                    {data.genreRows.map((row) => <MediaSection key={row.genreId} title={row.title} items={row.items} filterable />)}
+                    {data.genreRows.map((row) => (
+                        <MediaSection key={row.genreId} title={row.title} items={row.items} filterable />
+                    ))}
                     {data.seedRows.length === 0 && (
                         <Empty cta={{ href: '/library/rate', label: 'Start rating' }}>Rate something four or five stars and rows built around it show up here.</Empty>
                     )}

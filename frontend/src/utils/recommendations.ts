@@ -1,8 +1,4 @@
-import {
-    getSimilarMovies, getSimilarShows,
-    discover,
-    getMovieGenres, getTvGenres,
-} from './tmdbApi'
+import { getSimilarMovies, getSimilarShows, discover, getMovieGenres, getTvGenres } from './tmdbApi'
 import { releaseDate } from './format'
 
 type RecSeed = {
@@ -30,9 +26,7 @@ function selectSeeds(watched: WatchedProps[], limit: number): RecSeed[] {
     if (rated.length >= limit) return rated.slice(0, limit)
 
     const seededIds = new Set(rated.map((s) => s.id))
-    const recent = watched
-        .filter((w) => !seededIds.has(w.tmdb_id))
-        .map((w) => ({ id: w.tmdb_id, type: w.type, title: w.name, rating: w.rating ?? null, weight: 1.5 }))
+    const recent = watched.filter((w) => !seededIds.has(w.tmdb_id)).map((w) => ({ id: w.tmdb_id, type: w.type, title: w.name, rating: w.rating ?? null, weight: 1.5 }))
 
     return [...rated, ...recent].slice(0, limit)
 }
@@ -40,9 +34,7 @@ function selectSeeds(watched: WatchedProps[], limit: number): RecSeed[] {
 async function fetchSeedRecs(seed: RecSeed): Promise<SeedRecs> {
     const { data } = seed.type === 'show' ? await getSimilarShows(seed.id) : await getSimilarMovies(seed.id)
     const media_type = seed.type === 'show' ? 'tv' : 'movie'
-    const items = (data?.results ?? [])
-        .filter((i): i is TrendingItemProps => !!(i as TrendingItemProps).poster_path)
-        .map((i) => ({ ...(i as TrendingItemProps), media_type }))
+    const items = (data?.results ?? []).filter((i): i is TrendingItemProps => !!(i as TrendingItemProps).poster_path).map((i) => ({ ...(i as TrendingItemProps), media_type }))
     return { seed, items }
 }
 
@@ -62,9 +54,7 @@ function aggregate(seedRecs: SeedRecs[], exclude: Set<number>): ScoredItem[] {
             }
         })
     }
-    return [...map.values()]
-        .map((s) => ({ ...s, score: s.score * (1 + (s.sources - 1) * 0.3) }))
-        .sort((a, b) => b.score - a.score)
+    return [...map.values()].map((s) => ({ ...s, score: s.score * (1 + (s.sources - 1) * 0.3) })).sort((a, b) => b.score - a.score)
 }
 
 function topGenres(seedRecs: SeedRecs[], kind: 'movie' | 'tv', count: number): number[] {
@@ -75,7 +65,10 @@ function topGenres(seedRecs: SeedRecs[], kind: 'movie' | 'tv', count: number): n
             for (const g of item.genre_ids ?? []) scores.set(g, (scores.get(g) ?? 0) + 1)
         }
     }
-    return [...scores.entries()].sort((a, b) => b[1] - a[1]).slice(0, count).map(([id]) => id)
+    return [...scores.entries()]
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, count)
+        .map(([id]) => id)
 }
 
 export async function getTopPicks(watched: WatchedProps[], excludeIds: number[], count = 20): Promise<TrendingItemProps[]> {
@@ -83,7 +76,9 @@ export async function getTopPicks(watched: WatchedProps[], excludeIds: number[],
     if (!seeds.length) return []
     const exclude = new Set<number>([...excludeIds, ...seeds.map((s) => s.id)])
     const seedRecs = await Promise.all(seeds.map(fetchSeedRecs))
-    return aggregate(seedRecs, exclude).slice(0, count).map((s) => s.item)
+    return aggregate(seedRecs, exclude)
+        .slice(0, count)
+        .map((s) => s.item)
 }
 
 type GenreRow = { genreId: number; title: string; items: TrendingItemProps[] }
@@ -105,7 +100,6 @@ const recent = (dateStr?: string, withinDays = 120): boolean => {
     const diff = date - Date.now()
     return diff > 0 || diff > -withinDays * 24 * 60 * 60 * 1000
 }
-
 
 export async function getForYouData(watched: WatchedProps[], excludeIds: number[]): Promise<ForYouData> {
     const seeds = selectSeeds(watched, MAX_SEEDS_FULL)
@@ -147,14 +141,18 @@ export async function getForYouData(watched: WatchedProps[], excludeIds: number[
         ...tvGenreIds.map((id) => ({ id, kind: 'tv' as const, name: tvGenreName.get(id) })),
     ].filter((g) => !!g.name)
 
-    const genreRows = (await Promise.all(genreFetches.map(async ({ id, kind, name }) => {
-        const { data } = await discover(kind, id)
-        const items = (data?.results ?? [])
-            .filter((i): i is TrendingItemProps => !!(i as TrendingItemProps).poster_path && !exclude.has(i.id))
-            .map((i) => ({ ...(i as TrendingItemProps), media_type: kind }))
-            .slice(0, 20)
-        return { genreId: id, title: `More ${name?.toLowerCase()}`, items }
-    }))).filter((row) => row.items.length >= 6)
+    const genreRows = (
+        await Promise.all(
+            genreFetches.map(async ({ id, kind, name }) => {
+                const { data } = await discover(kind, id)
+                const items = (data?.results ?? [])
+                    .filter((i): i is TrendingItemProps => !!(i as TrendingItemProps).poster_path && !exclude.has(i.id))
+                    .map((i) => ({ ...(i as TrendingItemProps), media_type: kind }))
+                    .slice(0, 20)
+                return { genreId: id, title: `More ${name?.toLowerCase()}`, items }
+            }),
+        )
+    ).filter((row) => row.items.length >= 6)
 
     return { topPicks, seedRows, genreRows, hiddenGems, freshPicks, seedCount: seeds.length, ratedCount }
 }

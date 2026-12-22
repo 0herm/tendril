@@ -15,12 +15,12 @@ interface SegmentedProps<T extends string> {
 }
 
 function Segmented<T extends string>({ options, value, onChange, className = '' }: SegmentedProps<T>) {
-    const index = Math.max(0, options.findIndex((o) => o.value === value))
+    const index = Math.max(
+        0,
+        options.findIndex((o) => o.value === value),
+    )
     return (
-        <div
-            role='tablist'
-            className={`relative inline-grid auto-cols-fr grid-flow-col p-0.5 rounded-full bg-white/8 ${className}`}
-        >
+        <div role='tablist' className={`relative inline-grid auto-cols-fr grid-flow-col p-0.5 rounded-full bg-white/8 ${className}`}>
             <div
                 aria-hidden
                 className='absolute top-0.5 bottom-0.5 rounded-full bg-white/16 shadow-sm transition-transform duration-500 ease-spring'

@@ -30,7 +30,12 @@ async function renderPage() {
     const seen = rows.filter((r) => r.item.type === 'movie' || (r.item.watched_seasons ?? []).length > 0)
 
     if (!seen.length) {
-        return <><PageHead title='Stats' /><Empty cta={{ href: '/discover', label: 'Browse Discover' }}>Mark something watched and your stats start here.</Empty></>
+        return (
+            <>
+                <PageHead title='Stats' />
+                <Empty cta={{ href: '/discover', label: 'Browse Discover' }}>Mark something watched and your stats start here.</Empty>
+            </>
+        )
     }
 
     const genres = new Map<string, number>()
@@ -49,22 +54,31 @@ async function renderPage() {
     const dist = [5, 4, 3, 2, 1].map((n) => [n, rated.filter((r) => r.item.rating === n).length] as const)
     const dmax = Math.max(...dist.map(([, c]) => c), 1)
     const avg = rated.length ? rated.reduce((a, r) => a + r.item.rating!, 0) / rated.length : 0
-    const favourites = rated.filter((r) => r.item.rating! >= 4).sort((a, b) => b.item.rating! - a.item.rating!).map((r) => r.details)
+    const favourites = rated
+        .filter((r) => r.item.rating! >= 4)
+        .sort((a, b) => b.item.rating! - a.item.rating!)
+        .map((r) => r.details)
     const unit = 'text-[0.5em] text-subtle-foreground tracking-[-0.02em]'
 
     return (
         <MediaStateProvider state={ms} hideWatched>
             <PageHead title='Stats' />
             <div className='display text-[60px] sm:text-[96px] leading-[0.9] tracking-[-0.04em] tabular-nums'>
-                {Math.floor(t.minutes / 60).toLocaleString('en-GB')}<small className={`${unit} ml-[0.05em] mr-[0.15em]`}>h</small>
-                {t.minutes % 60}<small className={`${unit} ml-[0.05em]`}>m</small>
+                {Math.floor(t.minutes / 60).toLocaleString('en-GB')}
+                <small className={`${unit} ml-[0.05em] mr-[0.15em]`}>h</small>
+                {t.minutes % 60}
+                <small className={`${unit} ml-[0.05em]`}>m</small>
             </div>
             <p className='mt-2.5 max-w-[60ch] text-base sm:text-lg text-subtle-foreground [&_b]:font-semibold [&_b]:text-foreground'>
                 watched across <b>{plural(t.movies, 'movie')}</b> and <b>{plural(t.shows, 'show')}</b>, {plural(t.episodes, 'episode')} in all.
                 {t.top && (
                     <>
-                        {' '}Most of it was <Link href={`/show?id=${t.top.id}`} className='font-semibold text-foreground hover:underline'>{t.top.name}</Link>,
-                        {' '}{plural(t.top.episodes, 'episode')}.
+                        {' '}
+                        Most of it was{' '}
+                        <Link href={`/show?id=${t.top.id}`} className='font-semibold text-foreground hover:underline'>
+                            {t.top.name}
+                        </Link>
+                        , {plural(t.top.episodes, 'episode')}.
                     </>
                 )}
             </p>
@@ -73,7 +87,9 @@ async function renderPage() {
                 <Block title='Genres you watch' caption='Titles per genre. A title can count in several.'>
                     {G.map(([name, n]) => (
                         <div key={name} className={`${BAR_ROW} ${n === gmax ? '' : 'text-subtle-foreground'}`}>
-                            <span className='text-[15px] truncate' title={name}>{name}</span>
+                            <span className='text-[15px] truncate' title={name}>
+                                {name}
+                            </span>
                             <div className={`flex items-center gap-2.5 text-sm tabular-nums ${n === gmax ? 'font-semibold' : 'text-muted-foreground'}`}>
                                 <i className={`h-2.5 rounded-r-[5px] ${n === gmax ? 'bg-brand' : 'bg-surface-3'}`} style={{ width: `${(n / gmax) * 82}%` }} />
                                 {n}
@@ -91,7 +107,11 @@ async function renderPage() {
                         ))}
                     </div>
                     <div className='flex gap-2 px-1 pt-2'>
-                        {Y.map(([dec, n]) => <span key={dec} className={`flex-1 text-center text-xs ${n === ymax ? 'text-foreground' : 'text-muted-foreground'}`}>{dec}s</span>)}
+                        {Y.map(([dec, n]) => (
+                            <span key={dec} className={`flex-1 text-center text-xs ${n === ymax ? 'text-foreground' : 'text-muted-foreground'}`}>
+                                {dec}s
+                            </span>
+                        ))}
                     </div>
                 </Block>
             </div>
@@ -103,7 +123,9 @@ async function renderPage() {
                             {dist.map(([n, c]) => (
                                 <div key={n} className='contents'>
                                     <span aria-label={plural(n, 'star')} className='flex gap-0.5'>
-                                        {Array.from({ length: n }, (_, i) => <Star key={i} className='size-3 fill-star stroke-none' />)}
+                                        {Array.from({ length: n }, (_, i) => (
+                                            <Star key={i} className='size-3 fill-star stroke-none' />
+                                        ))}
                                     </span>
                                     <i className='h-2.5 rounded-r-[5px] bg-star opacity-85' style={{ width: `${(c / dmax) * 100}%` }} />
                                     <em className='not-italic text-sm text-muted-foreground tabular-nums'>{c}</em>

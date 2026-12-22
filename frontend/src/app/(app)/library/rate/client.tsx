@@ -9,18 +9,31 @@ import { buttonClasses } from '@/ui/button'
 import { Empty } from '@/components/library/library'
 
 export type RateItem = {
-    tmdbId: number; type: MediaType; title: string; poster: string | null; date: string; overview: string; vote: number
+    tmdbId: number
+    type: MediaType
+    title: string
+    poster: string | null
+    date: string
+    overview: string
+    vote: number
     seen: boolean
 }
 
 const KEY = 'rate-skipped'
 export function skipped() {
-    try { return new Set<number>(JSON.parse(localStorage.getItem(KEY) ?? '[]')) } catch { return new Set<number>() }
+    try {
+        return new Set<number>(JSON.parse(localStorage.getItem(KEY) ?? '[]'))
+    } catch {
+        return new Set<number>()
+    }
 }
 function skip(id: number) {
-    try { localStorage.setItem(KEY, JSON.stringify([...skipped(), id].slice(-500))) } catch { /* private mode: skip for this visit only */ }
+    try {
+        localStorage.setItem(KEY, JSON.stringify([...skipped(), id].slice(-500)))
+    } catch {
+        /* private mode: skip for this visit only */
+    }
 }
-
 
 export default function RateClient({ items }: { items: RateItem[] }) {
     const [queue, setQueue] = useState(items)
@@ -30,7 +43,9 @@ export default function RateClient({ items }: { items: RateItem[] }) {
     const acted = useRef(false)
     const t = queue[0]
 
-    useEffect(() => { if (acted.current) firstStar.current?.focus({ preventScroll: true }) }, [t])
+    useEffect(() => {
+        if (acted.current) firstStar.current?.focus({ preventScroll: true })
+    }, [t])
 
     if (!t) return <Empty cta={{ href: '/for-you', label: 'See For you' }}>You’ve gone through everything there is to rate. Nice.</Empty>
 
@@ -60,14 +75,23 @@ export default function RateClient({ items }: { items: RateItem[] }) {
                     {t.poster && <img src={tmdbImg(t.poster, 'w342')} alt={t.title} className='size-full object-cover' />}
                 </Link>
                 <div className='min-w-0'>
-                    <div className='label'>{t.seen ? 'You watched this' : 'Seen it?'} · {queue.length} to go</div>
+                    <div className='label'>
+                        {t.seen ? 'You watched this' : 'Seen it?'} · {queue.length} to go
+                    </div>
                     <h2 className='mt-2 mb-2.5 display text-[30px] sm:text-[40px] leading-none wrap-anywhere'>
-                        <Link href={href} className='hover:underline decoration-2 underline-offset-4'>{t.title}</Link>
+                        <Link href={href} className='hover:underline decoration-2 underline-offset-4'>
+                            {t.title}
+                        </Link>
                     </h2>
                     <div className='flex flex-wrap items-center gap-x-2 text-sm text-subtle-foreground'>
-                        {facts.map((f) => <span key={f} className='after:content-["·"] after:ml-2 after:text-white/30'>{f}</span>)}
+                        {facts.map((f) => (
+                            <span key={f} className='after:content-["·"] after:ml-2 after:text-white/30'>
+                                {f}
+                            </span>
+                        ))}
                         <span className='inline-flex items-center gap-1 font-semibold text-foreground'>
-                            <Star className='size-[13px] fill-star stroke-none' />{t.vote.toFixed(1)}
+                            <Star className='size-[13px] fill-star stroke-none' />
+                            {t.vote.toFixed(1)}
                         </span>
                     </div>
                     {t.overview && <p className='mt-3 mb-5 line-clamp-3 text-subtle-foreground'>{t.overview}</p>}
@@ -88,12 +112,23 @@ export default function RateClient({ items }: { items: RateItem[] }) {
                             </button>
                         ))}
                     </div>
-                    <button type='button' onClick={() => { skip(t.tmdbId); next() }} className={buttonClasses('glass', 'sm', 'mt-4.5')}>
+                    <button
+                        type='button'
+                        onClick={() => {
+                            skip(t.tmdbId)
+                            next()
+                        }}
+                        className={buttonClasses('glass', 'sm', 'mt-4.5')}
+                    >
                         {t.seen ? 'Skip' : 'Haven’t seen it'}
                     </button>
                 </div>
             </div>
-            {error && <p role='alert' className='mt-3 text-sm text-destructive'>{error}</p>}
+            {error && (
+                <p role='alert' className='mt-3 text-sm text-destructive'>
+                    {error}
+                </p>
+            )}
         </>
     )
 }

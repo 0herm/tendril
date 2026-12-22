@@ -9,7 +9,8 @@ test('rejects files that are not Tendril backups', () => {
 
 test('keeps good rows, drops bad ones and duplicates, cleans fields', () => {
     const r = parseBackup({
-        app: 'tendril', version: 1,
+        app: 'tendril',
+        version: 1,
         settings: { region: 'NO', language: 'en-GB', timezone: 'Europe/Oslo; DROP TABLE Users', include_adult: 'yes', streaming_providers: [8, -1, 'x'] },
         watched: [
             { tmdb_id: 95396, type: 'show', name: ' Severance ', rating: 9, episodes: { 1: [1, 2, 0, 'x'], abc: [1] }, watched_seasons: [1] },
@@ -25,7 +26,10 @@ test('keeps good rows, drops bad ones and duplicates, cleans fields', () => {
     expect(r.data.watched).toHaveLength(1)
     expect(r.data.watched[0]).toMatchObject({ name: 'Severance', rating: null, episodes: { 1: [1, 2] } })
     expect(r.data.follows).toEqual([{ id: 263, name: 'The Dark Knight Collection' }])
-    expect(r.data.lists.map((l) => [l.name, l.watchlist, l.items.length])).toEqual([['Comfort', false, 1], ['Watchlist', true, 0]])
+    expect(r.data.lists.map((l) => [l.name, l.watchlist, l.items.length])).toEqual([
+        ['Comfort', false, 1],
+        ['Watchlist', true, 0],
+    ])
 })
 
 test('older backups without follows still parse', () => {

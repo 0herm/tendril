@@ -29,9 +29,7 @@ export default function HeaderShell({ children }: { children: React.ReactNode })
                 data-transparent={transparent ? '' : undefined}
                 className={
                     'fixed top-0 left-0 right-0 z-50 print:hidden transition-[background-color,box-shadow] duration-300 ' +
-                    (transparent
-                        ? 'bg-linear-to-b from-black/60 to-transparent'
-                        : 'bg-background/86 backdrop-blur-xl backdrop-saturate-140 shadow-[0_1px_0_var(--border)]')
+                    (transparent ? 'bg-linear-to-b from-black/60 to-transparent' : 'bg-background/86 backdrop-blur-xl backdrop-saturate-140 shadow-[0_1px_0_var(--border)]')
                 }
                 style={{ paddingTop: 'env(safe-area-inset-top, 0px)', viewTransitionName: 'site-header' }}
             >

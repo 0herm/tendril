@@ -30,10 +30,12 @@ export function Rail({ children, className = '' }: { children: React.ReactNode; 
             tabIndex={-1}
             aria-hidden
             disabled={disabled}
-            onClick={() => ref.current?.scrollBy({
-                left: dir * ref.current.clientWidth * 0.8,
-                behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
-            })}
+            onClick={() =>
+                ref.current?.scrollBy({
+                    left: dir * ref.current.clientWidth * 0.8,
+                    behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+                })
+            }
             className={
                 'absolute top-2 bottom-11 z-3 w-14 hidden sm:grid place-items-center opacity-0 transition-opacity duration-250 cursor-pointer ' +
                 'group-hover/rail:opacity-100 disabled:opacity-0! disabled:pointer-events-none from-background to-transparent ' +

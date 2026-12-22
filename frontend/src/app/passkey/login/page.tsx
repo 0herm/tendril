@@ -10,8 +10,12 @@ export default function LoginPage() {
     const router = useRouter()
     const [registered, setRegistered] = useState<boolean | null>(null)
 
-    useEffect(() => { hasCredentials().then(setRegistered) }, [])
-    useEffect(() => { if (registered !== null && !registered) router.replace('/passkey/register') }, [registered, router])
+    useEffect(() => {
+        hasCredentials().then(setRegistered)
+    }, [])
+    useEffect(() => {
+        if (registered !== null && !registered) router.replace('/passkey/register')
+    }, [registered, router])
 
     return registered === null || !registered ? <Loading /> : <LoginClient />
 }

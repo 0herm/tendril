@@ -34,13 +34,14 @@ async function readSession(c: C) {
 
 const sessionToken = async (c: C) => (await readSession(c))?.token ?? null
 
-const setSessionCookie = (c: C, value: string) => setSignedCookie(c, 'session', value, c.env.SESSION_SECRET, {
-    httpOnly: true,
-    secure: c.env.ORIGIN.startsWith('https://'),
-    sameSite: 'Lax',
-    path: '/',
-    maxAge: auth.SESSION_DAYS * 86_400,
-})
+const setSessionCookie = (c: C, value: string) =>
+    setSignedCookie(c, 'session', value, c.env.SESSION_SECRET, {
+        httpOnly: true,
+        secure: c.env.ORIGIN.startsWith('https://'),
+        sameSite: 'Lax',
+        path: '/',
+        maxAge: auth.SESSION_DAYS * 86_400,
+    })
 
 async function startSession(c: C, userId: number) {
     await setSessionCookie(c, await auth.createSession(c.get('db'), userId))
@@ -88,26 +89,28 @@ app.get('/auth/posters', async (c) => {
     const key = new Request(new URL('/api/auth/posters', c.req.url))
     const hit = await caches.default.match(key)
     if (hit) return hit
-    const pages = await Promise.all([1, 2].map(async (page) => {
-        const res = await fetch(`https://api.themoviedb.org/3/trending/all/week?page=${page}`, {
-            headers: { Authorization: `Bearer ${c.env.TMDB_ACCESS_TOKEN}` },
-        })
-        return res.ok ? (await res.json() as { results?: { poster_path?: string | null }[] }).results ?? [] : []
-    }))
-    const posters = pages.flat().map((r) => r.poster_path).filter((p): p is string => typeof p === 'string' && p.startsWith('/'))
+    const pages = await Promise.all(
+        [1, 2].map(async (page) => {
+            const res = await fetch(`https://api.themoviedb.org/3/trending/all/week?page=${page}`, {
+                headers: { Authorization: `Bearer ${c.env.TMDB_ACCESS_TOKEN}` },
+            })
+            return res.ok ? (((await res.json()) as { results?: { poster_path?: string | null }[] }).results ?? []) : []
+        }),
+    )
+    const posters = pages
+        .flat()
+        .map((r) => r.poster_path)
+        .filter((p): p is string => typeof p === 'string' && p.startsWith('/'))
     const res = Response.json(posters, { headers: { 'Cache-Control': 'public, max-age=86400' } })
     if (posters.length) c.executionCtx.waitUntil(caches.default.put(key, res.clone()))
     return res
 })
 
 const tmdbTtl = (path: string) =>
-    /^3\/(configuration|genre|watch\/providers)/.test(path) ? 86_400
-        : path.startsWith('3/search') ? 300
-            : /^3\/(movie|tv|collection)\/\d+/.test(path) ? 21_600
-                : 1_800
+    /^3\/(configuration|genre|watch\/providers)/.test(path) ? 86_400 : path.startsWith('3/search') ? 300 : /^3\/(movie|tv|collection)\/\d+/.test(path) ? 21_600 : 1_800
 
 app.get('/tmdb/*', async (c) => {
-    if (!await sessionToken(c)) return c.json({ data: null, error: 'Unauthorized' }, 401)
+    if (!(await sessionToken(c))) return c.json({ data: null, error: 'Unauthorized' }, 401)
     const url = new URL(c.req.url)
     const path = url.pathname.slice('/api/tmdb/'.length)
     if (!path.startsWith('3/')) return c.notFound()

@@ -3,7 +3,16 @@
 import { useState, useEffect } from 'react'
 import { getVapidPublicKey, updateUser } from '@/utils/queries'
 
-const toUint8 = (s: string) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(s.length / 4) * 4, '=')), c => c.charCodeAt(0))
+const toUint8 = (s: string) =>
+    Uint8Array.from(
+        atob(
+            s
+                .replace(/-/g, '+')
+                .replace(/_/g, '/')
+                .padEnd(Math.ceil(s.length / 4) * 4, '='),
+        ),
+        (c) => c.charCodeAt(0),
+    )
 
 export function PushNotificationManager() {
     const [isSupported, setIsSupported] = useState(false)
@@ -17,7 +26,8 @@ export function PushNotificationManager() {
         if ('serviceWorker' in navigator && 'PushManager' in window) {
             setIsSupported(true)
             setPermissionDenied(Notification.permission === 'denied')
-            navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' })
+            navigator.serviceWorker
+                .register('/sw.js', { scope: '/', updateViaCache: 'none' })
                 .then((reg) => reg.pushManager.getSubscription().then(setSubscription))
                 .catch((err) => setError(`Service worker failed to register: ${err instanceof Error ? err.message : String(err)}`))
                 .finally(() => setReady(true))
@@ -27,32 +37,57 @@ export function PushNotificationManager() {
     }, [])
 
     async function subscribeToPush() {
-        setError(null); setLoading(true)
+        setError(null)
+        setLoading(true)
         try {
-            if (await Notification.requestPermission() !== 'granted') { setPermissionDenied(true); return }
+            if ((await Notification.requestPermission()) !== 'granted') {
+                setPermissionDenied(true)
+                return
+            }
             const reg = await navigator.serviceWorker.ready
             const vapidKey = await getVapidPublicKey()
-            if (!vapidKey) { setError('VAPID public key is not configured.'); return }
+            if (!vapidKey) {
+                setError('VAPID public key is not configured.')
+                return
+            }
             const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: toUint8(vapidKey) })
             setSubscription(sub)
             const { data, error } = await updateUser({ subscription: JSON.stringify(sub) })
-            if (!data) { setError(`Failed to save subscription: ${error ?? 'unknown error'}`); await sub.unsubscribe(); setSubscription(null) }
+            if (!data) {
+                setError(`Failed to save subscription: ${error ?? 'unknown error'}`)
+                await sub.unsubscribe()
+                setSubscription(null)
+            }
         } catch (err) {
             setError(err instanceof Error ? err.message : String(err))
-        } finally { setLoading(false) }
+        } finally {
+            setLoading(false)
+        }
     }
 
     async function unsubscribeFromPush() {
-        setError(null); setLoading(true)
-        try { await subscription?.unsubscribe(); setSubscription(null); await updateUser({ subscription: null }) }
-        catch (err) { setError(err instanceof Error ? err.message : String(err)) }
-        finally { setLoading(false) }
+        setError(null)
+        setLoading(true)
+        try {
+            await subscription?.unsubscribe()
+            setSubscription(null)
+            await updateUser({ subscription: null })
+        } catch (err) {
+            setError(err instanceof Error ? err.message : String(err))
+        } finally {
+            setLoading(false)
+        }
     }
 
-    const status = !ready ? ''
-        : !isSupported ? 'Not supported in this browser.'
-            : permissionDenied ? 'Blocked. Allow notifications in your browser or device settings.'
-                : subscription ? 'On. Tendril can nudge you here.' : 'Off. Turn on to get nudges even when Tendril is closed.'
+    const status = !ready
+        ? ''
+        : !isSupported
+          ? 'Not supported in this browser.'
+          : permissionDenied
+            ? 'Blocked. Allow notifications in your browser or device settings.'
+            : subscription
+              ? 'On. Tendril can nudge you here.'
+              : 'Off. Turn on to get nudges even when Tendril is closed.'
     const on = !!subscription
     return (
         <label className='flex items-center gap-4 px-4 py-3.5 min-h-[3.25rem]'>

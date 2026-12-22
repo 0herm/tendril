@@ -13,7 +13,7 @@ export const WATCHLIST_ID = 'SELECT id FROM Lists ORDER BY created_at ASC, id AS
 
 export const WATCHED = 'SELECT w.*, e.episodes FROM Watched w LEFT JOIN EpisodeTicks e ON e.tmdb_id = w.tmdb_id'
 
-const listName = (name: unknown) => typeof name === 'string' ? name.trim().slice(0, 80) : ''
+const listName = (name: unknown) => (typeof name === 'string' ? name.trim().slice(0, 80) : '')
 
 async function getWatchedById({ db }: Ctx, tmdbId: number) {
     return first(await db.query<WatchedProps>(`${WATCHED} WHERE w.tmdb_id = $1`, [tmdbId]))
@@ -21,9 +21,7 @@ async function getWatchedById({ db }: Ctx, tmdbId: number) {
 
 export const rpc = {
     getUserSettings: async ({ db, userId }: Ctx) =>
-        first(await db.query<UserSettingsProps>(
-            'SELECT region, language, original_title, include_adult, timezone, streaming_providers FROM Users WHERE id = $1', [userId]
-        )),
+        first(await db.query<UserSettingsProps>('SELECT region, language, original_title, include_adult, timezone, streaming_providers FROM Users WHERE id = $1', [userId])),
 
     getVapidPublicKey: async ({ vapidPublicKey }: Ctx) => vapidPublicKey,
 
@@ -32,15 +30,18 @@ export const rpc = {
         if (keys.length === 0) return { data: null, error: null }
         const sets = keys.map((k, i) => `${k} = $${i + 1}`)
         const values = keys.map((k) => updates[k] as DbParam)
-        return first(await db.query<UserProps>(
-            `UPDATE Users SET ${sets.join(', ')} WHERE id = $${keys.length + 1} RETURNING id, region, language, original_title, include_adult, timezone`,
-            [...values, userId]
-        ))
+        return first(
+            await db.query<UserProps>(
+                `UPDATE Users SET ${sets.join(', ')} WHERE id = $${keys.length + 1} RETURNING id, region, language, original_title, include_adult, timezone`,
+                [...values, userId],
+            ),
+        )
     },
 
-    getNotifications: ({ db }: Ctx) => db.query<NotificationEntry>(
-        'SELECT id, type, tmdb_id, notif_title, notif_body, notif_url, sent_at FROM NotificationLog WHERE notif_title IS NOT NULL ORDER BY sent_at DESC LIMIT 30'
-    ),
+    getNotifications: ({ db }: Ctx) =>
+        db.query<NotificationEntry>(
+            'SELECT id, type, tmdb_id, notif_title, notif_body, notif_url, sent_at FROM NotificationLog WHERE notif_title IS NOT NULL ORDER BY sent_at DESC LIMIT 30',
+        ),
 
     getNotifyOff: async ({ db }: Ctx) => {
         const { data, error } = await db.query<{ kind: NotifyKind }>('SELECT kind FROM NotifyOff')
@@ -49,9 +50,7 @@ export const rpc = {
 
     setNotify: async ({ db }: Ctx, kind: NotifyKind, on: boolean) => {
         if (!NOTIFY_KINDS.includes(kind)) return { data: null, error: 'Unknown kind' }
-        const { error } = on
-            ? await db.query('DELETE FROM NotifyOff WHERE kind = $1', [kind])
-            : await db.query('INSERT OR IGNORE INTO NotifyOff (kind) VALUES ($1)', [kind])
+        const { error } = on ? await db.query('DELETE FROM NotifyOff WHERE kind = $1', [kind]) : await db.query('INSERT OR IGNORE INTO NotifyOff (kind) VALUES ($1)', [kind])
         return { data: error ? null : true, error }
     },
 
@@ -67,17 +66,16 @@ export const rpc = {
 
     getDefaultListState: async ({ db }: Ctx) => {
         const { data } = await db.query<{ list_id: number; name: string; tmdb_id: number | null; type: MediaType }>(
-            'SELECT l.id AS list_id, l.name, m.tmdb_id, m.type FROM Lists l LEFT JOIN Media m ON m.list_id = l.id ' +
-            `WHERE l.id = (${WATCHLIST_ID}) ORDER BY m.added_at DESC`
+            'SELECT l.id AS list_id, l.name, m.tmdb_id, m.type FROM Lists l LEFT JOIN Media m ON m.list_id = l.id ' + `WHERE l.id = (${WATCHLIST_ID}) ORDER BY m.added_at DESC`,
         )
-        const items = (data ?? []).flatMap(({ tmdb_id, type }) => tmdb_id ? [{ tmdb_id, type }] : [])
+        const items = (data ?? []).flatMap(({ tmdb_id, type }) => (tmdb_id ? [{ tmdb_id, type }] : []))
         return { listId: data?.[0]?.list_id as number | undefined, listName: data?.[0]?.name ?? '', items, listedIds: items.map((i) => i.tmdb_id) }
     },
 
     getLists: async ({ db }: Ctx): Promise<ApiResult<UserList[]>> => {
         const { data, error } = await db.query<{ id: number; name: string; tmdb_id: number | null; type: MediaType | null }>(
             'SELECT l.id, l.name, m.tmdb_id, m.type FROM Lists l LEFT JOIN Media m ON m.list_id = l.id ' +
-            `WHERE l.id <> (${WATCHLIST_ID}) ORDER BY l.created_at DESC, l.id DESC, m.added_at DESC`
+                `WHERE l.id <> (${WATCHLIST_ID}) ORDER BY l.created_at DESC, l.id DESC, m.added_at DESC`,
         )
         if (!data) return { data: null, error }
         const lists = new Map<number, UserList>()
@@ -97,13 +95,10 @@ export const rpc = {
     renameList: async ({ db }: Ctx, listId: number, name: string) => {
         const clean = listName(name)
         if (!clean || !Number.isInteger(listId)) return { data: null, error: 'A list needs a name' }
-        return first(await db.query<{ id: number; name: string }>(
-            `UPDATE Lists SET name = $2 WHERE id = $1 AND id <> (${WATCHLIST_ID}) RETURNING id, name`, [listId, clean]
-        ))
+        return first(await db.query<{ id: number; name: string }>(`UPDATE Lists SET name = $2 WHERE id = $1 AND id <> (${WATCHLIST_ID}) RETURNING id, name`, [listId, clean]))
     },
 
-    deleteList: async ({ db }: Ctx, listId: number) =>
-        first(await db.query<{ id: number }>(`DELETE FROM Lists WHERE id = $1 AND id <> (${WATCHLIST_ID}) RETURNING id`, [listId])),
+    deleteList: async ({ db }: Ctx, listId: number) => first(await db.query<{ id: number }>(`DELETE FROM Lists WHERE id = $1 AND id <> (${WATCHLIST_ID}) RETURNING id`, [listId])),
 
     addMedia: async ({ db }: Ctx, tmdbId: number, type: MediaType, listId: number) =>
         first(await db.query<MediaProps>('INSERT INTO Media (tmdb_id, type, list_id) VALUES ($1, $2, $3) RETURNING *', [tmdbId, type, listId])),
@@ -112,14 +107,22 @@ export const rpc = {
         first(await db.query<MediaProps>('DELETE FROM Media WHERE tmdb_id = $1 AND list_id = $2 RETURNING *', [tmdbId, listId])),
 
     addWatched: async (
-        { db }: Ctx, tmdbId: number, type: MediaType, name: string,
-        totalSeasons?: number, showStatus?: string, watchedSeasons?: number[], episodeCounts?: number[]
+        { db }: Ctx,
+        tmdbId: number,
+        type: MediaType,
+        name: string,
+        totalSeasons?: number,
+        showStatus?: string,
+        watchedSeasons?: number[],
+        episodeCounts?: number[],
     ) => {
         const isShow = type === 'show'
-        return first(await db.query<WatchedProps>(
-            'INSERT INTO Watched (tmdb_id, type, name, total_seasons, show_status, watched_seasons, episode_counts) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *',
-            [tmdbId, type, name, isShow ? (totalSeasons ?? null) : null, isShow ? (showStatus ?? null) : null, watchedSeasons ?? null, episodeCounts ?? null]
-        ))
+        return first(
+            await db.query<WatchedProps>(
+                'INSERT INTO Watched (tmdb_id, type, name, total_seasons, show_status, watched_seasons, episode_counts) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *',
+                [tmdbId, type, name, isShow ? (totalSeasons ?? null) : null, isShow ? (showStatus ?? null) : null, watchedSeasons ?? null, episodeCounts ?? null],
+            ),
+        )
     },
 
     removeWatched: async ({ db }: Ctx, tmdbId: number) => {
@@ -136,23 +139,37 @@ export const rpc = {
             const list = [...new Set(eps.filter((e) => Number.isInteger(e) && e > 0))].sort((a, b) => a - b)
             if (list.length) clean[s] = list
         }
-        const seasons = Object.keys(clean).map(Number).sort((a, b) => a - b)
+        const seasons = Object.keys(clean)
+            .map(Number)
+            .sort((a, b) => a - b)
         if (!seasons.length) {
             await db.query('DELETE FROM EpisodeTicks WHERE tmdb_id = $1', [tmdbId])
             await db.query('DELETE FROM Watched WHERE tmdb_id = $1', [tmdbId])
             return { data: null, error: null }
         }
         const counts = seasons.map((s) => clean[s].length)
-        await db.query(
-            'INSERT INTO EpisodeTicks (tmdb_id, episodes) VALUES ($1, $2) ON CONFLICT (tmdb_id) DO UPDATE SET episodes = excluded.episodes',
-            [tmdbId, JSON.stringify(clean)]
-        )
-        const updated = await db.query('UPDATE Watched SET watched_seasons = $2, episode_counts = $3, total_seasons = $4, show_status = $5 WHERE tmdb_id = $1 RETURNING id',
-            [tmdbId, seasons, counts, totalSeasons, showStatus])
-        const { error } = updated.error || updated.data?.length
-            ? updated
-            : await db.query('INSERT INTO Watched (tmdb_id, type, name, watched_seasons, episode_counts, total_seasons, show_status) VALUES ($1, \'show\', $2, $3, $4, $5, $6)',
-                [tmdbId, name, seasons, counts, totalSeasons, showStatus])
+        await db.query('INSERT INTO EpisodeTicks (tmdb_id, episodes) VALUES ($1, $2) ON CONFLICT (tmdb_id) DO UPDATE SET episodes = excluded.episodes', [
+            tmdbId,
+            JSON.stringify(clean),
+        ])
+        const updated = await db.query('UPDATE Watched SET watched_seasons = $2, episode_counts = $3, total_seasons = $4, show_status = $5 WHERE tmdb_id = $1 RETURNING id', [
+            tmdbId,
+            seasons,
+            counts,
+            totalSeasons,
+            showStatus,
+        ])
+        const { error } =
+            updated.error || updated.data?.length
+                ? updated
+                : await db.query("INSERT INTO Watched (tmdb_id, type, name, watched_seasons, episode_counts, total_seasons, show_status) VALUES ($1, 'show', $2, $3, $4, $5, $6)", [
+                      tmdbId,
+                      name,
+                      seasons,
+                      counts,
+                      totalSeasons,
+                      showStatus,
+                  ])
         if (error) return { data: null, error }
         return getWatchedById(ctx, tmdbId)
     },
@@ -161,12 +178,16 @@ export const rpc = {
 
     getWatchedById,
 
-    updateWatched: async ({ db }: Ctx, tmdbId: number, fields: {
-        watchedSeasons?: number[]
-        episodeCounts?: number[]
-        showStatus?: string
-        totalSeasons?: number
-    }) => {
+    updateWatched: async (
+        { db }: Ctx,
+        tmdbId: number,
+        fields: {
+            watchedSeasons?: number[]
+            episodeCounts?: number[]
+            showStatus?: string
+            totalSeasons?: number
+        },
+    ) => {
         const sets: string[] = []
         const values: DbParam[] = [tmdbId]
         const set = (col: string, value: DbParam) => sets.push(`${col} = $${values.push(value)}`)
@@ -185,13 +206,11 @@ export const rpc = {
         if (existing) {
             return first(await ctx.db.query<WatchedProps>('UPDATE Watched SET rating = $2 WHERE tmdb_id = $1 RETURNING *', [tmdbId, rating]))
         }
-        return first(await ctx.db.query<WatchedProps>(
-            'INSERT INTO Watched (tmdb_id, type, name, rating) VALUES ($1, $2, $3, $4) RETURNING *', [tmdbId, type, name, rating]
-        ))
+        return first(await ctx.db.query<WatchedProps>('INSERT INTO Watched (tmdb_id, type, name, rating) VALUES ($1, $2, $3, $4) RETURNING *', [tmdbId, type, name, rating]))
     },
 
-
-    getContinueWatching: ({ db }: Ctx) => db.query<WatchedProps>(`
+    getContinueWatching: ({ db }: Ctx) =>
+        db.query<WatchedProps>(`
         ${WATCHED}
         WHERE NULLIF(json_array_length(watched_seasons), 0) < total_seasons
            OR (type = 'show' AND show_status = 'Returning Series' AND json_array_length(watched_seasons) > 0)

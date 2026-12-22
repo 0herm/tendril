@@ -11,12 +11,19 @@ export function useLoad<T>(key: string, load: () => Promise<T>): T | undefined {
         let live = true
         setState({ key, data: cache.get(key) as T | undefined })
         load().then(
-            (data) => { cache.set(key, data); if (live) setState({ key, data }) },
-            (error) => { if (live) setState({ key, error }) },
+            (data) => {
+                cache.set(key, data)
+                if (live) setState({ key, data })
+            },
+            (error) => {
+                if (live) setState({ key, error })
+            },
         )
-        return () => { live = false }
+        return () => {
+            live = false
+        }
     }, [key])
 
     if (state.error) throw state.error
-    return state.key === key ? state.data : cache.get(key) as T | undefined
+    return state.key === key ? state.data : (cache.get(key) as T | undefined)
 }

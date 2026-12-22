@@ -16,7 +16,8 @@ import { ContinueRail } from '@/components/media/continueCard'
 import { ListsGrid, PageHead } from '@/components/library/library'
 import SurpriseMe from '@/components/discover/surpriseMe'
 
-const PILL = 'inline-flex items-center gap-1.5 self-center h-[30px] px-3 rounded-full bg-surface-2 hover:bg-surface-3 ' +
+const PILL =
+    'inline-flex items-center gap-1.5 self-center h-[30px] px-3 rounded-full bg-surface-2 hover:bg-surface-3 ' +
     'ring-1 ring-inset ring-border text-[13px] font-semibold cursor-pointer'
 
 async function renderPage() {
@@ -70,7 +71,8 @@ async function renderPage() {
                 {kpi(totals.episodes, totals.episodes === 1 ? 'episode' : 'episodes')}
                 {kpi(totals.movies, totals.movies === 1 ? 'movie' : 'movies')}
                 <span className='inline-flex items-center gap-0.5 text-sm font-semibold text-subtle-foreground'>
-                    Stats<ChevronRight className='size-[18px]' />
+                    Stats
+                    <ChevronRight className='size-[18px]' />
                 </span>
             </Link>
 
@@ -88,10 +90,7 @@ async function renderPage() {
                     items={watched.slice(0, 20).map((w) => w.details)}
                     href='/library/watched'
                     action={
-                        <Link
-                            href='/library/rate'
-                            className={PILL}
-                        >
+                        <Link href='/library/rate' className={PILL}>
                             <Star className='size-[13px] fill-star stroke-none' />
                             {unrated ? `Rate ${unrated}` : 'Rate more'}
                         </Link>

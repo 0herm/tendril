@@ -13,9 +13,7 @@ export default function Error({ reset }: { reset: () => void }) {
             </div>
             <div className='flex flex-col gap-1.5 -mt-1'>
                 <h2 className='text-base font-semibold'>Show failed to load</h2>
-                <p className='text-sm text-muted-foreground max-w-xs leading-relaxed'>
-                    Try again or head back to browse.
-                </p>
+                <p className='text-sm text-muted-foreground max-w-xs leading-relaxed'>Try again or head back to browse.</p>
             </div>
             <div className='flex gap-2'>
                 <Button onClick={() => reset()}>Try again</Button>

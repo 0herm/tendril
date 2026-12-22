@@ -22,7 +22,7 @@ function hasStreamingMatch(item: MediaItemProps, providerIds: number[], region: 
     if (!('watch/providers' in item)) return false
     const wp = item['watch/providers'] as WatchProviders
     const flatrate = wp?.results?.[region]?.flatrate ?? []
-    return flatrate.some(p => providerIds.includes(p.provider_id))
+    return flatrate.some((p) => providerIds.includes(p.provider_id))
 }
 
 export function ServicesToggle({ on, onChange }: { on: boolean; onChange: (on: boolean) => void }) {
@@ -53,9 +53,7 @@ export default function MediaSection({ title, items, type, ranked, action, href,
 
     const all = Array.isArray(items) ? items : (items?.results ?? [])
     const sliced = ranked ? all.slice(0, 10) : all
-    const results = canFilter && filterStreaming
-        ? sliced.filter(item => hasStreamingMatch(item, streamingProviders, region))
-        : sliced
+    const results = canFilter && filterStreaming ? sliced.filter((item) => hasStreamingMatch(item, streamingProviders, region)) : sliced
 
     if (sliced.length === 0) return null
 
@@ -63,40 +61,57 @@ export default function MediaSection({ title, items, type, ranked, action, href,
 
     return (
         <section className='flex flex-col gap-3.5 sm:gap-4.5'>
-            <SectionHeading href={href} action={(action || filterToggle) ? <>{action}{filterToggle}</> : undefined}>
+            <SectionHeading
+                href={href}
+                action={
+                    action || filterToggle ? (
+                        <>
+                            {action}
+                            {filterToggle}
+                        </>
+                    ) : undefined
+                }
+            >
                 {title}
             </SectionHeading>
             {results.length === 0 ? (
                 <p className='text-sm text-muted-foreground'>Nothing here on your services.</p>
             ) : (
                 <Rail>
-                    {results.map((item, index) => ranked ? (
-                        <div key={`${item.id}-${index}`} className='flex items-end w-[166px] sm:w-[222px]'>
-                            <b
-                                aria-hidden
-                                className={
-                                    'font-display font-bold [font-stretch:90%] text-[92px] sm:text-[128px] leading-[0.8] tracking-[-0.07em] ' +
-                                    'text-background [-webkit-text-stroke:1.5px_oklch(1_0_0/0.32)] -mr-2.5 sm:-mr-3.5 pb-[42px] sm:pb-[52px] select-none'
-                                }
-                            >
-                                {index + 1}
-                            </b>
-                            <div className='relative z-1 shrink-0 w-[116px] sm:w-[150px]'>
-                                <MediaCard item={item} type={type} />
+                    {results.map((item, index) =>
+                        ranked ? (
+                            <div key={`${item.id}-${index}`} className='flex items-end w-[166px] sm:w-[222px]'>
+                                <b
+                                    aria-hidden
+                                    className={
+                                        'font-display font-bold [font-stretch:90%] text-[92px] sm:text-[128px] leading-[0.8] tracking-[-0.07em] ' +
+                                        'text-background [-webkit-text-stroke:1.5px_oklch(1_0_0/0.32)] -mr-2.5 sm:-mr-3.5 pb-[42px] sm:pb-[52px] select-none'
+                                    }
+                                >
+                                    {index + 1}
+                                </b>
+                                <div className='relative z-1 shrink-0 w-[116px] sm:w-[150px]'>
+                                    <MediaCard item={item} type={type} />
+                                </div>
                             </div>
-                        </div>
-                    ) : (
-                        <div key={`${item.id}-${index}`} className='w-[124px] sm:w-[168px]'>
-                            <MediaCard item={item} type={type} sub={sub?.(item)} />
-                        </div>
-                    ))}
+                        ) : (
+                            <div key={`${item.id}-${index}`} className='w-[124px] sm:w-[168px]'>
+                                <MediaCard item={item} type={type} sub={sub?.(item)} />
+                            </div>
+                        ),
+                    )}
                 </Rail>
             )}
         </section>
     )
 }
 
-export function PairedSection({ title, movies, shows, browse }: {
+export function PairedSection({
+    title,
+    movies,
+    shows,
+    browse,
+}: {
     title: string
     browse?: [string, string]
     movies: MediaListProps | null | undefined
@@ -112,13 +127,18 @@ export function PairedSection({ title, movies, shows, browse }: {
             type={kind}
             items={(kind === 'movie' ? movies : shows) ?? null}
             href={browse && `/browse?list=${browse[kind === 'movie' ? 0 : 1]}`}
-            action={both && (
-                <Segmented
-                    value={kind}
-                    onChange={setKind}
-                    options={[{ value: 'movie', label: 'Movies' }, { value: 'show', label: 'Shows' }]}
-                />
-            )}
+            action={
+                both && (
+                    <Segmented
+                        value={kind}
+                        onChange={setKind}
+                        options={[
+                            { value: 'movie', label: 'Movies' },
+                            { value: 'show', label: 'Shows' },
+                        ]}
+                    />
+                )
+            }
         />
     )
 }

@@ -7,11 +7,7 @@ import { buttonClasses } from '@/ui/button'
 import { getSignInPosters } from '@/utils/auth'
 import { tmdbImg } from '@/utils/format'
 
-export function PasskeyButton({ onClick, loading, children }: {
-    onClick: () => void
-    loading: boolean
-    children: ReactNode
-}) {
+export function PasskeyButton({ onClick, loading, children }: { onClick: () => void; loading: boolean; children: ReactNode }) {
     return (
         <button
             type='button'
@@ -27,27 +23,26 @@ export function PasskeyButton({ onClick, loading, children }: {
 
 function Mosaic() {
     const [posters, setPosters] = useState<string[]>([])
-    useEffect(() => { getSignInPosters().then(setPosters) }, [])
+    useEffect(() => {
+        getSignInPosters().then(setPosters)
+    }, [])
     if (!posters.length) return null
     const tiles = Array.from({ length: 64 }, (_, i) => posters[i % posters.length])
     return (
         <div
             aria-hidden
             className={
-                'absolute -inset-[10%] grid grid-cols-4 sm:grid-cols-8 gap-3.5 opacity-50 rotate-[-8deg] ' +
-                'motion-safe:animate-[mosaic-rise_60s_linear_infinite_alternate]'
+                'absolute -inset-[10%] grid grid-cols-4 sm:grid-cols-8 gap-3.5 opacity-50 rotate-[-8deg] ' + 'motion-safe:animate-[mosaic-rise_60s_linear_infinite_alternate]'
             }
         >
-            {tiles.map((p, i) => <img key={i} src={tmdbImg(p, 'w185')} alt='' className='w-full aspect-2/3 object-cover rounded-[10px]' />)}
+            {tiles.map((p, i) => (
+                <img key={i} src={tmdbImg(p, 'w185')} alt='' className='w-full aspect-2/3 object-cover rounded-[10px]' />
+            ))}
         </div>
     )
 }
 
-export default function AuthPageShell({ title, description, children }: {
-    title: string
-    description: string
-    children: ReactNode
-}) {
+export default function AuthPageShell({ title, description, children }: { title: string; description: string; children: ReactNode }) {
     return (
         <div className='absolute inset-0 grid place-items-center px-5 py-10 overflow-hidden'>
             <Mosaic />

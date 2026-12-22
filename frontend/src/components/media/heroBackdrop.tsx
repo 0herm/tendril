@@ -13,5 +13,9 @@ export default function HeroBackdrop({ id, children }: { id: number; children: R
         }
     }, [id])
 
-    return <div ref={ref} className='absolute inset-0'>{children}</div>
+    return (
+        <div ref={ref} className='absolute inset-0'>
+            {children}
+        </div>
+    )
 }

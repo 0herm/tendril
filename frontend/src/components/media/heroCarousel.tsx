@@ -20,7 +20,10 @@ function WatchlistButton({ id, type }: { id: number; type: MediaType }) {
     async function toggle() {
         if (!ms?.listId) return
         const { data, error } = on ? await removeMedia(id, ms.listId) : await addMedia(id, type, ms.listId)
-        if (error) { console.error(error); return }
+        if (error) {
+            console.error(error)
+            return
+        }
         if (data) ms.setListed(id, !on)
     }
     return (
@@ -53,14 +56,19 @@ function HeroCopy({ item, details, rank, original }: HeroItem & { original?: boo
                         />
                         <span className='sr-only'>{title}</span>
                     </>
-                ) : title}
+                ) : (
+                    title
+                )}
             </h2>
             <div className='flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-sm text-subtle-foreground'>
-                <b className='inline-grid place-items-center h-[22px] px-[7px] rounded-md bg-foreground text-primary-foreground text-xs font-bold tabular-nums'>
-                    #{rank}
-                </b>
+                <b className='inline-grid place-items-center h-[22px] px-[7px] rounded-md bg-foreground text-primary-foreground text-xs font-bold tabular-nums'>#{rank}</b>
                 <span>Trending</span>
-                {facts.map((f) => <span key={f} className='contents'><span className='text-white/30'>·</span><span>{f}</span></span>)}
+                {facts.map((f) => (
+                    <span key={f} className='contents'>
+                        <span className='text-white/30'>·</span>
+                        <span>{f}</span>
+                    </span>
+                ))}
                 {item.vote_average > 0 && (
                     <>
                         <span className='text-white/30'>·</span>
@@ -102,7 +110,9 @@ export default function HeroCarousel({ items, original }: { items: HeroItem[]; o
                 'relative flex flex-col justify-end min-[860px]:flex-row min-[860px]:justify-start min-[860px]:items-end overflow-hidden ' +
                 'h-[min(600px,78vh)] sm:h-[min(780px,82vh)] sm:min-h-[560px]'
             }
-            onTouchStart={(e) => { touchX.current = e.touches[0].clientX }}
+            onTouchStart={(e) => {
+                touchX.current = e.touches[0].clientX
+            }}
             onTouchEnd={(e) => {
                 if (touchX.current === null) return
                 const dx = e.changedTouches[0].clientX - touchX.current
@@ -114,18 +124,20 @@ export default function HeroCarousel({ items, original }: { items: HeroItem[]; o
                 {items.map(({ item }, i) => {
                     const near = Math.abs(i - current) <= 1 || Math.abs(i - current) === items.length - 1
                     const b = item.backdrop_path
-                    return <img
-                        key={item.id}
-                        src={near ? tmdbImg(b, 'w1280') : undefined}
-                        srcSet={near ? `${tmdbImg(b, 'w780')} 780w, ${tmdbImg(b, 'w1280')} 1280w, ${tmdbImg(b, 'original')} 1920w` : undefined}
-                        sizes='100vw'
-                        alt=''
-                        fetchPriority={i === current ? 'high' : 'low'}
-                        className={
-                            'absolute inset-0 size-full object-cover object-[60%_center] sm:object-[center_20%] transition-opacity duration-1100 ease-out ' +
-                            (i === current ? 'opacity-100 animate-[hero-drift_14s_ease-out_forwards]' : 'opacity-0')
-                        }
-                    />
+                    return (
+                        <img
+                            key={item.id}
+                            src={near ? tmdbImg(b, 'w1280') : undefined}
+                            srcSet={near ? `${tmdbImg(b, 'w780')} 780w, ${tmdbImg(b, 'w1280')} 1280w, ${tmdbImg(b, 'original')} 1920w` : undefined}
+                            sizes='100vw'
+                            alt=''
+                            fetchPriority={i === current ? 'high' : 'low'}
+                            className={
+                                'absolute inset-0 size-full object-cover object-[60%_center] sm:object-[center_20%] transition-opacity duration-1100 ease-out ' +
+                                (i === current ? 'opacity-100 animate-[hero-drift_14s_ease-out_forwards]' : 'opacity-0')
+                            }
+                        />
+                    )
                 })}
                 <div
                     className='absolute inset-0'
@@ -152,8 +164,10 @@ export default function HeroCarousel({ items, original }: { items: HeroItem[]; o
 
             <div
                 key={current}
-                className={'relative z-2 w-full min-[860px]:w-[min(620px,100%)] max-[860px]:max-w-[640px] px-gx pb-5 min-[860px]:pb-18 ' +
-                    'pointer-events-none animate-[hero-copy-in_0.7s_var(--ease-out)]'}
+                className={
+                    'relative z-2 w-full min-[860px]:w-[min(620px,100%)] max-[860px]:max-w-[640px] px-gx pb-5 min-[860px]:pb-18 ' +
+                    'pointer-events-none animate-[hero-copy-in_0.7s_var(--ease-out)]'
+                }
             >
                 <HeroCopy {...active} original={original} />
             </div>
@@ -166,10 +180,7 @@ export default function HeroCarousel({ items, original }: { items: HeroItem[]; o
                         onClick={() => go(i)}
                         aria-label={`Show ${item.title ?? item.name}`}
                         aria-current={i === current}
-                        className={
-                            'group/seg relative h-5 cursor-pointer transition-[width] duration-400 ease-out ' +
-                            (i === current ? 'w-9 sm:w-13' : 'w-5 sm:w-7')
-                        }
+                        className={'group/seg relative h-5 cursor-pointer transition-[width] duration-400 ease-out ' + (i === current ? 'w-9 sm:w-13' : 'w-5 sm:w-7')}
                     >
                         <span className='absolute inset-x-0 top-[9px] h-[3px] rounded-xs bg-white/28 group-hover/seg:bg-white/50' />
                         {i === current && (

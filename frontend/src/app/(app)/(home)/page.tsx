@@ -7,12 +7,18 @@ import HeroCarousel, { type HeroItem } from '@/components/media/heroCarousel'
 import { ContinueRail } from '@/components/media/continueCard'
 import ComingUp, { comingUp, followedSoon } from '@/components/media/comingUp'
 import {
-    getTrending, getTrendingDaily,
-    getNewMovies, getNewShows,
-    getPopularMovies, getPopularShows,
-    getTopRatedMovies, getTopRatedShows,
-    getUpcomingMovies, getUpcomingShows,
-    getThisWeekMovies, getThisWeekShows,
+    getTrending,
+    getTrendingDaily,
+    getNewMovies,
+    getNewShows,
+    getPopularMovies,
+    getPopularShows,
+    getTopRatedMovies,
+    getTopRatedShows,
+    getUpcomingMovies,
+    getUpcomingShows,
+    getThisWeekMovies,
+    getThisWeekShows,
 } from '@/utils/tmdbApi'
 import { getTrackedShows, getUpNext } from '@/utils/continueWatching'
 import { detailsAll, getDetails } from '@/utils/library'
@@ -26,7 +32,9 @@ function SetupError({ reason }: { reason: string }) {
         <PageContainer className='flex flex-col items-center justify-center gap-3 py-16 text-center'>
             <p className='text-sm font-medium'>Setup required</p>
             <p className='text-xs text-destructive bg-destructive/10 rounded-lg px-3 py-1.5 max-w-sm'>{reason}</p>
-            <p className='text-xs text-muted-foreground'>Set <code>TMDB_ACCESS_TOKEN</code> in your environment and restart.</p>
+            <p className='text-xs text-muted-foreground'>
+                Set <code>TMDB_ACCESS_TOKEN</code> in your environment and restart.
+            </p>
         </PageContainer>
     )
 }
@@ -34,11 +42,13 @@ function SetupError({ reason }: { reason: string }) {
 async function heroItems(trending: TrendingProps | null): Promise<HeroItem[]> {
     const all = trending?.results ?? []
     const picks = all.filter((i) => i.backdrop_path && i.poster_path && i.overview).slice(0, 6)
-    return Promise.all(picks.map(async (item) => ({
-        item,
-        rank: all.indexOf(item) + 1,
-        details: (await getDetails(item.media_type === 'tv' ? 'show' : 'movie', item.id, true)).data,
-    })))
+    return Promise.all(
+        picks.map(async (item) => ({
+            item,
+            rank: all.indexOf(item) + 1,
+            details: (await getDetails(item.media_type === 'tv' ? 'show' : 'movie', item.id, true)).data,
+        })),
+    )
 }
 
 async function renderHome() {
@@ -90,11 +100,18 @@ async function renderHome() {
     ])
 
     const results = [
-        trendingDailyResult, trendingResult, newMoviesResult, newShowsResult,
-        popularMoviesResult, popularShowsResult,
-        topRatedMoviesResult, topRatedShowsResult,
-        upcomingMoviesResult, upcomingShowsResult,
-        thisWeekMoviesResult, thisWeekShowsResult,
+        trendingDailyResult,
+        trendingResult,
+        newMoviesResult,
+        newShowsResult,
+        popularMoviesResult,
+        popularShowsResult,
+        topRatedMoviesResult,
+        topRatedShowsResult,
+        upcomingMoviesResult,
+        upcomingShowsResult,
+        thisWeekMoviesResult,
+        thisWeekShowsResult,
     ]
     const hasContent = results.some((r) => (r.data as MediaListProps | null)?.results?.length)
 
@@ -105,9 +122,7 @@ async function renderHome() {
         return (
             <PageContainer className='flex flex-col items-center justify-center gap-2 py-16 text-center'>
                 <p className='text-sm text-muted-foreground'>No content available.</p>
-                {tmdbError && (
-                    <p className='text-xs text-destructive bg-destructive/10 rounded-lg px-3 py-1.5 max-w-sm'>{tmdbError}</p>
-                )}
+                {tmdbError && <p className='text-xs text-destructive bg-destructive/10 rounded-lg px-3 py-1.5 max-w-sm'>{tmdbError}</p>}
             </PageContainer>
         )
     }
@@ -121,30 +136,17 @@ async function renderHome() {
             <div className='flex flex-col w-full'>
                 <h1 className='sr-only'>Tendril home</h1>
                 <HeroCarousel items={heroSlides} original={!!ms.settings.original_title} />
-                <PageContainer
-                    padTop={heroSlides.length === 0}
-                    className={`relative flex flex-col gap-sec overflow-hidden ${heroSlides.length > 0 ? '-mt-6' : ''}`}
-                >
+                <PageContainer padTop={heroSlides.length === 0} className={`relative flex flex-col gap-sec overflow-hidden ${heroSlides.length > 0 ? '-mt-6' : ''}`}>
                     <ContinueRail items={upNext} max={8} />
                     <ComingUp items={soon} />
                     <MediaSection title='Top 10 today' items={trendingDailyResult.data} ranked />
                     {watchlistDetails.length > 0 && (
-                        <MediaSection
-                            title='Your watchlist'
-                            items={watchlistDetails}
-                            href='/library/watchlist'
-                            sub={(item) => serviceSub(item, services, region)}
-                        />
+                        <MediaSection title='Your watchlist' items={watchlistDetails} href='/library/watchlist' sub={(item) => serviceSub(item, services, region)} />
                     )}
-                    {topPicks.length > 0 && (
-                        <MediaSection title='Picked for you' items={topPicks} href='/for-you' filterable />
-                    )}
+                    {topPicks.length > 0 && <MediaSection title='Picked for you' items={topPicks} href='/for-you' filterable />}
                     <MediaSection
                         title='New this week'
-                        items={[
-                            ...(thisWeekMoviesResult.data?.results ?? []),
-                            ...(thisWeekShowsResult.data?.results ?? []),
-                        ].sort((a, b) => b.popularity - a.popularity)}
+                        items={[...(thisWeekMoviesResult.data?.results ?? []), ...(thisWeekShowsResult.data?.results ?? [])].sort((a, b) => b.popularity - a.popularity)}
                     />
                     <MediaSection title='Trending' items={trendingResult.data} href='/browse?list=trending' filterable />
                     <PairedSection title='Out now' movies={newMoviesResult.data} shows={newShowsResult.data} browse={['movie_now', 'tv_today']} />

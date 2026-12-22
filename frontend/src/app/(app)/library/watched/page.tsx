@@ -33,9 +33,7 @@ async function renderPage() {
             <PageHead title='Watched' />
             {rows.length ? (
                 <>
-                    <Toolbar actions={unrated ? <Link href='/library/rate'>Rate {unrated} unrated ›</Link> : undefined}>
-                        {plural(rows.length, 'title')}
-                    </Toolbar>
+                    <Toolbar actions={unrated ? <Link href='/library/rate'>Rate {unrated} unrated ›</Link> : undefined}>{plural(rows.length, 'title')}</Toolbar>
                     <div className='flex flex-col gap-sec'>
                         {[...months].map(([month, items]) => (
                             <section key={month} className='flex flex-col gap-3.5 sm:gap-4.5'>

@@ -1,15 +1,10 @@
-
 function SkeletonRow({ titleW, count = 7 }: { titleW: string; count?: number }) {
     return (
         <div className='flex flex-col gap-3'>
             <div className={`h-2.5 ${titleW} bg-muted animate-pulse rounded shrink-0`} />
             <div className='-mx-gx px-gx flex gap-3 overflow-hidden'>
                 {Array.from({ length: count }, (_, i) => (
-                    <div
-                        key={i}
-                        className='w-[clamp(7.5rem,20vw,11rem)] shrink-0 aspect-[2/3] rounded-xl bg-muted animate-pulse'
-                        style={{ animationDelay: `${i * 60}ms` }}
-                    />
+                    <div key={i} className='w-[clamp(7.5rem,20vw,11rem)] shrink-0 aspect-[2/3] rounded-xl bg-muted animate-pulse' style={{ animationDelay: `${i * 60}ms` }} />
                 ))}
             </div>
         </div>

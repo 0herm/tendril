@@ -40,17 +40,24 @@ export default function NavBar() {
         }
         document.addEventListener('keydown', down)
         setSince(readAt())
-        loadFeed(6).then(setFeed).catch(() => {})
+        loadFeed(6)
+            .then(setFeed)
+            .catch(() => {})
         const bell = bellRef.current
         const onToggle = (e: Event) => {
             if ((e as ToggleEvent).newState !== 'open') return
             setListSince(readAt())
             markRead()
             setTimeout(() => setSince(readAt()), 400)
-            loadFeed(6).then(setFeed).catch(() => {})
+            loadFeed(6)
+                .then(setFeed)
+                .catch(() => {})
         }
         bell?.addEventListener('toggle', onToggle)
-        return () => { document.removeEventListener('keydown', down); bell?.removeEventListener('toggle', onToggle) }
+        return () => {
+            document.removeEventListener('keydown', down)
+            bell?.removeEventListener('toggle', onToggle)
+        }
     }, [])
 
     const closeMenu = () => menuRef.current?.hidePopover()
@@ -108,37 +115,43 @@ export default function NavBar() {
                     className={`${popover} right-3 sm:right-[calc(var(--gx)+48px)] w-[min(360px,calc(100vw-24px))] max-h-[70dvh] overflow-y-auto px-4.5 pt-1 pb-3.5 rounded-2xl`}
                 >
                     <h3 className='mt-3 mb-1 text-[15px] font-semibold'>Notifications</h3>
-                    {feed.length
-                        ? feed.map((e) => <FeedItem key={e.id} e={e} fresh={isNew(e, listSince)} small onClick={closeBell} />)
-                        : <p className='mt-1.5 mb-3 text-sm text-muted-foreground'>You’re all caught up.</p>}
+                    {feed.length ? (
+                        feed.map((e) => <FeedItem key={e.id} e={e} fresh={isNew(e, listSince)} small onClick={closeBell} />)
+                    ) : (
+                        <p className='mt-1.5 mb-3 text-sm text-muted-foreground'>You’re all caught up.</p>
+                    )}
                     <div className='flex justify-between pt-2.5 border-t border-border text-sm font-semibold'>
-                        <Link href='/library/notifications' onClick={closeBell} className='hover:underline'>Settings and history</Link>
-                        <Link href='/upcoming' onClick={closeBell} className='hover:underline'>Upcoming</Link>
+                        <Link href='/library/notifications' onClick={closeBell} className='hover:underline'>
+                            Settings and history
+                        </Link>
+                        <Link href='/upcoming' onClick={closeBell} className='hover:underline'>
+                            Upcoming
+                        </Link>
                     </div>
                 </div>
-                <button
-                    type='button'
-                    popoverTarget='account-menu'
-                    aria-label='Account menu'
-                    className={iconBtn}
-                >
+                <button type='button' popoverTarget='account-menu' aria-label='Account menu' className={iconBtn}>
                     <User className='size-[18px]' />
                 </button>
-                <div
-                    ref={menuRef}
-                    id='account-menu'
-                    popover='auto'
-                    role='menu'
-                    className={`${popover} right-3 sm:right-gx w-55 p-1.5 rounded-[14px]`}
-                >
-                    <Link role='menuitem' href='/library' onClick={closeMenu} className={menuItem}>Library</Link>
-                    <Link role='menuitem' href='/library/stats' onClick={closeMenu} className={menuItem}>Stats</Link>
-                    <Link role='menuitem' href='/library/streaming' onClick={closeMenu} className={menuItem}>Streaming services</Link>
-                    <Link role='menuitem' href='/library/settings' onClick={closeMenu} className={menuItem}>Settings</Link>
+                <div ref={menuRef} id='account-menu' popover='auto' role='menu' className={`${popover} right-3 sm:right-gx w-55 p-1.5 rounded-[14px]`}>
+                    <Link role='menuitem' href='/library' onClick={closeMenu} className={menuItem}>
+                        Library
+                    </Link>
+                    <Link role='menuitem' href='/library/stats' onClick={closeMenu} className={menuItem}>
+                        Stats
+                    </Link>
+                    <Link role='menuitem' href='/library/streaming' onClick={closeMenu} className={menuItem}>
+                        Streaming services
+                    </Link>
+                    <Link role='menuitem' href='/library/settings' onClick={closeMenu} className={menuItem}>
+                        Settings
+                    </Link>
                     <button
                         role='menuitem'
                         type='button'
-                        onClick={async () => { await logout(); window.location.assign('/passkey/login') }}
+                        onClick={async () => {
+                            await logout()
+                            window.location.assign('/passkey/login')
+                        }}
                         className={menuItem}
                     >
                         Sign out

@@ -7,11 +7,7 @@ import { getWatchProviders } from '@/utils/tmdbApi'
 import StreamingClient from './client'
 
 async function renderStreamingPage() {
-    const [{ data: settings }, { data: movieProviders }, { data: tvProviders }] = await Promise.all([
-        getUserSettings(),
-        getWatchProviders('movie'),
-        getWatchProviders('tv'),
-    ])
+    const [{ data: settings }, { data: movieProviders }, { data: tvProviders }] = await Promise.all([getUserSettings(), getWatchProviders('movie'), getWatchProviders('tv')])
 
     const providerMap = new Map<number, WatchProvider>()
     for (const p of [...(movieProviders ?? []), ...(tvProviders ?? [])]) {

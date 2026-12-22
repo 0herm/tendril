@@ -18,9 +18,7 @@ async function saveChallenge(db: Db, challenge: string) {
 }
 
 async function consumeChallenge(db: Db, challenge: string) {
-    const { data } = await db.query(
-        `DELETE FROM Challenges WHERE challenge = $1 AND created_at > ${ago('5 minutes')} RETURNING challenge`, [challenge]
-    )
+    const { data } = await db.query(`DELETE FROM Challenges WHERE challenge = $1 AND created_at > ${ago('5 minutes')} RETURNING challenge`, [challenge])
     return (data?.length ?? 0) > 0
 }
 
@@ -54,7 +52,9 @@ export async function deleteSession(db: Db, token: string) {
 
 export async function registrationOptions(db: Db, env: AuthEnv) {
     if (await hasCredentials(db)) throw new Error('A passkey already exists')
-    const options = await (await webauthn()).generateRegistrationOptions({
+    const options = await (
+        await webauthn()
+    ).generateRegistrationOptions({
         rpName: 'Tendril',
         rpID: env.RP_ID,
         userName: 'tendril-user',
@@ -69,7 +69,9 @@ export async function registrationOptions(db: Db, env: AuthEnv) {
 export async function verifyRegistration(db: Db, env: AuthEnv, response: RegistrationResponseJSON): Promise<number> {
     if (await hasCredentials(db)) throw new Error('A passkey already exists')
 
-    const verification = await (await webauthn()).verifyRegistrationResponse({
+    const verification = await (
+        await webauthn()
+    ).verifyRegistrationResponse({
         response,
         expectedChallenge: (challenge) => consumeChallenge(db, challenge),
         expectedOrigin: env.ORIGIN,
@@ -85,7 +87,7 @@ export async function verifyRegistration(db: Db, env: AuthEnv, response: Registr
         `INSERT INTO Credentials (id, user_id, public_key, counter, device_type, backed_up, transports)
          VALUES ($1, $2, $3, $4, $5, $6, $7)
          ON CONFLICT (id) DO UPDATE SET counter = excluded.counter`,
-        [credential.id, userId, credential.publicKey, credential.counter, credentialDeviceType, credentialBackedUp, credential.transports ?? []]
+        [credential.id, userId, credential.publicKey, credential.counter, credentialDeviceType, credentialBackedUp, credential.transports ?? []],
     )
     if (error) throw new Error(error)
     return userId
@@ -93,7 +95,9 @@ export async function verifyRegistration(db: Db, env: AuthEnv, response: Registr
 
 export async function authenticationOptions(db: Db, env: AuthEnv) {
     const { data: creds } = await db.query<{ id: string; transports: string[] | null }>('SELECT id, transports FROM Credentials')
-    const options = await (await webauthn()).generateAuthenticationOptions({
+    const options = await (
+        await webauthn()
+    ).generateAuthenticationOptions({
         rpID: env.RP_ID,
         userVerification: 'preferred',
         allowCredentials: (creds ?? []).map((c) => ({ id: c.id, transports: c.transports ?? [] })),
@@ -103,12 +107,20 @@ export async function authenticationOptions(db: Db, env: AuthEnv) {
 }
 
 export async function verifyAuthentication(db: Db, env: AuthEnv, response: AuthenticationResponseJSON): Promise<number> {
-    const { data: credential } = first(await db.query<{
-        id: string; user_id: number; public_key: Uint8Array; counter: string; transports: string[] | null
-    }>('SELECT id, user_id, public_key, counter, transports FROM Credentials WHERE id = $1', [response.id]))
+    const { data: credential } = first(
+        await db.query<{
+            id: string
+            user_id: number
+            public_key: Uint8Array
+            counter: string
+            transports: string[] | null
+        }>('SELECT id, user_id, public_key, counter, transports FROM Credentials WHERE id = $1', [response.id]),
+    )
     if (!credential) throw new Error('Credential not found')
 
-    const verification = await (await webauthn()).verifyAuthenticationResponse({
+    const verification = await (
+        await webauthn()
+    ).verifyAuthenticationResponse({
         response,
         expectedChallenge: (challenge) => consumeChallenge(db, challenge),
         expectedOrigin: env.ORIGIN,

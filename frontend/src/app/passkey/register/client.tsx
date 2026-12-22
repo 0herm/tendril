@@ -31,18 +31,11 @@ export default function RegisterClient() {
 
     return (
         <AuthPageShell title='Create your account' description='Tendril uses a passkey, so there’s no password to make up or forget.'>
-            {error && (
-                <p className='text-xs text-destructive/90 bg-destructive/8 border border-destructive/15 rounded-xl px-4 py-2.5 text-center leading-relaxed'>
-                    {error}
-                </p>
-            )}
+            {error && <p className='text-xs text-destructive/90 bg-destructive/8 border border-destructive/15 rounded-xl px-4 py-2.5 text-center leading-relaxed'>{error}</p>}
             <PasskeyButton onClick={handleRegister} loading={loading}>
                 {loading ? 'Creating passkey…' : 'Create passkey'}
             </PasskeyButton>
-            <Link
-                href='/passkey/login'
-                className='mt-1 text-center text-sm text-muted-foreground hover:text-foreground'
-            >
+            <Link href='/passkey/login' className='mt-1 text-center text-sm text-muted-foreground hover:text-foreground'>
                 Already have one? <span className='text-foreground'>Sign in</span>
             </Link>
         </AuthPageShell>

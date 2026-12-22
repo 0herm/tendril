@@ -40,14 +40,12 @@ export default function ContinueCard({ initial, className = '' }: { initial: UpN
                         'after:absolute after:inset-0 after:z-1 after:rounded-[inherit] after:ring-1 after:ring-inset after:ring-border'
                     }
                 >
-                    {still
-                        ? <img src={tmdbImg(still, 'w780')} alt='' loading='lazy' className='size-full object-cover' />
-                        : <span className='absolute inset-0 grid place-items-center display text-muted-foreground'>{u.show.name}</span>}
-                    {isNew && (
-                        <span className='absolute z-2 left-3 top-3 px-2 py-[3px] rounded-md bg-brand text-brand-foreground text-xs font-[650]'>
-                            New episode
-                        </span>
+                    {still ? (
+                        <img src={tmdbImg(still, 'w780')} alt='' loading='lazy' className='size-full object-cover' />
+                    ) : (
+                        <span className='absolute inset-0 grid place-items-center display text-muted-foreground'>{u.show.name}</span>
                     )}
+                    {isNew && <span className='absolute z-2 left-3 top-3 px-2 py-[3px] rounded-md bg-brand text-brand-foreground text-xs font-[650]'>New episode</span>}
                     <span
                         title={`Season ${u.season}: ${u.seasonWatched} of ${u.seasonAired} watched`}
                         className='absolute z-2 left-3.5 right-[58px] bottom-[25px] h-[3px] rounded-xs bg-white/25 overflow-hidden'
@@ -75,11 +73,14 @@ export default function ContinueCard({ initial, className = '' }: { initial: UpN
                 </button>
             </div>
             <div className='flex items-baseline gap-3 mt-3'>
-                <Link href={href} className='min-w-0 truncate text-[15px] font-semibold'>{u.show.name}</Link>
+                <Link href={href} className='min-w-0 truncate text-[15px] font-semibold'>
+                    {u.show.name}
+                </Link>
                 {u.ep?.runtime ? <span className='ml-auto shrink-0 text-[13px] text-muted-foreground tabular-nums'>{formatRuntime(u.ep.runtime)}</span> : null}
             </div>
             <div className='mt-0.5 text-sm text-muted-foreground truncate' title={name}>
-                {label}{name && ` · ${name}`}
+                {label}
+                {name && ` · ${name}`}
             </div>
         </article>
     )
@@ -89,9 +90,13 @@ export function ContinueRail({ items, max = Infinity }: { items: UpNext[]; max?:
     if (!items.length) return null
     return (
         <section className='flex flex-col gap-3.5 sm:gap-4.5'>
-            <SectionHeading href='/library/watching' linkLabel={`All ${items.length}`}>Continue watching</SectionHeading>
+            <SectionHeading href='/library/watching' linkLabel={`All ${items.length}`}>
+                Continue watching
+            </SectionHeading>
             <Rail>
-                {items.slice(0, max).map((u) => <ContinueCard key={u.show.id} initial={u} className='w-[290px] sm:w-[384px]' />)}
+                {items.slice(0, max).map((u) => (
+                    <ContinueCard key={u.show.id} initial={u} className='w-[290px] sm:w-[384px]' />
+                ))}
             </Rail>
         </section>
     )

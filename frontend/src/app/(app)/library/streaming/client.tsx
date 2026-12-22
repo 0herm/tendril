@@ -16,7 +16,11 @@ export default function StreamingClient({ providers, saved, region }: { provider
         const next = picked.includes(id) ? picked.filter((p) => p !== id) : [...picked, id]
         setPicked(next)
         const { error } = await updateUser({ streaming_providers: next })
-        if (error) { setPicked(prev); setError('Couldn’t save that change. Try again.'); return }
+        if (error) {
+            setPicked(prev)
+            setError('Couldn’t save that change. Try again.')
+            return
+        }
         setError('')
         forgetAppSettings()
     }

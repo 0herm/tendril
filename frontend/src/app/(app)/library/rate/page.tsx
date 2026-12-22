@@ -10,7 +10,9 @@ import { PageHead } from '@/components/library/library'
 import RateClient, { skipped, type RateItem } from './client'
 
 const toItem = (d: MediaItemProps, type: MediaType, seen: boolean): RateItem => ({
-    tmdbId: d.id, type, seen,
+    tmdbId: d.id,
+    type,
+    seen,
     title: displayTitle(d),
     poster: d.poster_path,
     date: releaseDate(d),
@@ -23,10 +25,14 @@ async function renderPage() {
     const watched = data ?? []
     const skip = skipped()
     const unrated = watched.filter((w) => w.rating == null && !skip.has(w.tmdb_id)).slice(0, 40)
-    const seen = (await Promise.all(unrated.map(async (w) => {
-        const d = await detailsOf(w)
-        return d ? toItem(d, w.type, true) : null
-    }))).filter((x) => x !== null)
+    const seen = (
+        await Promise.all(
+            unrated.map(async (w) => {
+                const d = await detailsOf(w)
+                return d ? toItem(d, w.type, true) : null
+            }),
+        )
+    ).filter((x) => x !== null)
 
     const known = new Set([...watched.map((w) => w.tmdb_id), ...skip])
     const today = new Date().toISOString().slice(0, 10)

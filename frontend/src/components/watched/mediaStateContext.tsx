@@ -32,23 +32,35 @@ export function MediaStateProvider({ state, hideWatched, children }: { state: Me
     const [listedSet, setListedSet] = useState(() => new Set(state.list.listedIds))
 
     function setWatched(id: number, on: boolean) {
-        setWatchedSet(prev => { const s = new Set(prev); if (on) s.add(id); else s.delete(id); return s })
+        setWatchedSet((prev) => {
+            const s = new Set(prev)
+            if (on) s.add(id)
+            else s.delete(id)
+            return s
+        })
     }
 
     function setListed(id: number, on: boolean) {
-        setListedSet(prev => { const s = new Set(prev); if (on) s.add(id); else s.delete(id); return s })
+        setListedSet((prev) => {
+            const s = new Set(prev)
+            if (on) s.add(id)
+            else s.delete(id)
+            return s
+        })
     }
 
     return (
-        <MediaStateContext.Provider value={{
-            listId: state.list.listId,
-            streamingProviders: state.settings.streaming_providers ?? [],
-            region: state.settings.region,
-            isWatched: (id) => watchedSet.has(id),
-            isListed: (id) => listedSet.has(id),
-            setWatched,
-            setListed,
-        }}>
+        <MediaStateContext.Provider
+            value={{
+                listId: state.list.listId,
+                streamingProviders: state.settings.streaming_providers ?? [],
+                region: state.settings.region,
+                isWatched: (id) => watchedSet.has(id),
+                isListed: (id) => listedSet.has(id),
+                setWatched,
+                setListed,
+            }}
+        >
             {children}
         </MediaStateContext.Provider>
     )

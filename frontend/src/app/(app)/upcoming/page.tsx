@@ -48,16 +48,16 @@ function Day({ date, items, services, region }: { date: string; items: Soon[]; s
                                 <b className='block text-[15px] font-semibold truncate'>{s.title}</b>
                                 <small className='block mt-0.5 text-sm text-muted-foreground truncate'>{s.what}</small>
                             </span>
-                            {pv
-                                ? (
-                                    <img
-                                        src={tmdbImg(pv.logo_path, 'w92')}
-                                        alt={pv.provider_name}
-                                        title={pv.provider_name}
-                                        className='size-7 sm:size-[30px] rounded-lg ring-1 ring-border'
-                                    />
-                                )
-                                : <span />}
+                            {pv ? (
+                                <img
+                                    src={tmdbImg(pv.logo_path, 'w92')}
+                                    alt={pv.provider_name}
+                                    title={pv.provider_name}
+                                    className='size-7 sm:size-[30px] rounded-lg ring-1 ring-border'
+                                />
+                            ) : (
+                                <span />
+                            )}
                         </Link>
                     )
                 })}
@@ -67,11 +67,10 @@ function Day({ date, items, services, region }: { date: string; items: Soon[]; s
 }
 
 async function renderPage() {
-    const airingP = getUpcomingShows().then((r) => Promise.all((r.data?.results ?? []).slice(0, 12)
-        .map(async (s) => ({ ...s, next: (await getDetailsShow(s.id, false)).data?.next_episode_to_air }))))
-    const [ms, lists, tracked, cinema, followed] = await Promise.all([
-        loadMediaState(), getLists(), getTrackedShows(), getUpcomingMovies(), followedSoon(),
-    ])
+    const airingP = getUpcomingShows().then((r) =>
+        Promise.all((r.data?.results ?? []).slice(0, 12).map(async (s) => ({ ...s, next: (await getDetailsShow(s.id, false)).data?.next_episode_to_air }))),
+    )
+    const [ms, lists, tracked, cinema, followed] = await Promise.all([loadMediaState(), getLists(), getTrackedShows(), getUpcomingMovies(), followedSoon()])
     const services = ms.settings.streaming_providers ?? []
     const region = ms.settings.region
 
@@ -82,8 +81,7 @@ async function renderPage() {
     const byDay = new Map<string, Soon[]>()
     for (const s of agenda) byDay.set(s.date, [...(byDay.get(s.date) ?? []), s])
 
-    const soonInCinemas = (cinema.data?.results ?? []).filter((m) => m.release_date && daysUntil(m.release_date) >= 0)
-        .sort((a, b) => a.release_date.localeCompare(b.release_date))
+    const soonInCinemas = (cinema.data?.results ?? []).filter((m) => m.release_date && daysUntil(m.release_date) >= 0).sort((a, b) => a.release_date.localeCompare(b.release_date))
     const airing = await airingP
 
     return (
@@ -93,7 +91,9 @@ async function renderPage() {
             </PageHead>
             {byDay.size ? (
                 <div className='max-w-[1000px]'>
-                    {[...byDay].map(([date, items]) => <Day key={date} date={date} items={items} services={services} region={region} />)}
+                    {[...byDay].map(([date, items]) => (
+                        <Day key={date} date={date} items={items} services={services} region={region} />
+                    ))}
                 </div>
             ) : (
                 <Empty cta={{ href: '/discover', label: 'Browse Discover' }}>

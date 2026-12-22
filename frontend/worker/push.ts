@@ -5,14 +5,21 @@ export type VapidKeys = { publicKey: string; privateKey: string; subject: string
 const enc = new TextEncoder()
 
 export const b64url = {
-    encode: (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''),
+    encode: (bytes: Uint8Array) =>
+        btoa(String.fromCharCode(...bytes))
+            .replace(/\+/g, '-')
+            .replace(/\//g, '_')
+            .replace(/=+$/, ''),
     decode: (s: string) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0)),
 }
 
 function concat(...parts: Uint8Array[]) {
     const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0))
     let offset = 0
-    for (const p of parts) { out.set(p, offset); offset += p.length }
+    for (const p of parts) {
+        out.set(p, offset)
+        offset += p.length
+    }
     return out
 }
 
@@ -23,10 +30,19 @@ async function hkdf(salt: Uint8Array, ikm: Uint8Array, info: Uint8Array, bytes: 
 
 export async function vapidHeader(endpoint: string, vapid: VapidKeys) {
     const pub = b64url.decode(vapid.publicKey)
-    const key = await crypto.subtle.importKey('jwk', {
-        kty: 'EC', crv: 'P-256', d: vapid.privateKey,
-        x: b64url.encode(pub.slice(1, 33)), y: b64url.encode(pub.slice(33, 65)),
-    }, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign'])
+    const key = await crypto.subtle.importKey(
+        'jwk',
+        {
+            kty: 'EC',
+            crv: 'P-256',
+            d: vapid.privateKey,
+            x: b64url.encode(pub.slice(1, 33)),
+            y: b64url.encode(pub.slice(33, 65)),
+        },
+        { name: 'ECDSA', namedCurve: 'P-256' },
+        false,
+        ['sign'],
+    )
 
     const json = (o: object) => b64url.encode(enc.encode(JSON.stringify(o)))
     const unsigned = `${json({ typ: 'JWT', alg: 'ES256' })}.${json({
@@ -41,8 +57,8 @@ export async function vapidHeader(endpoint: string, vapid: VapidKeys) {
 export async function encrypt(sub: PushSubscriptionJSON, payload: string) {
     const uaPublic = b64url.decode(sub.keys.p256dh)
     const authSecret = b64url.decode(sub.keys.auth)
-    const local = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']) as CryptoKeyPair
-    const asPublic = new Uint8Array(await crypto.subtle.exportKey('raw', local.publicKey) as ArrayBuffer)
+    const local = (await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits'])) as CryptoKeyPair
+    const asPublic = new Uint8Array((await crypto.subtle.exportKey('raw', local.publicKey)) as ArrayBuffer)
     const uaKey = await crypto.subtle.importKey('raw', uaPublic, { name: 'ECDH', namedCurve: 'P-256' }, false, [])
     const ecdh = { name: 'ECDH', public: uaKey }
     const ecdhSecret = new Uint8Array(await crypto.subtle.deriveBits(ecdh, local.privateKey, 256))

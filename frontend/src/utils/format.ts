@@ -14,7 +14,7 @@ export function languageName(code: string, locale: string) {
     }
 }
 
-export const tmdbImg = (path: string | null | undefined, size = 'w342') => path ? `https://image.tmdb.org/t/p/${size}${path}` : ''
+export const tmdbImg = (path: string | null | undefined, size = 'w342') => (path ? `https://image.tmdb.org/t/p/${size}${path}` : '')
 
 type Titled = { title?: string; name?: string; original_title?: string; original_name?: string; original_language?: string; images?: { logos: ImageItem[] } }
 
@@ -24,13 +24,11 @@ export function pickLogo(d?: Titled | null, original?: boolean) {
     return logos?.find((l) => l.iso_639_1 === 'en') ?? logos?.[0] ?? null
 }
 
-export const displayTitle = (d: Titled, original?: boolean) =>
-    (original ? d.original_title ?? d.original_name : undefined) ?? d.title ?? d.name ?? ''
+export const displayTitle = (d: Titled, original?: boolean) => (original ? (d.original_title ?? d.original_name) : undefined) ?? d.title ?? d.name ?? ''
 
 export const releaseDate = (d: { release_date?: string | null; first_air_date?: string | null }) => d.release_date || d.first_air_date || ''
 
-export const logoWidth = (aspect: number, w: number, h: number) =>
-    Math.round(Math.min(w, Math.sqrt(w * h * 0.6 * aspect), h * aspect))
+export const logoWidth = (aspect: number, w: number, h: number) => Math.round(Math.min(w, Math.sqrt(w * h * 0.6 * aspect), h * aspect))
 
 const midnight = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
 
@@ -49,7 +47,7 @@ export function when(date: string) {
     return fmtDate(date, Math.abs(n) > 300 ? undefined : { day: 'numeric', month: 'short' })
 }
 
-export const realEpisodeName = (name?: string | null) => name && !/^Episode \d+$/.test(name) ? name : ''
+export const realEpisodeName = (name?: string | null) => (name && !/^Episode \d+$/.test(name) ? name : '')
 
 export function serviceSub(item: MediaItemProps, services: number[], region: string) {
     const d = item as { release_date?: string; first_air_date?: string; 'watch/providers'?: WatchProviders }
@@ -61,8 +59,15 @@ export function serviceSub(item: MediaItemProps, services: number[], region: str
 
 export const plural = (n: number, word: string, pl = `${word}s`) => `${n.toLocaleString('en-GB')} ${n === 1 ? word : pl}`
 
-export const whenIn = (date: string) => { const w = when(date); return /^\d/.test(w) ? `on ${w}` : w[0].toLowerCase() + w.slice(1) }
+export const whenIn = (date: string) => {
+    const w = when(date)
+    return /^\d/.test(w) ? `on ${w}` : w[0].toLowerCase() + w.slice(1)
+}
 
 export function countryName(code: string) {
-    try { return new Intl.DisplayNames(['en-GB'], { type: 'region' }).of(code) ?? code } catch { return code }
+    try {
+        return new Intl.DisplayNames(['en-GB'], { type: 'region' }).of(code) ?? code
+    } catch {
+        return code
+    }
 }

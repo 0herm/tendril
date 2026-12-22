@@ -31,7 +31,12 @@ function FollowButton({ id, name, initial }: { id: number; name: string; initial
 
 async function renderPage(id: number) {
     const [{ data: c }, ms, { data: followed }] = await Promise.all([getMovieCollection(id), loadMediaState(), getFollowed()])
-    if (!c) return <div className='px-gx pt-[calc(var(--spacing-hh)+1.25rem)]'><Empty cta={{ href: '/', label: 'Go home' }}>That collection isn’t on TMDB.</Empty></div>
+    if (!c)
+        return (
+            <div className='px-gx pt-[calc(var(--spacing-hh)+1.25rem)]'>
+                <Empty cta={{ href: '/', label: 'Go home' }}>That collection isn’t on TMDB.</Empty>
+            </div>
+        )
 
     const watchedIds = new Set(ms.watched.map((w) => w.tmdb_id))
     const parts = [...c.parts].sort((a, b) => (a.release_date || '9999').localeCompare(b.release_date || '9999'))
@@ -47,8 +52,18 @@ async function renderPage(id: number) {
                     <h1 className='mb-3.5 sm:mb-5 display text-4xl sm:text-6xl leading-[0.98] tracking-[-0.035em] wrap-anywhere'>{c.name}</h1>
                     <div className='flex flex-wrap items-center gap-x-2.5 text-sm sm:text-[15px] text-subtle-foreground'>
                         <span>{plural(parts.length, 'movie')}</span>
-                        {years.length > 0 && <><span className='text-white/30'>·</span><span>{years[0]}–{years.at(-1)}</span></>}
-                        <span className='text-white/30'>·</span><span>{seen} of {parts.length} watched</span>
+                        {years.length > 0 && (
+                            <>
+                                <span className='text-white/30'>·</span>
+                                <span>
+                                    {years[0]}–{years.at(-1)}
+                                </span>
+                            </>
+                        )}
+                        <span className='text-white/30'>·</span>
+                        <span>
+                            {seen} of {parts.length} watched
+                        </span>
                     </div>
                     {c.overview && <p className='mt-4.5 max-w-[58ch] text-[15px] sm:text-base leading-relaxed text-subtle-foreground'>{c.overview}</p>}
                     <FollowButton id={c.id} name={c.name} initial={!!followed?.some((f) => f.id === c.id)} />

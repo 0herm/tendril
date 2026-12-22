@@ -15,8 +15,20 @@ import { countryName, plural } from '@/utils/format'
 
 type Option = [value: string, label: string]
 
-function PickerRow({ label, hint, value, options, onChange, state }: {
-    label: string; hint: string; value: string; options: Option[]; onChange: (v: string) => void; state?: Saving
+function PickerRow({
+    label,
+    hint,
+    value,
+    options,
+    onChange,
+    state,
+}: {
+    label: string
+    hint: string
+    value: string
+    options: Option[]
+    onChange: (v: string) => void
+    state?: Saving
 }) {
     return (
         <label className={`${row} hover:bg-white/4 has-[select:focus-visible]:outline-2 has-[select:focus-visible]:-outline-offset-2 has-[select:focus-visible]:outline-brand`}>
@@ -24,7 +36,11 @@ function PickerRow({ label, hint, value, options, onChange, state }: {
             <span className='text-[15px] text-subtle-foreground truncate max-w-[45%]'>{options.find(([v]) => v === value)?.[1] ?? value}</span>
             <ChevronsUpDown aria-hidden className='size-4 text-muted-foreground shrink-0' />
             <select value={value} onChange={(e) => onChange(e.target.value)} aria-label={label} className='absolute inset-0 w-full opacity-0 cursor-pointer'>
-                {options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                {options.map(([v, l]) => (
+                    <option key={v} value={v}>
+                        {l}
+                    </option>
+                ))}
             </select>
         </label>
     )
@@ -84,30 +100,55 @@ function Settings({ initial, languages, countries, timezones }: { initial: UserS
 
             <Group title='Content'>
                 <PickerRow
-                    label='Language' hint='Titles and overviews from TMDB.'
-                    value={s.language || 'en-GB'} options={languages} onChange={(v) => save('language', v)} state={state.language}
+                    label='Language'
+                    hint='Titles and overviews from TMDB.'
+                    value={s.language || 'en-GB'}
+                    options={languages}
+                    onChange={(v) => save('language', v)}
+                    state={state.language}
                 />
                 <PickerRow
-                    label='Region' hint='Where to watch, release dates and your services.'
-                    value={s.region || 'GB'} options={countries} onChange={(v) => save('region', v)} state={state.region}
+                    label='Region'
+                    hint='Where to watch, release dates and your services.'
+                    value={s.region || 'GB'}
+                    options={countries}
+                    onChange={(v) => save('region', v)}
+                    state={state.region}
                 />
                 <PickerRow
-                    label='Time zone' hint='Air dates follow it.'
-                    value={s.timezone || 'Europe/London'} options={timezones} onChange={(v) => save('timezone', v)} state={state.timezone}
+                    label='Time zone'
+                    hint='Air dates follow it.'
+                    value={s.timezone || 'Europe/London'}
+                    options={timezones}
+                    onChange={(v) => save('timezone', v)}
+                    state={state.timezone}
                 />
             </Group>
 
             <Group title='Display'>
-                <SwitchRow label='Original titles' hint='Show titles in their original language.' checked={!!s.original_title}
-                    onChange={(v) => save('original_title', v)} state={state.original_title} />
-                <SwitchRow label='Adult content' hint='Include adult titles in search and Discover.' checked={!!s.include_adult}
-                    onChange={(v) => save('include_adult', v)} state={state.include_adult} />
+                <SwitchRow
+                    label='Original titles'
+                    hint='Show titles in their original language.'
+                    checked={!!s.original_title}
+                    onChange={(v) => save('original_title', v)}
+                    state={state.original_title}
+                />
+                <SwitchRow
+                    label='Adult content'
+                    hint='Include adult titles in search and Discover.'
+                    checked={!!s.include_adult}
+                    onChange={(v) => save('include_adult', v)}
+                    state={state.include_adult}
+                />
             </Group>
 
             <Group title='Your data'>
                 <div className={row}>
                     <RowText label='Download your data' hint='Everything you’ve tracked, your lists and settings, as a JSON file.' />
-                    <a href='/api/export' download className={buttonClasses('glass', 'sm')}><Download className='size-4' />Download</a>
+                    <a href='/api/export' download className={buttonClasses('glass', 'sm')}>
+                        <Download className='size-4' />
+                        Download
+                    </a>
                 </div>
                 <div className={row}>
                     <span className='flex-1 min-w-0 flex flex-col gap-0.5'>
@@ -116,16 +157,31 @@ function Settings({ initial, languages, countries, timezones }: { initial: UserS
                             {importNote?.text ?? 'Adds a Tendril JSON backup to this account.'}
                         </span>
                     </span>
-                    <input ref={file} type='file' accept='application/json,.json' className='hidden'
-                        onChange={(e) => { const f = e.target.files?.[0]; if (f) importFile(f); e.target.value = '' }} />
-                    <button type='button' onClick={() => file.current?.click()} className={buttonClasses('glass', 'sm')}><Upload className='size-4' />Import</button>
+                    <input
+                        ref={file}
+                        type='file'
+                        accept='application/json,.json'
+                        className='hidden'
+                        onChange={(e) => {
+                            const f = e.target.files?.[0]
+                            if (f) importFile(f)
+                            e.target.value = ''
+                        }}
+                    />
+                    <button type='button' onClick={() => file.current?.click()} className={buttonClasses('glass', 'sm')}>
+                        <Upload className='size-4' />
+                        Import
+                    </button>
                 </div>
             </Group>
 
             <Group title='Account'>
                 <button
                     type='button'
-                    onClick={async () => { await logout(); window.location.assign('/passkey/login') }}
+                    onClick={async () => {
+                        await logout()
+                        window.location.assign('/passkey/login')
+                    }}
                     className={`${row} w-full text-left cursor-pointer hover:bg-destructive/8`}
                 >
                     <span className='flex-1 flex flex-col gap-0.5'>
@@ -140,17 +196,19 @@ function Settings({ initial, languages, countries, timezones }: { initial: UserS
 }
 
 async function renderSettingsPage() {
-    const [{ data: settings }, { data: countriesData }, { data: languagesData }, { data: timezonesData }] =
-        await Promise.all([getUserSettings(), getCountries(), getLanguages(), getTimezones()])
+    const [{ data: settings }, { data: countriesData }, { data: languagesData }, { data: timezonesData }] = await Promise.all([
+        getUserSettings(),
+        getCountries(),
+        getLanguages(),
+        getTimezones(),
+    ])
     if (!settings) return <p className='text-sm text-muted-foreground'>No user found.</p>
 
     const languages: Option[] = (languagesData ?? [])
         .filter((l) => l.english_name)
         .sort((a, b) => a.english_name.localeCompare(b.english_name))
         .map((l) => [l.iso_639_1 === settings.language?.split('-')[0] ? settings.language : l.iso_639_1, l.english_name])
-    const countries: Option[] = (countriesData ?? [])
-        .map((c): Option => [c.iso_3166_1, c.english_name || countryName(c.iso_3166_1)])
-        .sort((a, b) => a[1].localeCompare(b[1]))
+    const countries: Option[] = (countriesData ?? []).map((c): Option => [c.iso_3166_1, c.english_name || countryName(c.iso_3166_1)]).sort((a, b) => a[1].localeCompare(b[1]))
     const zones = Intl.supportedValuesOf?.('timeZone') ?? (timezonesData ?? []).flatMap((t) => t.zones)
     const timezones: Option[] = [...new Set([...zones, settings.timezone || 'Europe/London'])].sort().map((z) => [z, z.replaceAll('_', ' ')])
 

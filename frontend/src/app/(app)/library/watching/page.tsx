@@ -15,7 +15,9 @@ async function renderPage() {
                 <>
                     <Toolbar>{plural(upNext.length, 'show')} in progress</Toolbar>
                     <div className='grid grid-cols-1 sm:grid-cols-[repeat(auto-fill,minmax(320px,1fr))] gap-x-4.5 gap-y-8'>
-                        {upNext.map((u) => <ContinueCard key={u.show.id} initial={u} />)}
+                        {upNext.map((u) => (
+                            <ContinueCard key={u.show.id} initial={u} />
+                        ))}
                     </div>
                 </>
             ) : (

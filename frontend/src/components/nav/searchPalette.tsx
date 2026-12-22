@@ -26,7 +26,10 @@ export default function SearchPalette({ open, onOpenChange }: { open: boolean; o
         setResults([])
         setActiveIndex(-1)
         const t = setTimeout(() => inputRef.current?.focus(), 50)
-        return () => { clearTimeout(t); document.body.style.overflow = '' }
+        return () => {
+            clearTimeout(t)
+            document.body.style.overflow = ''
+        }
     }, [open])
 
     useEffect(() => {
@@ -47,9 +50,14 @@ export default function SearchPalette({ open, onOpenChange }: { open: boolean; o
                     setResults(items.slice(0, 8))
                     setActiveIndex(items.length ? 0 : -1)
                 })
-                .finally(() => { if (!stale) setIsPending(false) })
+                .finally(() => {
+                    if (!stale) setIsPending(false)
+                })
         }, 250)
-        return () => { stale = true; clearTimeout(t) }
+        return () => {
+            stale = true
+            clearTimeout(t)
+        }
     }, [query])
 
     function goTo(item: TrendingItemProps) {
@@ -83,7 +91,9 @@ export default function SearchPalette({ open, onOpenChange }: { open: boolean; o
         <dialog
             ref={dialogRef}
             onClose={() => onOpenChange(false)}
-            onClick={(e) => { if (e.target === e.currentTarget) onOpenChange(false) }}
+            onClick={(e) => {
+                if (e.target === e.currentTarget) onOpenChange(false)
+            }}
             className={
                 'relative m-auto w-full max-w-[calc(100%-2rem)] sm:max-w-xl h-[min(32rem,calc(100dvh-2rem))] p-0 overflow-hidden ' +
                 'bg-surface-1/95 backdrop-blur-2xl border border-border-strong rounded-3xl shadow-modal'
@@ -105,7 +115,7 @@ export default function SearchPalette({ open, onOpenChange }: { open: boolean; o
                     <kbd
                         className={
                             'hidden sm:inline-flex pointer-coarse:hidden items-center px-1.5 py-0.5 bg-white/5 border border-white/10 ' +
-                                'rounded-md text-[10px] text-muted-foreground font-mono shrink-0'
+                            'rounded-md text-[10px] text-muted-foreground font-mono shrink-0'
                         }
                     >
                         esc
@@ -124,18 +134,12 @@ export default function SearchPalette({ open, onOpenChange }: { open: boolean; o
                                             onClick={() => goTo(item)}
                                             onMouseEnter={() => setActiveIndex(i)}
                                             className={
-                                                'flex items-center gap-3 w-full px-4 py-2 text-left transition-colors cursor-pointer ' +
-                                                    (i === activeIndex ? 'bg-white/6' : '')
+                                                'flex items-center gap-3 w-full px-4 py-2 text-left transition-colors cursor-pointer ' + (i === activeIndex ? 'bg-white/6' : '')
                                             }
                                         >
                                             <div className='relative w-9 aspect-2/3 rounded-md overflow-hidden bg-muted shrink-0 ring-1 ring-white/10'>
                                                 {item.poster_path ? (
-                                                    <Image
-                                                        src={tmdbImg(item.poster_path, 'w92')}
-                                                        alt=''
-                                                        fill
-                                                        className='object-cover'
-                                                    />
+                                                    <Image src={tmdbImg(item.poster_path, 'w92')} alt='' fill className='object-cover' />
                                                 ) : (
                                                     <div className='flex h-full w-full items-center justify-center'>
                                                         <ImageIcon className='h-3.5 w-3.5 text-muted-foreground' />
@@ -145,9 +149,7 @@ export default function SearchPalette({ open, onOpenChange }: { open: boolean; o
                                             <div className='flex flex-col gap-0.5 min-w-0'>
                                                 <span className='text-sm font-medium text-foreground truncate'>{title}</span>
                                                 <span className='flex items-center gap-1.5 text-[11px] text-muted-foreground'>
-                                                    {item.media_type === 'movie'
-                                                        ? <Film className='h-3 w-3' />
-                                                        : <Tv className='h-3 w-3' />}
+                                                    {item.media_type === 'movie' ? <Film className='h-3 w-3' /> : <Tv className='h-3 w-3' />}
                                                     {item.media_type === 'movie' ? 'Movie' : 'Show'}
                                                     {year && <span className='tabular-nums'>· {year}</span>}
                                                 </span>
@@ -161,9 +163,7 @@ export default function SearchPalette({ open, onOpenChange }: { open: boolean; o
                         <div className='flex flex-col items-center justify-center h-full gap-2 text-center px-6'>
                             <Search className='h-5 w-5 text-muted-foreground/30' />
                             <p className='text-xs text-muted-foreground'>
-                                {query.trim().length >= 2 && !isPending
-                                    ? 'No results — try a different spelling.'
-                                    : 'Start typing to search titles.'}
+                                {query.trim().length >= 2 && !isPending ? 'No results — try a different spelling.' : 'Start typing to search titles.'}
                             </p>
                         </div>
                     )}
@@ -174,7 +174,7 @@ export default function SearchPalette({ open, onOpenChange }: { open: boolean; o
                         onClick={goToAll}
                         className={
                             'flex items-center justify-center gap-2 w-full px-4 py-3 border-t border-border shrink-0 ' +
-                                'text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-white/4 transition-colors cursor-pointer'
+                            'text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-white/4 transition-colors cursor-pointer'
                         }
                     >
                         See all results

@@ -29,12 +29,11 @@ function Browse({ title, items, upcoming }: { title: string; items: MediaItemPro
     const [sort, setSort] = useState<Sort>('pop')
     return (
         <>
-            <PageHead title={title}><SortControl value={sort} onChange={setSort} /></PageHead>
+            <PageHead title={title}>
+                <SortControl value={sort} onChange={setSort} />
+            </PageHead>
             <Toolbar>{plural(items.length, 'title')}</Toolbar>
-            <PosterGrid
-                items={sortItems(items, sort)}
-                sub={(i) => upcoming && 'release_date' in i && i.release_date ? when(i.release_date) : year(i)}
-            />
+            <PosterGrid items={sortItems(items, sort)} sub={(i) => (upcoming && 'release_date' in i && i.release_date ? when(i.release_date) : year(i))} />
         </>
     )
 }
@@ -42,10 +41,7 @@ function Browse({ title, items, upcoming }: { title: string; items: MediaItemPro
 async function render(key: string) {
     const list = LISTS[key]
     if (!list) return <NotFoundContent />
-    const [ms, ...pages] = await Promise.all([
-        loadMediaState(),
-        ...[1, 2, 3, 4, 5].map((p) => list.kind ? mediaList(list.kind, list.endpoint!, list.tz, p) : getTrending(p)),
-    ])
+    const [ms, ...pages] = await Promise.all([loadMediaState(), ...[1, 2, 3, 4, 5].map((p) => (list.kind ? mediaList(list.kind, list.endpoint!, list.tz, p) : getTrending(p)))])
     const seen = new Set<number>()
     const items = pages.flatMap((p) => p.data?.results ?? []).filter((i) => !seen.has(i.id) && !!seen.add(i.id))
     return (

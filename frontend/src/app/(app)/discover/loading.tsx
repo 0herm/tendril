@@ -9,11 +9,7 @@ export default function Loading() {
             </div>
             <div className='grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5'>
                 {Array.from({ length: 12 }, (_, i) => (
-                    <div
-                        key={i}
-                        className='h-28 sm:h-32 rounded-2xl bg-muted animate-pulse'
-                        style={{ animationDelay: `${i * 25}ms` }}
-                    />
+                    <div key={i} className='h-28 sm:h-32 rounded-2xl bg-muted animate-pulse' style={{ animationDelay: `${i * 25}ms` }} />
                 ))}
             </div>
         </PageContainer>

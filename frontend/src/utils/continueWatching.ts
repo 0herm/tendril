@@ -7,10 +7,12 @@ export type Ticks = Map<number, Set<number>>
 
 export async function getTrackedShows(): Promise<TrackedShow[]> {
     const { data } = await getContinueWatching()
-    const rows = await Promise.all((data ?? []).map(async (watched) => {
-        const { data: show } = await getDetailsShow(watched.tmdb_id, false)
-        return show ? { show, watched } : null
-    }))
+    const rows = await Promise.all(
+        (data ?? []).map(async (watched) => {
+            const { data: show } = await getDetailsShow(watched.tmdb_id, false)
+            return show ? { show, watched } : null
+        }),
+    )
     return rows.filter((r) => r !== null)
 }
 
@@ -33,8 +35,7 @@ export function ticksOf({ show, watched }: TrackedShow): Ticks {
 export function nextEpisode(t: TrackedShow) {
     const ticks = ticksOf(t)
     const from = Math.min(...ticks.keys())
-    const seasons = t.show.seasons.filter((s) => s.season_number > 0 && s.season_number >= from)
-        .sort((a, b) => a.season_number - b.season_number)
+    const seasons = t.show.seasons.filter((s) => s.season_number > 0 && s.season_number >= from).sort((a, b) => a.season_number - b.season_number)
     for (const s of seasons) {
         const aired = airedIn(t.show, s.season_number)
         const seen = ticks.get(s.season_number) ?? new Set()
@@ -67,6 +68,9 @@ export async function markUpNext(u: UpNext): Promise<WatchedProps | null> {
     const ticks = ticksOf(u)
     ticks.set(u.season, new Set([...(ticks.get(u.season) ?? []), u.episode]))
     const { data, error } = await saveTicks(u.show, ticks)
-    if (error) { console.error(error); return null }
+    if (error) {
+        console.error(error)
+        return null
+    }
     return data
 }

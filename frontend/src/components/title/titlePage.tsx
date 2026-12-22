@@ -19,9 +19,9 @@ import { countryName, daysUntil, displayTitle, fmtDate, formatRuntime, languageN
 type Props = { item: MovieDetailsProps | ShowDetailsProps; region: string; services: number[]; original?: boolean }
 type Fact = { text: React.ReactNode; wide?: boolean }
 
-const PHONE_FADE = 'linear-gradient(0deg, var(--background) 0%, oklch(0.09 0 0 / 0.5) 40%, transparent 70%), ' +
-    'linear-gradient(180deg, oklch(0 0 0 / 0.5), transparent 30%)'
-const DESKTOP_FADE = 'linear-gradient(90deg, oklch(0.09 0 0 / 0.85) 0%, oklch(0.09 0 0 / 0.45) 40%, transparent 70%), ' +
+const PHONE_FADE = 'linear-gradient(0deg, var(--background) 0%, oklch(0.09 0 0 / 0.5) 40%, transparent 70%), ' + 'linear-gradient(180deg, oklch(0 0 0 / 0.5), transparent 30%)'
+const DESKTOP_FADE =
+    'linear-gradient(90deg, oklch(0.09 0 0 / 0.85) 0%, oklch(0.09 0 0 / 0.45) 40%, transparent 70%), ' +
     'linear-gradient(0deg, var(--background) 0%, oklch(0.09 0 0 / 0.6) 25%, transparent 55%), linear-gradient(180deg, oklch(0 0 0 / 0.5), transparent 24%)'
 
 function certification(item: Props['item'], region: string) {
@@ -35,17 +35,23 @@ function certification(item: Props['item'], region: string) {
     }
 }
 
-const median = (xs: number[]) => xs.length ? [...xs].sort((a, b) => a - b)[xs.length >> 1] : null
+const median = (xs: number[]) => (xs.length ? [...xs].sort((a, b) => a - b)[xs.length >> 1] : null)
 
 function Facts({ facts, rating }: { facts: Fact[]; rating: number }) {
     const line = (items: Fact[], cls: string) => (
         <div className={`flex-wrap items-center gap-x-2.5 gap-y-1 text-sm sm:text-[15px] text-subtle-foreground ${cls}`}>
-            {items.map((f, i) => <span key={i} className='contents'>{i > 0 && <span className='text-white/30'>·</span>}<span>{f.text}</span></span>)}
+            {items.map((f, i) => (
+                <span key={i} className='contents'>
+                    {i > 0 && <span className='text-white/30'>·</span>}
+                    <span>{f.text}</span>
+                </span>
+            ))}
             {rating > 0 && (
                 <>
                     <span className='text-white/30'>·</span>
                     <span className='inline-flex items-center gap-1 font-semibold text-foreground'>
-                        <Star className='size-[13px] fill-star stroke-none' />{rating.toFixed(1)}
+                        <Star className='size-[13px] fill-star stroke-none' />
+                        {rating.toFixed(1)}
                     </span>
                 </>
             )}
@@ -53,7 +59,10 @@ function Facts({ facts, rating }: { facts: Fact[]; rating: number }) {
     )
     return (
         <>
-            {line(facts.filter((f) => !f.wide), 'flex sm:hidden')}
+            {line(
+                facts.filter((f) => !f.wide),
+                'flex sm:hidden',
+            )}
             {line(facts, 'hidden sm:flex')}
         </>
     )
@@ -78,7 +87,9 @@ function Overview({ text }: { text: string }) {
 
 function useRow(id: number) {
     const [row, setRow] = useState<WatchedProps | null | undefined>(undefined)
-    useEffect(() => { getWatchedById(id).then(({ data }) => setRow(data ?? null)) }, [id])
+    useEffect(() => {
+        getWatchedById(id).then(({ data }) => setRow(data ?? null))
+    }, [id])
     return [row, setRow] as const
 }
 
@@ -90,7 +101,10 @@ function RateCell({ item, title, media, initial }: { item: Props['item']; title:
         const prev = rating
         setValue(next)
         const { error } = await setRating(item.id, media, title, next || null)
-        if (error) { console.error(error); setValue(prev) }
+        if (error) {
+            console.error(error)
+            setValue(prev)
+        }
     }
     return (
         <Cell label={rating ? `Your rating · ${rating} of 5` : 'Your rating'}>
@@ -110,7 +124,8 @@ function RateCell({ item, title, media, initial }: { item: Props['item']; title:
             </div>
             {item.vote_average > 0 && (
                 <small className='block mt-0.5 text-[13px] text-muted-foreground'>
-                    TMDB {item.vote_average.toFixed(1)}{item.vote_count ? ` from ${plural(item.vote_count, 'vote')}` : ''}
+                    TMDB {item.vote_average.toFixed(1)}
+                    {item.vote_count ? ` from ${plural(item.vote_count, 'vote')}` : ''}
                 </small>
             )}
         </Cell>
@@ -131,8 +146,12 @@ function WhereToWatch({ item, region, services }: Props) {
     const flat = p?.flatrate ?? []
     const stores = new Set([...(p?.rent ?? []), ...(p?.buy ?? [])].map((x) => x.provider_id)).size
     const note = flat.length
-        ? stores ? `Or rent and buy in ${plural(stores, 'store')}` : `Streaming in ${countryName(region)}`
-        : stores ? `Rent or buy in ${plural(stores, 'store')}` : `Not streaming in ${countryName(region)} yet`
+        ? stores
+            ? `Or rent and buy in ${plural(stores, 'store')}`
+            : `Streaming in ${countryName(region)}`
+        : stores
+          ? `Rent or buy in ${plural(stores, 'store')}`
+          : `Not streaming in ${countryName(region)} yet`
     return (
         <Cell label='Where to watch'>
             <div className='flex flex-wrap items-center gap-2'>
@@ -146,7 +165,10 @@ function WhereToWatch({ item, region, services }: Props) {
                     />
                 ))}
                 {flat.length === 1 && <b className='ml-1 text-[15px] font-medium'>{flat[0].provider_name}</b>}
-                <small className='w-full text-[13px] text-muted-foreground'>{note}{(flat.length || stores) ? ' · via JustWatch' : ''}</small>
+                <small className='w-full text-[13px] text-muted-foreground'>
+                    {note}
+                    {flat.length || stores ? ' · via JustWatch' : ''}
+                </small>
             </div>
         </Cell>
     )
@@ -154,7 +176,7 @@ function WhereToWatch({ item, region, services }: Props) {
 
 function Info({ item, region, epRuntime }: { item: Props['item']; region: string; epRuntime: number | null }) {
     const show = 'first_air_date' in item ? item : null
-    const movie = show ? null : item as MovieDetailsProps
+    const movie = show ? null : (item as MovieDetailsProps)
     const crew = item.credits?.crew ?? []
     const who = (jobs: string[]) => [...new Set(crew.filter((c) => jobs.includes(c.job)).map((c) => c.name))].join(', ')
     const kind = show ? 'shows' : 'movies'
@@ -171,12 +193,18 @@ function Info({ item, region, epRuntime }: { item: Props['item']; region: string
         ['Music', who(['Original Music Composer'])],
         ['Cinematography', who(['Director of Photography'])],
         [show ? 'Network' : 'Studio', (show ? show.networks : item.production_companies).map((s) => s.name).join(', ')],
-        ['Genres', item.genres.length > 0 && item.genres.map((g, i) => (
-            <span key={g.id}>
-                {i > 0 && ', '}
-                <Link href={`/discover/${kind}?genre=${g.id}&name=${encodeURIComponent(g.name)}`} className='hover:text-foreground hover:underline'>{g.name}</Link>
-            </span>
-        ))],
+        [
+            'Genres',
+            item.genres.length > 0 &&
+                item.genres.map((g, i) => (
+                    <span key={g.id}>
+                        {i > 0 && ', '}
+                        <Link href={`/discover/${kind}?genre=${g.id}&name=${encodeURIComponent(g.name)}`} className='hover:text-foreground hover:underline'>
+                            {g.name}
+                        </Link>
+                    </span>
+                )),
+        ],
         ['Original language', languageName(item.original_language, 'en')],
         ['Original title', (show ? show.original_name !== show.name && show.original_name : movie!.original_title !== movie!.title && movie!.original_title) || ''],
     ]
@@ -200,7 +228,7 @@ function Page({ item, region, services, original }: Props) {
     const ms = useMediaState()
     const ctx = useWatched()
     const show = 'first_air_date' in item ? item : null
-    const movie = show ? null : item as MovieDetailsProps
+    const movie = show ? null : (item as MovieDetailsProps)
     const media: MediaType = show ? 'show' : 'movie'
     const title = displayTitle(item, original)
     const [row, setRow] = useRow(item.id)
@@ -216,16 +244,20 @@ function Page({ item, region, services, original }: Props) {
     const facts: Fact[] = [
         { text: show ? 'TV series' : 'Movie', wide: true },
         { text: years },
-        { text: item.genres.slice(0, 2).map((g) => g.name).join(', '), wide: true },
+        {
+            text: item.genres
+                .slice(0, 2)
+                .map((g) => g.name)
+                .join(', '),
+            wide: true,
+        },
         { text: cert && <span className='px-[5px] rounded border border-white/35 text-xs font-semibold leading-[18px]'>{cert}</span> },
         { text: show ? (show.number_of_seasons ? plural(show.number_of_seasons, 'season') : '') : movie?.runtime ? formatRuntime(movie.runtime) : '' },
     ].filter((f) => f.text)
 
-    const watchedRow = show ? ctx?.watched ?? null : row ?? null
+    const watchedRow = show ? (ctx?.watched ?? null) : (row ?? null)
     const firstAired = show?.seasons.find((x) => x.season_number > 0 && ctx?.airedEpisodeCount(x.season_number))
-    const upNext = !show ? null
-        : watchedRow ? nextEpisode({ show, watched: watchedRow })
-            : firstAired ? { season: firstAired.season_number, episode: 1 } : null
+    const upNext = !show ? null : watchedRow ? nextEpisode({ show, watched: watchedRow }) : firstAired ? { season: firstAired.season_number, episode: 1 } : null
     const nextAir = show?.next_episode_to_air
     const airsSoon = nextAir?.air_date && daysUntil(nextAir.air_date) >= 0 ? nextAir : null
     const lead = show ? show.created_by.map((c) => c.name) : (item.credits?.crew ?? []).filter((c) => c.job === 'Director').map((c) => c.name)
@@ -234,20 +266,31 @@ function Page({ item, region, services, original }: Props) {
     async function toggleList() {
         if (!ms?.listId) return
         const { data, error } = listed ? await removeMedia(item.id, ms.listId) : await addMedia(item.id, media, ms.listId)
-        if (error) { console.error(error); return }
+        if (error) {
+            console.error(error)
+            return
+        }
         if (data) ms.setListed(item.id, !listed)
     }
 
     async function toggleMovieSeen() {
         if (row) {
             const { error } = await removeWatched(item.id)
-            if (error) { console.error(error); return }
-            setRow(null); ms?.setWatched(item.id, false)
+            if (error) {
+                console.error(error)
+                return
+            }
+            setRow(null)
+            ms?.setWatched(item.id, false)
             return
         }
         const { data, error } = await addWatched(item.id, 'movie', title)
-        if (error || !data) { console.error(error); return }
-        setRow(data); ms?.setWatched(item.id, true)
+        if (error || !data) {
+            console.error(error)
+            return
+        }
+        setRow(data)
+        ms?.setWatched(item.id, true)
         if (listed && ms?.listId && !(await removeMedia(item.id, ms.listId)).error) ms.setListed(item.id, false)
     }
 
@@ -255,7 +298,8 @@ function Page({ item, region, services, original }: Props) {
     if (show) {
         main = upNext ? (
             <Button onClick={() => ctx?.setEpisode(upNext.season, upNext.episode, true)} className='max-sm:basis-full max-sm:grow'>
-                <Check className='size-[18px]' />Mark S{upNext.season} E{upNext.episode} watched
+                <Check className='size-[18px]' />
+                Mark S{upNext.season} E{upNext.episode} watched
             </Button>
         ) : (
             <Button variant='glass' disabled className='max-sm:basis-full max-sm:grow'>
@@ -272,7 +316,8 @@ function Page({ item, region, services, original }: Props) {
                 onClick={toggleMovieSeen}
                 className='max-sm:basis-full max-sm:grow'
             >
-                <Check className='size-[18px]' />{future ? `Out ${fmtDate(date)}` : row ? 'Watched' : 'Mark as watched'}
+                <Check className='size-[18px]' />
+                {future ? `Out ${fmtDate(date)}` : row ? 'Watched' : 'Mark as watched'}
             </Button>
         )
     }
@@ -287,27 +332,31 @@ function Page({ item, region, services, original }: Props) {
                 <i className='block h-full bg-brand transition-[width] duration-500' style={{ width: `${a ? (w / a) * 100 : 0}%` }} />
             </div>
         )
-        if (ss.length) first = (
-            <Cell label='Your progress'>
-                <div className='mb-2.5 text-[15px]'>
-                    {W ? `${W} of ${plural(A, 'episode')}` : 'Not started'}
-                    {W > 0 && A > W && <small className='text-[13px] text-muted-foreground'> · {A - W} to go</small>}
-                </div>
-                {ss.length <= 12 ? (
-                    <div className='flex gap-1'>
-                        {ss.map((s) => {
-                            const a = ctx.airedEpisodeCount(s.season_number), w = ctx.watchedCount(s.season_number)
-                            return (
-                                <div key={s.season_number} title={`Season ${s.season_number}: ${w} of ${a}`} className='flex-1 min-w-0 max-w-14'>
-                                    {bar(w, a)}
-                                    <small className='block mt-1.5 text-[11px] text-muted-foreground whitespace-nowrap'>S{s.season_number}</small>
-                                </div>
-                            )
-                        })}
+        if (ss.length)
+            first = (
+                <Cell label='Your progress'>
+                    <div className='mb-2.5 text-[15px]'>
+                        {W ? `${W} of ${plural(A, 'episode')}` : 'Not started'}
+                        {W > 0 && A > W && <small className='text-[13px] text-muted-foreground'> · {A - W} to go</small>}
                     </div>
-                ) : bar(W, A)}
-            </Cell>
-        )
+                    {ss.length <= 12 ? (
+                        <div className='flex gap-1'>
+                            {ss.map((s) => {
+                                const a = ctx.airedEpisodeCount(s.season_number),
+                                    w = ctx.watchedCount(s.season_number)
+                                return (
+                                    <div key={s.season_number} title={`Season ${s.season_number}: ${w} of ${a}`} className='flex-1 min-w-0 max-w-14'>
+                                        {bar(w, a)}
+                                        <small className='block mt-1.5 text-[11px] text-muted-foreground whitespace-nowrap'>S{s.season_number}</small>
+                                    </div>
+                                )
+                            })}
+                        </div>
+                    ) : (
+                        bar(W, A)
+                    )}
+                </Cell>
+            )
     } else if (movie && date) {
         first = (
             <Cell label={future ? 'Release' : 'Released'}>
@@ -327,13 +376,17 @@ function Page({ item, region, services, original }: Props) {
                 <HeroBackground id={item.id} backdrop={item.backdrop_path} poster={item.poster_path} />
 
                 <div
-                    className={'relative flex flex-col sm:flex-row items-start sm:items-end gap-5 sm:gap-9 w-full px-gx pb-6 sm:pb-10 ' +
-                        'pt-[calc(var(--spacing-hh)+190px)] sm:pt-[calc(var(--spacing-hh)+48px)]'}
+                    className={
+                        'relative flex flex-col sm:flex-row items-start sm:items-end gap-5 sm:gap-9 w-full px-gx pb-6 sm:pb-10 ' +
+                        'pt-[calc(var(--spacing-hh)+190px)] sm:pt-[calc(var(--spacing-hh)+48px)]'
+                    }
                 >
                     {!item.backdrop_path && item.poster_path && (
                         <div
-                            className={'vt-poster-hero shrink-0 w-[132px] sm:w-[220px] aspect-2/3 rounded-xl overflow-hidden bg-surface-2 ' +
-                                'shadow-[0_30px_70px_-10px_#000,0_0_0_1px_oklch(1_0_0/0.14)]'}
+                            className={
+                                'vt-poster-hero shrink-0 w-[132px] sm:w-[220px] aspect-2/3 rounded-xl overflow-hidden bg-surface-2 ' +
+                                'shadow-[0_30px_70px_-10px_#000,0_0_0_1px_oklch(1_0_0/0.14)]'
+                            }
                             style={{ viewTransitionName: 'active-poster' }}
                         >
                             <img src={tmdbImg(item.poster_path, 'w500')} alt={`${title} poster`} className='size-full object-cover' />
@@ -351,15 +404,16 @@ function Page({ item, region, services, original }: Props) {
                                     />
                                     <span className='sr-only'>{title}</span>
                                 </>
-                            ) : title}
+                            ) : (
+                                title
+                            )}
                         </h1>
                         <Facts facts={facts} rating={item.vote_average} />
                         {airsSoon && (
                             <p className='inline-flex items-center gap-2 mt-3.5 text-sm font-medium'>
                                 <span className='size-[7px] rounded-full bg-brand shadow-[0_0_0_4px_oklch(0.74_0.17_152/0.18)]' />
-                                {airsSoon.episode_number === 1
-                                    ? `Season ${airsSoon.season_number} starts`
-                                    : `S${airsSoon.season_number} E${airsSoon.episode_number} airs`} {whenIn(airsSoon.air_date)}
+                                {airsSoon.episode_number === 1 ? `Season ${airsSoon.season_number} starts` : `S${airsSoon.season_number} E${airsSoon.episode_number} airs`}{' '}
+                                {whenIn(airsSoon.air_date)}
                             </p>
                         )}
                         <Overview text={item.overview} />
@@ -409,9 +463,13 @@ function Page({ item, region, services, original }: Props) {
 }
 
 export default function TitlePage(props: Props) {
-    return 'first_air_date' in props.item
-        ? <WatchedProvider show={props.item}><Page {...props} /></WatchedProvider>
-        : <Page {...props} />
+    return 'first_air_date' in props.item ? (
+        <WatchedProvider show={props.item}>
+            <Page {...props} />
+        </WatchedProvider>
+    ) : (
+        <Page {...props} />
+    )
 }
 
 export function HeroBackground({ id, backdrop, poster }: { id: number; backdrop: string | null; poster: string | null }) {
@@ -427,17 +485,11 @@ export function HeroBackground({ id, backdrop, poster }: { id: number; backdrop:
                         fetchPriority='high'
                         className='size-full object-cover object-[center_20%]'
                     />
-                ) : poster && (
-                    <img src={tmdbImg(poster, 'w342')} alt='' className='size-full object-cover blur-[40px] saturate-150 brightness-70 scale-130' />
+                ) : (
+                    poster && <img src={tmdbImg(poster, 'w342')} alt='' className='size-full object-cover blur-[40px] saturate-150 brightness-70 scale-130' />
                 )}
-                <div
-                    className='absolute inset-0 sm:hidden'
-                    style={{ background: PHONE_FADE }}
-                />
-                <div
-                    className='absolute inset-0 max-sm:hidden'
-                    style={{ background: DESKTOP_FADE }}
-                />
+                <div className='absolute inset-0 sm:hidden' style={{ background: PHONE_FADE }} />
+                <div className='absolute inset-0 max-sm:hidden' style={{ background: DESKTOP_FADE }} />
             </HeroBackdrop>
         </div>
     )

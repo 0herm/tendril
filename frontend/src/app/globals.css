@@ -1,40 +1,69 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 @custom-variant dark (&:is(.dark *));
 
 /* Motion */
 
 @keyframes rise-in {
-    from { opacity: 0; transform: translateY(16px); }
-    to   { opacity: 1; transform: translateY(0); }
+    from {
+        opacity: 0;
+        transform: translateY(16px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 @keyframes genre-card-in {
-    from { opacity: 0; transform: translateY(14px) scale(0.97); }
-    to   { opacity: 1; transform: translateY(0)   scale(1); }
+    from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
 }
 
 @keyframes hero-progress {
-    from { width: 0%; }
-    to   { width: 100%; }
+    from {
+        width: 0%;
+    }
+    to {
+        width: 100%;
+    }
 }
 
 @keyframes hero-drift {
-    from { transform: scale(1.025); }
-    to   { transform: scale(1); }
+    from {
+        transform: scale(1.025);
+    }
+    to {
+        transform: scale(1);
+    }
 }
 
 @keyframes hero-copy-in {
-    from { opacity: 0; transform: translateY(10px); }
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
 }
 
 @keyframes mosaic-rise {
-    to { translate: 0 -12%; }
+    to {
+        translate: 0 -12%;
+    }
 }
 
 @keyframes bar-grow {
-    from { transform: scaleX(0); }
-    to   { transform: scaleX(1); }
+    from {
+        transform: scaleX(0);
+    }
+    to {
+        transform: scaleX(1);
+    }
 }
 
 .genre-card-animate {
@@ -192,9 +221,7 @@
     --brand-dimmer: oklch(0.58 0.13 152);
     --brand-subtle: oklch(0.74 0.17 152 / 10%);
     --brand-foreground: oklch(0.16 0.03 152);
-
 }
-
 
 dialog {
     padding: 0;
@@ -256,7 +283,9 @@ dialog[open]::backdrop {
     html {
         color-scheme: dark;
     }
-    h1, h2, h3 {
+    h1,
+    h2,
+    h3 {
         text-wrap: balance;
     }
     :focus-visible {
@@ -271,7 +300,8 @@ dialog[open]::backdrop {
         overscroll-behavior-y: none;
     }
     @media (pointer: coarse) {
-        html, body {
+        html,
+        body {
             scrollbar-width: none;
             &::-webkit-scrollbar {
                 display: none;
@@ -279,7 +309,8 @@ dialog[open]::backdrop {
         }
     }
     @media (pointer: fine) {
-        html, body {
+        html,
+        body {
             overscroll-behavior-y: none;
         }
         html {
@@ -289,20 +320,26 @@ dialog[open]::backdrop {
     }
     body {
         @apply bg-background text-foreground;
-        transition: background-color var(--dur-base) ease, color var(--dur-base) ease;
+        transition:
+            background-color var(--dur-base) ease,
+            color var(--dur-base) ease;
     }
     button,
     a,
     input,
     select,
     textarea {
-        transition: color var(--dur-fast) ease, background-color var(--dur-fast) ease, border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease,
-            scale 200ms var(--ease-out), translate 200ms var(--ease-out);
+        transition:
+            color var(--dur-fast) ease,
+            background-color var(--dur-fast) ease,
+            border-color var(--dur-fast) ease,
+            box-shadow var(--dur-fast) ease,
+            scale 200ms var(--ease-out),
+            translate 200ms var(--ease-out);
         -webkit-tap-highlight-color: transparent;
         touch-action: manipulation;
     }
 }
-
 
 ::view-transition-group(*) {
     animation-duration: 420ms;
@@ -322,11 +359,34 @@ html.vt-back::view-transition-new(root) {
     animation: 260ms var(--ease-out) both fade-in;
 }
 
-@keyframes vt-rise { from { opacity: 0; transform: translateY(24px); } }
-@keyframes vt-recede { to { opacity: 0; transform: scale(0.985); } }
-@keyframes vt-drop { to { opacity: 0; transform: translateY(24px); } }
-@keyframes fade-out { to { opacity: 0 } }
-@keyframes fade-in { from { opacity: 0 } }
+@keyframes vt-rise {
+    from {
+        opacity: 0;
+        transform: translateY(24px);
+    }
+}
+@keyframes vt-recede {
+    to {
+        opacity: 0;
+        transform: scale(0.985);
+    }
+}
+@keyframes vt-drop {
+    to {
+        opacity: 0;
+        transform: translateY(24px);
+    }
+}
+@keyframes fade-out {
+    to {
+        opacity: 0;
+    }
+}
+@keyframes fade-in {
+    from {
+        opacity: 0;
+    }
+}
 
 @media (max-width: 639px) {
     ::view-transition-old(root),
@@ -391,7 +451,6 @@ html.vt-back::view-transition-new(media-backdrop) {
     animation: none;
 }
 
-
 @supports (animation-timeline: view()) {
     @media (max-width: 639px) and (prefers-reduced-motion: no-preference) {
         [data-hero-slide] {
@@ -401,15 +460,28 @@ html.vt-back::view-transition-new(media-backdrop) {
     }
 }
 @keyframes hero-card {
-    0%   { scale: 0.9; opacity: 0.55; }
-    50%  { scale: 1;   opacity: 1; }
-    100% { scale: 0.9; opacity: 0.55; }
+    0% {
+        scale: 0.9;
+        opacity: 0.55;
+    }
+    50% {
+        scale: 1;
+        opacity: 1;
+    }
+    100% {
+        scale: 0.9;
+        opacity: 0.55;
+    }
 }
 
 @media (hover: hover) {
-    [data-tip]:hover::after { content: attr(data-tip); }
+    [data-tip]:hover::after {
+        content: attr(data-tip);
+    }
 }
-[data-tip]:focus-visible::after { content: attr(data-tip); }
+[data-tip]:focus-visible::after {
+    content: attr(data-tip);
+}
 [data-tip]::after {
     position: absolute;
     top: calc(100% + 8px);
@@ -427,7 +499,9 @@ html.vt-back::view-transition-new(media-backdrop) {
 }
 
 @media (display-mode: standalone) {
-    .hide-in-app { display: none !important; }
+    .hide-in-app {
+        display: none !important;
+    }
 }
 
 /* Reduced motion */
