@@ -110,7 +110,7 @@ const tmdbTtl = (path: string) =>
     /^3\/(configuration|genre|watch\/providers)/.test(path) ? 86_400 : path.startsWith('3/search') ? 300 : /^3\/(movie|tv|collection)\/\d+/.test(path) ? 21_600 : 1_800
 
 app.get('/tmdb/*', async (c) => {
-    if (!(await sessionToken(c))) return c.json({ data: null, error: 'Unauthorized' }, 401)
+    if (!(await requireUser(c))) return c.json({ data: null, error: 'Unauthorized' }, 401)
     const url = new URL(c.req.url)
     const path = url.pathname.slice('/api/tmdb/'.length)
     if (!path.startsWith('3/')) return c.notFound()
